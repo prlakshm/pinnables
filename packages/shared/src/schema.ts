@@ -228,6 +228,11 @@ export const PinSchema = z.object({
   usedIn: z.array(z.string()).default([]),
   /** How many elements on the page came from the same source line. */
   sourceCount: z.number().int().default(1),
+  /**
+   * Colour properties the copies do not share. Copies that already differ in
+   * colour differ on purpose, so recolouring one is about that one.
+   */
+  variedColors: z.array(z.string()).default([]),
   /** Allowlisted properties only. See styles.ts. */
   computedStyles: z.record(z.string(), z.string()),
   /**

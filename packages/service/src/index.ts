@@ -237,15 +237,20 @@ async function writeLiveArtifacts(
     ? `The attached screenshot shows the pen marks — treat those marks as the specification. `
     : "";
   /*
-   * A shared component's source renders every use of it. Told to open only that
-   * file, an agent asked to reword one button hardcodes the words there and
-   * rewords them all.
+   * A shared component's source renders every use of it, so each change is
+   * either about the component or about this one use. Nobody should have to say
+   * which: what is being changed usually answers it. Left unguided, an agent
+   * asked to reword one button hardcodes the words and rewords them all.
    */
-  const sharedHint = pins.some((pin) => (pin.usedIn ?? []).length > 0)
-    ? `The source file may be a shared component. If the instruction changes text or anything ` +
-      `else passed in as a prop or children, edit the place that passes it: look in the "used in" ` +
-      `files, nearest first, for the current text, and leave the shared component alone. ` +
-      `Never replace a prop or children with a fixed value in a shared component. `
+  const sharedHint = pins.some((pin) => (pin.usedIn ?? []).length > 0 || (pin.sourceCount ?? 1) > 1)
+    ? `The pinned element may be one copy of a shared component. Decide whether the instruction ` +
+      `means every copy or only this one. If it says ("all", "every", "just this"), do that. Otherwise: ` +
+      `(1) text, labels, icons, links and data mean only this one; edit where this copy is written, ` +
+      `looking in the "used in" files, nearest first, for its current text, and never replace a prop ` +
+      `or children with a fixed value in the shared component. ` +
+      `(2) margin, padding, gap, size, radius, shadow and typography mean every copy; edit the shared component's styles. ` +
+      `(3) color means only this one when "colors" says the copies differ, applied where this copy ` +
+      `is written without changing a variant other copies use, and every copy when they are the same. `
     : "";
   const promptText =
     `${lines.join("\n")}\n\n` +

@@ -30,9 +30,10 @@ export interface CapturedElement {
   elementLabel: string;
   componentName: string | null;
   sourceFile: string | null;
-  /** See `PinSchema.usedIn` and `PinSchema.sourceCount`. */
+  /** See `PinSchema` for what these three tell the agent. */
   usedIn: string[];
   sourceCount: number;
+  variedColors: string[];
   computedStyles: Record<string, string>;
 }
 

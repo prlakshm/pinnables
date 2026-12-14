@@ -641,6 +641,7 @@ const handlers: Handlers = {
           sourceFile: element.sourceFile ?? existing.sourceFile,
           usedIn: element.usedIn,
           sourceCount: element.sourceCount,
+          variedColors: element.variedColors,
           computedStyles: element.computedStyles,
           updatedAt: new Date().toISOString(),
         };
@@ -708,6 +709,7 @@ const handlers: Handlers = {
         sourceFile: element.sourceFile,
         usedIn: element.usedIn,
         sourceCount: element.sourceCount,
+        variedColors: element.variedColors,
         computedStyles: element.computedStyles,
         styleEdits: {},
         annotation: "",
@@ -853,6 +855,7 @@ const handlers: Handlers = {
         sourceFile: null,
         usedIn: [],
         sourceCount: 1,
+        variedColors: [],
         computedStyles: {},
         styleEdits: {},
         annotation: "",

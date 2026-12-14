@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { countSameSource, findUsedIn } from "../packages/extension/src/lib/capture.ts";
+import { findCopies, findUsedIn, findVariedColors } from "../packages/extension/src/lib/capture.ts";
 import { renderPinContext } from "../packages/shared/src/render.ts";
 import type { Board, Pin } from "../packages/shared/src/schema.ts";
 
@@ -47,11 +47,33 @@ test("the component's own file and unstamped pages add no usage", () => {
   assert.deepEqual(findUsedIn(nest(null, null)), []);
 });
 
-test("copies counts only elements from the same source line", () => {
+test("copies are only the elements from the same source line", () => {
   const el = nest("src/Button.jsx:5") as unknown as Node;
   el.ownerDocument.querySelectorAll = () =>
     ["src/Button.jsx:5", "src/Button.jsx:5", "src/Button.jsx:55"].map((s) => new Node(s));
-  assert.equal(countSameSource(el as unknown as Element), 2);
+  assert.equal(findCopies(el as unknown as Element).length, 2);
+  assert.equal(findCopies(nest(null)).length, 1);
+});
+
+test("varied colors name what the copies do not share, and skip undrawn borders", () => {
+  const look = (color: string, background: string, borderStyle = "none") =>
+    ({ color, "background-color": background, "border-color": color, borderStyle }) as Record<string, string>;
+  const varied = (...looks: Array<Record<string, string>>) => {
+    const real = globalThis.getComputedStyle;
+    globalThis.getComputedStyle = ((el: unknown) => {
+      const look = el as Record<string, string>;
+      return { borderStyle: look.borderStyle, getPropertyValue: (name: string) => look[name] };
+    }) as unknown as typeof getComputedStyle;
+    try {
+      return findVariedColors(looks as unknown as Element[]);
+    } finally {
+      globalThis.getComputedStyle = real;
+    }
+  };
+  assert.deepEqual(varied(look("white", "blue"), look("white", "gray")), ["background-color"]);
+  assert.deepEqual(varied(look("red", "blue"), look("white", "blue")), ["color"]);
+  assert.deepEqual(varied(look("white", "blue"), look("white", "blue")), []);
+  assert.deepEqual(varied(look("white", "blue")), []);
 });
 
 const pin = {
@@ -81,14 +103,20 @@ test("the agent is shown usage and copies, and old pins still render", () => {
   const text = renderPinContext(board, shared, "x.png");
   assert.match(text, /used in +src\/pages\/Dashboard\.jsx:60/);
   assert.match(text, /copies +3 elements/);
+  assert.match(text, /colors +the same on every copy/);
+  assert.match(
+    renderPinContext(board, { ...shared, variedColors: ["background-color"] }, "x.png"),
+    /colors +copies differ in background-color/,
+  );
   assert.doesNotMatch(renderPinContext(board, pin, "x.png"), /used in|copies/);
 });
 
-test("the live prompt lets a text change leave the shared file", () => {
+test("the live prompt sorts changes into this copy or every copy", () => {
   const service = readFileSync(
     new URL("../packages/service/src/index.ts", import.meta.url),
     "utf8",
   );
-  assert.match(service, /edit the place that passes it/);
-  assert.match(service, /leave the shared component alone/);
+  assert.match(service, /text, labels, icons, links and data mean only this one/);
+  assert.match(service, /margin, padding, gap, size, radius, shadow and typography mean every copy/);
+  assert.match(service, /color means only this one when "colors" says the copies differ/);
 });

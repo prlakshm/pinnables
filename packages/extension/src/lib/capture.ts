@@ -134,13 +134,25 @@ function fileOf(stamp: string | null | undefined): string {
   return (stamp ?? "").replace(/:\d+$/, "");
 }
 
-/** How many elements on this page the same source line produced. */
-export function countSameSource(el: Element): number {
-  const stamp = el.closest("[data-pin-source]")?.getAttribute("data-pin-source");
-  if (!stamp) return 1;
+/** Every element on this page the same source line produced, this one included. */
+export function findCopies(el: Element): Element[] {
+  const own = el.closest("[data-pin-source]");
+  const stamp = own?.getAttribute("data-pin-source");
+  if (!own || !stamp) return [el];
   return Array.from(el.ownerDocument.querySelectorAll("[data-pin-source]")).filter(
     (other) => other.getAttribute("data-pin-source") === stamp,
-  ).length;
+  );
+}
+
+/** Colour properties that are not the same on every copy. */
+export function findVariedColors(copies: Element[]): string[] {
+  if (copies.length < 2) return [];
+  const styles = copies.map((copy) => getComputedStyle(copy));
+  return ["color", "background-color", "border-color"].filter((property) => {
+    // An undrawn border still reports a colour, inherited from the text.
+    if (property === "border-color" && styles.every((s) => s.borderStyle === "none")) return false;
+    return new Set(styles.map((s) => s.getPropertyValue(property))).size > 1;
+  });
 }
 
 export function findComponentName(el: Element): string | null {
@@ -409,6 +421,7 @@ export function routeForLocation(
 }
 
 export function measureElement(el: Element): CapturedElement {
+  const copies = findCopies(el);
   const rect = el.getBoundingClientRect();
   return {
     rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
@@ -425,7 +438,8 @@ export function measureElement(el: Element): CapturedElement {
     componentName: findComponentName(el),
     sourceFile: findSourceFile(el),
     usedIn: findUsedIn(el),
-    sourceCount: countSameSource(el),
+    sourceCount: copies.length,
+    variedColors: findVariedColors(copies),
     computedStyles: readComputedStyles(el),
   };
 }

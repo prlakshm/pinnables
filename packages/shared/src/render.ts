@@ -152,6 +152,10 @@ export function renderPinContext(
     const copies = pin.sourceCount ?? 1;
     if (usedIn.length > 0) lines.push(`used in     ${usedIn.join(" · ")}   (nearest first)`);
     if (copies > 1) lines.push(`copies      ${copies} elements on this page share that source line`);
+    if (copies > 1) {
+      const varied = pin.variedColors ?? [];
+      lines.push(`colors      ${varied.length > 0 ? `copies differ in ${varied.join(", ")}` : "the same on every copy"}`);
+    }
     lines.push(`component   ${pin.componentName ?? "unknown"}`);
     // Only worth a line when the two differ — otherwise it repeats itself.
     if (pin.name?.trim() && pin.name.trim() !== pin.componentName) {
