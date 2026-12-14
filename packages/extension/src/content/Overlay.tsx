@@ -33,6 +33,7 @@ import { isEditableKeyboardTarget } from "../lib/keyboard";
 import { pendingLiveSendIds, recordableLiveSendState } from "../lib/live-send";
 import { ExtensionReloadedError, send, type Broadcast, type Contract } from "../lib/messages";
 import { onScreenPinsKey, overlayFocusKey } from "../lib/presence";
+import { CopiesTag } from "../ui/CopiesTag";
 import { CloseIcon } from "../ui/icons";
 import type { OverlayApi } from "./mount";
 import { Toolbar, type DrawTool, type ToolMode } from "./Toolbar";
@@ -2791,6 +2792,7 @@ export function OverlayRoot({ api }: { api: OverlayApi }) {
               key={pinId}
               className="pin-live-outline"
               data-label={live.rect.top < 60 ? "below" : "above"}
+              data-align={live.rect.left + 240 > window.innerWidth ? "end" : "start"}
               style={{
                 left: live.rect.left,
                 top: live.rect.top,
@@ -2800,7 +2802,10 @@ export function OverlayRoot({ api }: { api: OverlayApi }) {
               }}
             >
               <div className="pin-live-label" data-full={full}>
-                <span className="pin-live-label__name">{live.label}</span>
+                <span className="pin-live-label__head">
+                  <span className="pin-live-label__name">{live.label}</span>
+                  <CopiesTag count={pin?.sourceCount} />
+                </span>
                 {full && (
                   <span className="pin-live-label__src" title={pin?.sourceFile ?? pin?.route}>
                     {pin?.sourceFile ?? pin?.route ?? ""}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { pinLabel, sourceLabel, type Board, type Pin } from "@pinnables/shared";
+import { CopiesTag } from "../ui/CopiesTag";
 import { CloseIcon, LinkIcon } from "../ui/icons";
 import { defaultEdgeFor, nearestEdge, type AnchorEdge } from "../ui/theme";
 import { Composer } from "./Composer";
@@ -406,7 +407,10 @@ export function PinObject({
         className="pin-object__label"
         style={frameStyle ? { width: frameStyle.width } : undefined}
       >
-        <span className="pin-object__name">{label}</span>
+        <span className="pin-object__head">
+          <span className="pin-object__name">{label}</span>
+          <CopiesTag count={pin.sourceCount} />
+        </span>
         <span className="pin-object__src" title={pin.sourceFile ?? pin.url}>
           {sourceLabel(pin)}
         </span>

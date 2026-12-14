@@ -827,8 +827,44 @@ button.pin-chip:not(:disabled):not([data-on="true"]):not([data-partial="true"]):
   /* Same silhouette as everywhere else — rounded shoulders, square base.
      The label keeps its identity either side of the component. */
 }
-.pin-live-label__name {
+.pin-live-label__head,
+.pin-object__head {
   grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* A small button cannot hold both its name and the count, so the live plate may
+   outgrow it, leftward when the button sits at the screen's right edge. */
+.pin-live-label:has(.pin-copies) {
+  max-width: min(max(100%, 240px), 500px);
+}
+.pin-live-outline[data-align="end"] .pin-live-label {
+  left: auto;
+  right: 0;
+}
+/* A floating card's plate stays as wide as its card. When the count does not
+   fit it wraps onto a second line that is never shown, leaving the name whole. */
+.pin-object__head {
+  flex-wrap: wrap;
+  height: 18px;
+  overflow: hidden;
+}
+/* Says a style change here reaches further than the element in hand. Quiet, in
+   the plate's own ink: it is a fact about the component, not a warning. */
+.pin-copies {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pin-label-ink) 18%, transparent);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.pin-live-label__name {
+  min-width: 0;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -1335,7 +1371,8 @@ button.pin-chip:not(:disabled):not([data-on="true"]):not([data-partial="true"]):
  * card that adopts the pin must not change height as it does.
  */
 .pin-object__name {
-  grid-area: name;
+  min-width: 0;
+  max-width: 100%;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
