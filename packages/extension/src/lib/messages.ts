@@ -30,6 +30,9 @@ export interface CapturedElement {
   elementLabel: string;
   componentName: string | null;
   sourceFile: string | null;
+  /** See `PinSchema.usedIn` and `PinSchema.sourceCount`. */
+  usedIn: string[];
+  sourceCount: number;
   computedStyles: Record<string, string>;
 }
 

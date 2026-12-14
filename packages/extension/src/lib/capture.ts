@@ -102,6 +102,47 @@ export function findSourceFile(el: Element): string | null {
   return null;
 }
 
+const MAX_USED_IN = 4;
+
+/**
+ * Where a shared component is used, read off its stamped ancestors.
+ *
+ * `<Button>Invite</Button>` never reaches the DOM with a stamp of its own, but
+ * the host elements around it do. The first ancestor from each other file is
+ * the closest line that can be named. Layout components sit on the same path
+ * as the page that wrote the label, so several files are kept, nearest first.
+ */
+export function findUsedIn(el: Element): string[] {
+  const own = el.closest("[data-pin-source]");
+  const seen = new Set([fileOf(own?.getAttribute("data-pin-source"))]);
+  const used: string[] = [];
+  let node = own?.parentElement?.closest("[data-pin-source]");
+  while (node && used.length < MAX_USED_IN) {
+    const stamp = node.getAttribute("data-pin-source");
+    const file = fileOf(stamp);
+    if (stamp && !seen.has(file)) {
+      seen.add(file);
+      used.push(stamp);
+    }
+    node = node.parentElement?.closest("[data-pin-source]");
+  }
+  return used;
+}
+
+/** `src/Button.jsx:5` → `src/Button.jsx`. */
+function fileOf(stamp: string | null | undefined): string {
+  return (stamp ?? "").replace(/:\d+$/, "");
+}
+
+/** How many elements on this page the same source line produced. */
+export function countSameSource(el: Element): number {
+  const stamp = el.closest("[data-pin-source]")?.getAttribute("data-pin-source");
+  if (!stamp) return 1;
+  return Array.from(el.ownerDocument.querySelectorAll("[data-pin-source]")).filter(
+    (other) => other.getAttribute("data-pin-source") === stamp,
+  ).length;
+}
+
 export function findComponentName(el: Element): string | null {
   const stamped = el.closest("[data-pin-component]")?.getAttribute("data-pin-component");
   if (stamped) return stamped;
@@ -383,6 +424,8 @@ export function measureElement(el: Element): CapturedElement {
     elementLabel: describeElement(el),
     componentName: findComponentName(el),
     sourceFile: findSourceFile(el),
+    usedIn: findUsedIn(el),
+    sourceCount: countSameSource(el),
     computedStyles: readComputedStyles(el),
   };
 }

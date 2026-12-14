@@ -220,6 +220,14 @@ export const PinSchema = z.object({
   name: z.string().nullable().default(null),
   /** "src/components/StatCard.tsx:12" — from the dev plugin, or null. */
   sourceFile: z.string().nullable(),
+  /**
+   * Files this element is rendered inside, nearest first. A pin on a shared
+   * component names the component's own file as its source, which is the wrong
+   * place to change one use's words. Empty on pins written before this existed.
+   */
+  usedIn: z.array(z.string()).default([]),
+  /** How many elements on the page came from the same source line. */
+  sourceCount: z.number().int().default(1),
   /** Allowlisted properties only. See styles.ts. */
   computedStyles: z.record(z.string(), z.string()),
   /**

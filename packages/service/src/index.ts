@@ -236,11 +236,23 @@ async function writeLiveArtifacts(
   const drawingHint = messageHasDrawings(body, board)
     ? `The attached screenshot shows the pen marks — treat those marks as the specification. `
     : "";
+  /*
+   * A shared component's source renders every use of it. Told to open only that
+   * file, an agent asked to reword one button hardcodes the words there and
+   * rewords them all.
+   */
+  const sharedHint = pins.some((pin) => (pin.usedIn ?? []).length > 0)
+    ? `The source file may be a shared component. If the instruction changes text or anything ` +
+      `else passed in as a prop or children, edit the place that passes it: look in the "used in" ` +
+      `files, nearest first, for the current text, and leave the shared component alone. ` +
+      `Never replace a prop or children with a fixed value in a shared component. `
+    : "";
   const promptText =
     `${lines.join("\n")}\n\n` +
     drawingHint +
     `Open the named source file and apply this change now. ` +
     `Use the selector, source file, and captured styles — do not invent a different target. ` +
+    sharedHint +
     `Do not search the rest of the repo. Do not run tests, git, or the app. ` +
     `Do not commit. Stop as soon as the edit is in the file.`;
 

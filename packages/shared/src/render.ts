@@ -147,6 +147,11 @@ export function renderPinContext(
     );
   } else {
     lines.push(`source      ${pin.sourceFile ?? "unresolved"}`);
+    // Boards reach here from disk and from older extensions, so both may be absent.
+    const usedIn = pin.usedIn ?? [];
+    const copies = pin.sourceCount ?? 1;
+    if (usedIn.length > 0) lines.push(`used in     ${usedIn.join(" · ")}   (nearest first)`);
+    if (copies > 1) lines.push(`copies      ${copies} elements on this page share that source line`);
     lines.push(`component   ${pin.componentName ?? "unknown"}`);
     // Only worth a line when the two differ — otherwise it repeats itself.
     if (pin.name?.trim() && pin.name.trim() !== pin.componentName) {
