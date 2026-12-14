@@ -30,6 +30,10 @@ export interface CapturedElement {
   elementLabel: string;
   componentName: string | null;
   sourceFile: string | null;
+  /** See `PinSchema`. Innermost first; empty without the page helper. */
+  components: Array<{ name: string; source: string }>;
+  /** The project's absolute path, when the build plugin recorded one. */
+  projectRoot: string | null;
   /** See `PinSchema` for what these three tell the agent. */
   usedIn: string[];
   sourceCount: number;
@@ -112,6 +116,8 @@ export type TabArmState =
 /** Requests, keyed by type, each paired with its response shape. */
 export interface Contract {
   "state/get": { req: Record<string, never>; res: ExtensionState };
+  /** Put the page helper (page-helper.ts) into the asking tab's page world. */
+  "page/helper": { req: Record<string, never>; res: { installed: boolean } };
   "capture/setMode": {
     req: { enabled: boolean };
     res: ExtensionState & { activeTab: TabArmState };

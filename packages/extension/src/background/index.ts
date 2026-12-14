@@ -18,6 +18,7 @@ import {
   type TabArmState,
 } from "../lib/messages";
 import { advanceLiveSendState } from "../lib/live-send";
+import { installPageHelper } from "../lib/page-helper";
 import { isOnScreenPinsKey, LEGACY_PRESENCE_KEYS, onScreenPinsKey } from "../lib/presence";
 import * as store from "../lib/store";
 import {
@@ -540,6 +541,26 @@ const CLEAR_STASH_KEY = "clearedBoardStash";
 
 
 const handlers: Handlers = {
+  /*
+   * The content script cannot see React's tree from its isolated world, so it
+   * asks for the page helper when capture comes on. Best effort: a page that
+   * refuses it still captures, just without the component list.
+   */
+  async "page/helper"(_req, sender) {
+    const tabId = sender?.tab?.id;
+    if (tabId === undefined) return { installed: false };
+    try {
+      await chrome.scripting.executeScript({
+        target: sender.frameId === undefined ? { tabId } : { tabId, frameIds: [sender.frameId] },
+        world: "MAIN",
+        func: installPageHelper,
+      });
+      return { installed: true };
+    } catch {
+      return { installed: false };
+    }
+  },
+
   async "state/get"() {
     const state = await store.getState();
     const health = await getHealth();
@@ -639,6 +660,8 @@ const handlers: Handlers = {
           elementLabel: element.elementLabel,
           componentName: element.componentName ?? existing.componentName,
           sourceFile: element.sourceFile ?? existing.sourceFile,
+          components: element.components ?? [],
+          projectRoot: element.projectRoot ?? existing.projectRoot ?? null,
           usedIn: element.usedIn,
           sourceCount: element.sourceCount,
           variedColors: element.variedColors,
@@ -707,6 +730,8 @@ const handlers: Handlers = {
         componentName: element.componentName,
         name: null,
         sourceFile: element.sourceFile,
+        components: element.components ?? [],
+        projectRoot: element.projectRoot ?? null,
         usedIn: element.usedIn,
         sourceCount: element.sourceCount,
         variedColors: element.variedColors,
@@ -853,6 +878,8 @@ const handlers: Handlers = {
         componentName: null,
         name: null,
         sourceFile: null,
+        components: [],
+        projectRoot: null,
         usedIn: [],
         sourceCount: 1,
         variedColors: [],

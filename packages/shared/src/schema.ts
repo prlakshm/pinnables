@@ -226,6 +226,19 @@ export const PinSchema = z.object({
    * place to change one use's words. Empty on pins written before this existed.
    */
   usedIn: z.array(z.string()).default([]),
+  /**
+   * The React components that rendered this element, innermost first, each
+   * with the file and line it is defined in. When the source line is inside a
+   * wrapper, the component the user means is one of these. Empty for pages
+   * without React or the build plugin, and on pins written before this existed.
+   */
+  components: z.array(z.object({ name: z.string(), source: z.string() })).default([]),
+  /**
+   * The project's absolute path, recorded by the build plugin during
+   * development. With it, the agent is handed paths it can open as they are.
+   * Null in production builds, on pages without the plugin, and on older pins.
+   */
+  projectRoot: z.string().nullable().default(null),
   /** How many elements on the page came from the same source line. */
   sourceCount: z.number().int().default(1),
   /**

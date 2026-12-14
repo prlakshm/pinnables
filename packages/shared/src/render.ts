@@ -33,7 +33,7 @@ export function renderBoardManifest(board: Board): string {
       // area, so the screenshot is the specification and the agent has to look.
       lines.push(`region · ${describeDrawings(pin.drawings) || "no marks"} · see screenshot`);
     } else {
-      lines.push(pin.sourceFile ? `source \`${pin.sourceFile}\`` : "source unresolved");
+      lines.push(pin.sourceFile ? `source \`${locate(pin, pin.sourceFile)}\`` : "source unresolved");
     }
     // Exact numbers belong in pin context, but the manifest has to say they
     // exist — otherwise an agent working from the manifest alone reads a vague
@@ -110,6 +110,19 @@ export function renderRelationship(board: Board, relationshipId: string): string
 }
 
 /**
+ * A source path as an agent can open it: absolute when the build plugin
+ * recorded where the project lives, as stamped otherwise. Agents' file tools
+ * want absolute paths, and handed `components/Card.tsx` they tend to try
+ * `/components/Card.tsx` first.
+ */
+export function locate(pin: Pick<Pin, "projectRoot">, source: string): string {
+  const root = pin.projectRoot;
+  if (!root || source.startsWith("/") || /^[A-Za-z]:[\\/]/.test(source)) return source;
+  const separator = root.includes("\\") && !root.includes("/") ? "\\" : "/";
+  return `${root.replace(/[\\/]+$/, "")}${separator}${source}`;
+}
+
+/**
  * Everything about one pin. Fetched on demand so the manifest stays small —
  * the agent asks for this only for pins it is actually about to edit.
  */
@@ -146,11 +159,23 @@ export function renderPinContext(
         "closest thing here to a target.",
     );
   } else {
-    lines.push(`source      ${pin.sourceFile ?? "unresolved"}`);
+    lines.push(`source      ${pin.sourceFile ? locate(pin, pin.sourceFile) : "unresolved"}`);
+    // Innermost first. When `source` is a wrapper's line, the component the user
+    // means is one of these, and each comes with the file to open for it.
+    const components = pin.components ?? [];
+    if (components.length > 0) {
+      const width = Math.max(...components.map((frame) => frame.name.length));
+      components.forEach((frame, index) => {
+        const label = index === 0 ? "rendered by " : "            ";
+        lines.push(`${label}${frame.name.padEnd(width)}  ${locate(pin, frame.source)}`);
+      });
+    }
     // Boards reach here from disk and from older extensions, so both may be absent.
     const usedIn = pin.usedIn ?? [];
     const copies = pin.sourceCount ?? 1;
-    if (usedIn.length > 0) lines.push(`used in     ${usedIn.join(" · ")}   (nearest first)`);
+    if (usedIn.length > 0) {
+      lines.push(`used in     ${usedIn.map((line) => locate(pin, line)).join(" · ")}   (nearest first)`);
+    }
     if (copies > 1) lines.push(`copies      ${copies} elements on this page share that source line`);
     if (copies > 1) {
       const varied = pin.variedColors ?? [];

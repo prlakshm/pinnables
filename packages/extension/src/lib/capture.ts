@@ -104,6 +104,66 @@ export function findSourceFile(el: Element): string | null {
 
 const MAX_USED_IN = 4;
 
+const COMPONENTS_REQUEST = "pinnables:components";
+const COMPONENTS_ATTR = "data-pin-components";
+const MAX_COMPONENTS = 6;
+
+export interface ComponentFrame {
+  name: string;
+  source: string;
+}
+
+export interface PageAnswer {
+  /** Innermost first, each with the file it is defined in. */
+  components: ComponentFrame[];
+  /** The project's absolute path, when the plugin recorded one. */
+  root: string | null;
+}
+
+/**
+ * The components that rendered this element, innermost first, each with the
+ * file it is defined in.
+ *
+ * The DOM stamp names the line that wrote the element. When that line is in a
+ * wrapper (an adapter, a layout, a portal outlet), the component the user
+ * means is further up, and only React knows who that is. The page helper
+ * (page-helper.ts) runs where React's tree is visible; this asks it through a
+ * DOM event and reads its answer off the element. Without the helper, without
+ * React, or without the build plugin the answer is empty and nothing else
+ * changes.
+ */
+export function askPage(el: Element): PageAnswer {
+  const none: PageAnswer = { components: [], root: null };
+  try {
+    el.removeAttribute(COMPONENTS_ATTR);
+    el.dispatchEvent(new CustomEvent(COMPONENTS_REQUEST));
+    const raw = el.getAttribute(COMPONENTS_ATTR);
+    el.removeAttribute(COMPONENTS_ATTR);
+    if (!raw) return none;
+    const parsed = JSON.parse(raw) as { components?: unknown; root?: unknown } | null;
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.components)) return none;
+    const components = parsed.components
+      .filter(
+        (frame): frame is ComponentFrame =>
+          typeof frame === "object" &&
+          frame !== null &&
+          typeof (frame as ComponentFrame).name === "string" &&
+          typeof (frame as ComponentFrame).source === "string",
+      )
+      .slice(0, MAX_COMPONENTS)
+      .map((frame) => ({ name: frame.name.slice(0, 80), source: frame.source.slice(0, 240) }));
+    const root = typeof parsed.root === "string" && parsed.root.length > 0 ? parsed.root.slice(0, 1024) : null;
+    return { components, root };
+  } catch {
+    return none;
+  }
+}
+
+/** Just the component list; see `askPage`. */
+export function findComponents(el: Element): ComponentFrame[] {
+  return askPage(el).components;
+}
+
 /**
  * Where a shared component is used, read off its stamped ancestors.
  *
@@ -423,6 +483,7 @@ export function routeForLocation(
 export function measureElement(el: Element): CapturedElement {
   const copies = findCopies(el);
   const rect = el.getBoundingClientRect();
+  const page = askPage(el);
   return {
     rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
     devicePixelRatio: window.devicePixelRatio || 1,
@@ -437,6 +498,8 @@ export function measureElement(el: Element): CapturedElement {
     elementLabel: describeElement(el),
     componentName: findComponentName(el),
     sourceFile: findSourceFile(el),
+    components: page.components,
+    projectRoot: page.root,
     usedIn: findUsedIn(el),
     sourceCount: copies.length,
     variedColors: findVariedColors(copies),
