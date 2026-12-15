@@ -6,7 +6,11 @@
  * recolor every copy.
  */
 
-export type StatedScope = { scope: "one" | "every"; words: string };
+/**
+ * `count` and `variants` are set when the words count the copies ("all 3 buttons") or name variants
+ * ("all variants"): then copies that a variant styles differently change too.
+ */
+export type StatedScope = { scope: "one" | "every"; words: string; count?: number; variants?: true };
 
 const COPY_NOUNS = ["one", "copy", "instance", "version", "component", "element", "card", "button", "row", "tile", "chip", "tag", "badge", "pill", "cell", "tab"];
 
@@ -33,6 +37,16 @@ function nounsFor(components: readonly (string | null | undefined)[]): { one: st
  */
 const MODS = String.raw`(?:(?!(?:other|of|on|in|to|for|and|or|with|at|by|from|the|a|an|sides?|corners?|edges?)\b)[a-z0-9-]+\s+){0,2}`;
 const COUNT = String.raw`(?:\d+|two|three|four|five|six|seven|eight|nine|ten)`;
+const NUMBERS: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+
+/** The number of copies the words count: "all 3 buttons" is 3, "both of them" is 2. */
+function countIn(words: string): number | undefined {
+  if (/\bboth\b/i.test(words)) return 2;
+  const n = words.match(new RegExp(String.raw`\b(${COUNT})\b`, "i"))?.[1]?.toLowerCase();
+  if (!n) return undefined;
+  const value = NUMBERS[n] ?? Number(n);
+  return value >= 2 ? value : undefined;
+}
 /** What is changed, so "only the button text" names a part, not a copy. */
 const PARTS = String.raw`(?:text|label|title|heading|background|bg|fill|colou?r|border|padding|margin|font|icon|shadow|radius|corners?|width|height|size|style)`;
 /** "Only" that says how much, not which: "make the card only 2px wider". */
@@ -90,6 +104,12 @@ export function statedScope(
     String.raw`\beach\s+of\s+(?:them|these|those|the\s+${MODS}(?:${many}))\b`,
     String.raw`\bboth\s+(?:of\s+(?:them|these|those|the\s+${MODS}(?:${many}))|(?:the\s+|these\s+|those\s+)?${MODS}(?:${many}))\b`,
     String.raw`\beverywhere\b|\bglobally\b`,
+    String.raw`\b(?:the|these|those)\s+${COUNT}\s+${MODS}(?:${many})\b`,
+    // Variants: "all variants", "including the variants", "across all the button variants", "variants too".
+    String.raw`\b(?:all|every|each)\s+(?:of\s+)?(?:the\s+|my\s+|our\s+)?${MODS}variants?\b`,
+    String.raw`\b(?:including|incl\.?|plus)\s+(?:the\s+|all\s+(?:the\s+)?)?${MODS}variants?\b`,
+    String.raw`\b(?:regardless\s+of|across|whatever)\s+(?:the\s+|all\s+(?:the\s+)?|every\s+)?${MODS}variants?\b`,
+    String.raw`\bvariants?\s+(?:too|as\s+well|included)\b`,
   ])) {
     // "not all of them" asks for this copy.
     const negation = text.slice(Math.max(0, hit.index - 40), hit.index).match(NEGATED)?.[0];
@@ -101,11 +121,24 @@ export function statedScope(
   const hits = ones.length > 0 ? ones : every;
   if (hits.length === 0) return null;
   const longest = hits.reduce((a, b) => (b.words.length > a.words.length ? b : a));
-  return { scope: ones.length > 0 ? "one" : "every", words: longest.words.trim().replace(/\s+/g, " ") };
+  const words = longest.words.trim().replace(/\s+/g, " ");
+  if (ones.length > 0) return { scope: "one", words };
+  const count = [longest, ...every].map((hit) => countIn(hit.words)).find((n) => n !== undefined);
+  const variants = every.some((hit) => /\bvariants?\b/i.test(hit.words));
+  return { scope: "every", words, ...(count ? { count } : {}), ...(variants ? { variants: true as const } : {}) };
 }
 
 /** The prompt sentence for a stated scope. It replaces the defaults, so nothing competes with it. */
-export function statedScopeHint({ scope, words }: StatedScope): string {
+export function statedScopeHint({ scope, words, count, variants }: StatedScope): string {
+  if (scope === "every" && (count || variants)) {
+    return (
+      `The pinned element may be one copy of a shared component. The instruction says "${words}", ` +
+      `so change ${count ? `all ${count} of them` : "every copy in every variant"}, including any that a variant, size or class ` +
+      `styles differently, whatever the kind of change: edit the shared component's styles, and wherever a variant or class ` +
+      `sets the changed property differently, change it there too, so each copy shows the change. For text, change every ` +
+      `place a copy's text is written. Never replace a prop or children with a fixed value in the shared component. `
+    );
+  }
   return scope === "one"
     ? `The pinned element may be one copy of a shared component. The instruction says "${words}", ` +
         `so change only this copy, whatever the kind of change: edit where this copy is written, in the ` +
