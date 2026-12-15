@@ -145,13 +145,22 @@ function withImagePaths(text: string, req: AgentSendRequest): string {
   );
 }
 
-function buildOptions(resume: string | null): Options {
+export function buildOptions(resume: string | null): Options {
   const executable = executableOverride("claude");
   return {
     model: claudeModel(),
     cwd: projectDir(),
     permissionMode: PERMISSION_MODE,
+    /* `allowedTools` only skips the permission prompt. `tools` is what the model
+       is offered at all: without it every built-in tool is listed, ToolSearch
+       included. */
+    tools: SEND_TOOLS,
     allowedTools: SEND_TOOLS,
+    /* Without this the signed-in claude.ai account's connectors join every
+       session: a one-line style Send stopped to load Figma tools, and once
+       ended without the edit. Keep it while `tools` is set, because with no
+       ToolSearch to defer them, connector tools load straight into context. */
+    strictMcpConfig: true,
     /* The annotated repo's own CLAUDE.md and settings are not this service's
        business, and loading them would let an unrelated project's rules
        reshape a one-line style edit. */
