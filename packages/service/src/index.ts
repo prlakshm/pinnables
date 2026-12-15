@@ -11,6 +11,7 @@ import {
   type Board,
 } from "@pinnables/shared";
 import { boardDir, pinnablesHome, writeBoard } from "@pinnables/shared/storage";
+import { statedScope, statedScopeHint } from "./scope.js";
 import {
   agentConfigured,
   agentKind,
@@ -241,8 +242,13 @@ async function writeLiveArtifacts(
    * either about the component or about this one use. Nobody should have to say
    * which: what is being changed usually answers it. Left unguided, an agent
    * asked to reword one button hardcodes the words and rewords them all.
+   * When the instruction does say which, that answer replaces the defaults.
    */
-  const sharedHint = pins.some((pin) => (pin.usedIn ?? []).length > 0 || (pin.sourceCount ?? 1) > 1)
+  const shared = pins.some((pin) => (pin.usedIn ?? []).length > 0 || (pin.sourceCount ?? 1) > 1);
+  const stated = shared ? statedScope(body.text, pins.map((pin) => pin.componentName)) : null;
+  const sharedHint = stated
+    ? statedScopeHint(stated)
+    : shared
     ? `The pinned element may be one copy of a shared component. Decide whether the instruction ` +
       `means every copy or only this one. If it says ("all", "every", "just this"), do that. Otherwise: ` +
       `(1) text, labels, icons, links and data mean only this one; edit where this copy is written, ` +
