@@ -26,8 +26,29 @@ function nounsFor(components: readonly (string | null | undefined)[]): { one: st
   return { one: [...nouns].join("|"), many: [...nouns].map(plural).join("|") };
 }
 
-/** "Every other row" is a stripe, not every copy. */
-const MOD = String.raw`(?:(?!other\b)[a-z-]+\s+)?`;
+/**
+ * Up to two words that say which copies: "all four small cards", "only the deployments card".
+ * Never "other" ("every other row" is a stripe) or a word like "of" or "sides"
+ * ("padding on all sides of the cards" says nothing about copies).
+ */
+const MODS = String.raw`(?:(?!(?:other|of|on|in|to|for|and|or|with|at|by|from|the|a|an|sides?|corners?|edges?)\b)[a-z0-9-]+\s+){0,2}`;
+const COUNT = String.raw`(?:\d+|two|three|four|five|six|seven|eight|nine|ten)`;
+/** What is changed, so "only the button text" names a part, not a copy. */
+const PARTS = String.raw`(?:text|label|title|heading|background|bg|fill|colou?r|border|padding|margin|font|icon|shadow|radius|corners?|width|height|size|style)`;
+/** "Only" that says how much, not which: "make the card only 2px wider". */
+const ONLY = String.raw`only\b(?!\s+(?:\d|(?:a\s+(?:bit|little|tad)|slightly|by|if|when)\b))`;
+
+/** "this" and "that", and the same with one letter dropped, doubled or swapped ("ths one alone"), leaving out real words like "his". */
+function slips(word: string): string[] {
+  const out = new Set([word]);
+  for (let i = 0; i < word.length; i++) {
+    out.add(word.slice(0, i) + word.slice(i + 1));
+    out.add(word.slice(0, i + 1) + word.slice(i));
+    if (i < word.length - 1) out.add(word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2));
+  }
+  return [...out];
+}
+const THIS = `(?:${[...slips("this"), ...slips("that")].filter((w) => !["his", "hat", "tat"].includes(w)).join("|")})`;
 const NEGATION = String.raw`(?:\b[a-z]+n't|\bnot|\bnever|\bwithout|\binstead\s+of|\brather\s+than)`;
 const NEGATED = new RegExp(String.raw`${NEGATION}\s+(?:[a-z']+\s+){0,2}$`, "i");
 
@@ -47,20 +68,27 @@ export function statedScope(
     .replace(/"[^"]*"|“[^”]*”/g, (quoted) => " ".repeat(quoted.length))
     .replace(/’/g, "'");
   const { one, many } = nounsFor(components);
-  const others = String.raw`(?:the\s+)?(?:others\b|rest\b(?!\s+of)|other\s+${MOD}(?:${one}|${many})\b)`;
+  const others = String.raw`(?:the\s+)?(?:others\b|rest\b(?!\s+of)|other\s+(?:${COUNT}\b(?:\s+${MODS}(?:${one}|${many})\b)?|${MODS}(?:${one}|${many})\b))`;
   const ones = matches(text, [
-    String.raw`\b(?:only|just)\s+(?:(?:on|for|in|to)\s+)?(?:this|that)\b(?:\s+${MOD}(?:${one})\b)?`,
-    String.raw`\bthis\s+(?:${MOD}(?:${one})\s+)?only\b`,
+    String.raw`\b(?:only|just)\s+(?:(?:on|for|in|to)\s+)?${THIS}\b(?:\s+${MODS}(?:${one})\b)?`,
+    String.raw`\b(?:only|just)\s+(?:(?:on|for|in|to)\s+)?the\s+${MODS}(?:${one})\b(?!'s|\s+${PARTS}\b)`,
+    String.raw`\b${THIS}\s+${ONLY}`,
+    String.raw`\b(?:${THIS}\s+|the\s+)?${MODS}(?:${one})\s+${ONLY}`,
+    // "ths one alone: background ...", but "leave this one alone" means the opposite.
+    String.raw`(?<!\b(?:leave|let|keep)\s+(?:[a-z']+\s+){0,3})\b(?:${THIS}|the)\s+${MODS}(?:${one})\s+alone\b`,
     String.raw`\b(?:leave|keep)\s+(?:all\s+)?${others}`,
     String.raw`${NEGATION}\s+(?:[a-z']+\s+){0,3}?${others}`,
-  ]);
+    String.raw`\b${others}\s*[:,]?\s*(?:(?:should|can|will|must|need\s+to)\s+)?(?:stay|stays|remain|remains|keep|keeps|unchanged|untouched|as\s+(?:is|they\s+are))\b`,
+  ])
+    // "not just the one I clicked" asks for more than this copy.
+    .filter((hit) => !NEGATED.test(text.slice(Math.max(0, hit.index - 40), hit.index)));
   const every: typeof ones = [];
   for (const hit of matches(text, [
-    String.raw`\ball\s+(?:of\s+)?(?:them|these|those)\b(?:\s+${MOD}(?:${many})\b)?`,
-    String.raw`\ball\s+(?:of\s+)?(?:the\s+|my\s+|our\s+)?${MOD}(?:${many})\b`,
-    String.raw`\b(?:every|each)\s+(?:single\s+)?${MOD}(?:${one})\b`,
-    String.raw`\beach\s+of\s+(?:them|these|those|the\s+${MOD}(?:${many}))\b`,
-    String.raw`\bboth\s+(?:of\s+(?:them|these|those)|(?:the\s+|these\s+|those\s+)?${MOD}(?:${many}))\b`,
+    String.raw`\ball\s+(?:of\s+)?(?:them|these|those)\b(?:\s+${MODS}(?:${many})\b)?`,
+    String.raw`\ball\s+(?:of\s+)?(?:the\s+|my\s+|our\s+)?${MODS}(?:${many})\b`,
+    String.raw`\b(?:every|each)\s+(?:single\s+)?${MODS}(?:${one})\b`,
+    String.raw`\beach\s+of\s+(?:them|these|those|the\s+${MODS}(?:${many}))\b`,
+    String.raw`\bboth\s+(?:of\s+(?:them|these|those|the\s+${MODS}(?:${many}))|(?:the\s+|these\s+|those\s+)?${MODS}(?:${many}))\b`,
     String.raw`\beverywhere\b|\bglobally\b`,
   ])) {
     // "not all of them" asks for this copy.
@@ -68,7 +96,7 @@ export function statedScope(
     if (negation) ones.push({ index: hit.index - negation.length, words: negation + hit.words });
     else every.push(hit);
   }
-  // Both at once ("not only this one but every card") is for the agent to read.
+  // Both at once ("this card only, and all the buttons") is for the agent to read.
   if (ones.length > 0 && every.length > 0) return null;
   const hits = ones.length > 0 ? ones : every;
   if (hits.length === 0) return null;
