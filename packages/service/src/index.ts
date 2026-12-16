@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { spawn } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   BoardSchema,
@@ -93,6 +93,41 @@ function callerAllowed(req: IncomingMessage): boolean {
   const origin = req.headers.origin;
   if (!OWN_HOSTS.includes(req.headers.host ?? "")) return false;
   return origin === undefined || origin.startsWith("chrome-extension://");
+}
+
+/**
+ * Which extension may call. Any installed extension speaks from its own
+ * chrome-extension:// origin, so the first one to call is remembered in
+ * PINNABLES_HOME and every other is refused, across restarts. Reinstalling
+ * Pinnables from another folder changes its id: deleting the file and
+ * restarting the service lets the next caller in.
+ */
+function trustedExtensionFile(): string {
+  return join(pinnablesHome(), "extension.json");
+}
+
+let trustedExtension: string | null = null;
+let trustedExtensionRead: Promise<void> | null = null;
+
+async function extensionAllowed(origin: string): Promise<boolean> {
+  trustedExtensionRead ??= readFile(trustedExtensionFile(), "utf8")
+    .then((raw) => {
+      const { origin: saved } = JSON.parse(raw) as { origin?: unknown };
+      if (typeof saved === "string") trustedExtension = saved;
+    })
+    .catch(() => {});
+  await trustedExtensionRead;
+  if (trustedExtension === null) {
+    trustedExtension = origin;
+    try {
+      await mkdir(pinnablesHome(), { recursive: true });
+      await writeFile(trustedExtensionFile(), `${JSON.stringify({ origin })}\n`, "utf8");
+    } catch (err) {
+      /* Still trusted until the service stops; only the restart forgets. */
+      console.error(`could not remember ${origin}:`, err instanceof Error ? err.message : err);
+    }
+  }
+  return origin === trustedExtension;
 }
 
 async function readBody(req: IncomingMessage): Promise<unknown> {
@@ -814,6 +849,14 @@ const server = createServer((req, res) => {
           ` host ${JSON.stringify(req.headers.host)}`,
       );
       return send(res, 403, { error: "Web pages cannot call the Pinnables service" });
+    }
+    const origin = req.headers.origin;
+    if (origin !== undefined && !(await extensionAllowed(origin))) {
+      const error =
+        `Another extension already uses this Pinnables service. If you reinstalled ` +
+        `Pinnables, delete ${trustedExtensionFile()} and restart the service.`;
+      console.warn(`refused ${req.method} ${req.url} from ${origin}: ${error}`);
+      return send(res, 403, { error });
     }
     /* Granted only past that check, so a refused page cannot even read its
        refusal. The extension is the one browser caller left. */

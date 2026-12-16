@@ -28,6 +28,8 @@ let root = "";
 let home = "";
 let base = "";
 let port = 0;
+let project = "";
+let cursorBase = "";
 let service: ChildProcess | null = null;
 let cursor: Server | null = null;
 /** Every POST the stand-in Cursor API takes is a Send reaching an agent. */
@@ -108,7 +110,7 @@ async function liveMessagesSaying(text: string): Promise<string[]> {
 before(async () => {
   root = await mkdtemp(join(tmpdir(), "pinnables-origin-"));
   home = join(root, "home");
-  const project = join(root, "project");
+  project = join(root, "project");
   await mkdir(project);
 
   cursor = createServer((req, res) => {
@@ -141,6 +143,12 @@ before(async () => {
 
   port = await freePort();
   base = `http://127.0.0.1:${port}`;
+  cursorBase = `http://127.0.0.1:${cursorPort}`;
+  await startService();
+});
+
+/** Starts the service on `port` against `home`, as a restart would. */
+async function startService(): Promise<void> {
   service = spawn(process.execPath, ["--import", "tsx", "packages/service/src/index.ts"], {
     cwd: process.cwd(),
     env: {
@@ -151,7 +159,7 @@ before(async () => {
       PINNABLES_AGENT: "cursor",
       PINNABLES_CURSOR_RUNTIME: "cloud",
       CURSOR_API_KEY: "test-key",
-      CURSOR_API_BASE: `http://127.0.0.1:${cursorPort}`,
+      CURSOR_API_BASE: cursorBase,
       PINNABLES_CURSOR_AGENT_ID: "",
       /* Never let a failed send fall back to spawning a real CLI agent. */
       PINNABLES_AGENT_FALLBACK_LOCAL: "",
@@ -171,7 +179,7 @@ before(async () => {
     service!.stderr?.on("data", onData);
   });
   assert.equal(ready, true, "service should start");
-});
+}
 
 after(async () => {
   service?.kill("SIGTERM");
@@ -326,4 +334,42 @@ test("the service's own names still get through: 127.0.0.1, localhost and [::1] 
     const res = await getWithHost("/health", host);
     assert.equal(res.status, 200, `Host ${host} must be served`);
   }
+});
+
+/* ------------------------------------------------ one extension, not any */
+
+const OTHER_EXTENSION = "chrome-extension://zyxwvutsrqponmlkzyxwvutsrqponmlk";
+
+test("the first extension to call is remembered, and every other extension is refused", async () => {
+  /* The first test's extension was the first to call this home's service. */
+  const first = await fetch(`${base}/health`, { headers: { origin: EXTENSION } });
+  assert.equal(first.status, 200);
+  const remembered = JSON.parse(await readFile(join(home, "extension.json"), "utf8")) as { origin: string };
+  assert.equal(remembered.origin, EXTENSION);
+
+  const before = sends;
+  const other = await fetch(`${base}/messages`, {
+    method: "POST",
+    headers: { origin: OTHER_EXTENSION, "content-type": "application/json" },
+    body: JSON.stringify(message("from another extension")),
+  });
+  assert.equal(other.status, 403);
+  assert.equal(sends, before, "no agent may be asked to do anything");
+  /* The way out after a reinstall from another folder: forget the old one. */
+  const { error } = (await other.json()) as { error: string };
+  assert.ok(error.includes(join(home, "extension.json")), error);
+
+  const health = await fetch(`${base}/health`, { headers: { origin: OTHER_EXTENSION } });
+  assert.equal(health.status, 403);
+});
+
+test("the extension is still remembered after the service restarts", async () => {
+  const exited = new Promise((resolve) => service!.once("exit", resolve));
+  service!.kill("SIGTERM");
+  await exited;
+  await startService();
+
+  assert.equal((await fetch(`${base}/health`, { headers: { origin: OTHER_EXTENSION } })).status, 403);
+  assert.equal((await fetch(`${base}/health`, { headers: { origin: EXTENSION } })).status, 200);
+  assert.equal((await fetch(`${base}/health`)).status, 200, "local tools with no Origin still get through");
 });
