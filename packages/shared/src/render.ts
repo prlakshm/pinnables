@@ -216,6 +216,15 @@ export function renderPinContext(
     if (usedIn.length > 0) {
       lines.push(`used in     ${usedIn.map((line) => locate(pin, line, project)).join(" · ")}   (nearest first)`);
     }
+    // Grouped by file so the agent sees which stylesheets to open with the source.
+    const byFile = new Map<string, string[]>();
+    for (const rule of pin.styledBy ?? []) {
+      const where = rule.depth === 0 ? "" : rule.depth === 1 ? " (parent)" : ` (${rule.depth} up)`;
+      byFile.set(rule.file, [...(byFile.get(rule.file) ?? []), `${rule.selector}${where}`]);
+    }
+    [...byFile].forEach(([file, selectors], index) => {
+      lines.push(`${index === 0 ? "styled by   " : "            "}${locate(pin, file)}   ${selectors.join(" · ")}`);
+    });
     if (copies > 1) lines.push(`copies      ${copies} elements on this page share that source line`);
     if (copies > 1) {
       const varied = pin.variedColors ?? [];
@@ -230,9 +239,13 @@ export function renderPinContext(
     lines.push(`dom path    ${pin.domPath}`);
     lines.push(`screenshot  ${screenshotPath}`);
     lines.push("");
-    lines.push(`## Instruction`);
-    lines.push(pin.annotation);
-    lines.push("");
+    // A Send carries its own instruction; a pin without a note of its own
+    // would otherwise show a second, empty instruction heading.
+    if (pin.annotation.trim()) {
+      lines.push(`## Instruction`);
+      lines.push(pin.annotation);
+      lines.push("");
+    }
     lines.push(`## Captured styles`);
     lines.push(formatStyles(pin.computedStyles));
     lines.push("");

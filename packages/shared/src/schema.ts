@@ -234,6 +234,15 @@ export const PinSchema = z.object({
    */
   components: z.array(z.object({ name: z.string(), source: z.string() })).default([]),
   /**
+   * Stylesheet rules that style this element (depth 0) and the two elements
+   * above it, nearest first, each with the file it is written in. A style
+   * change usually lands in one of them. Empty without Vite's development
+   * sheets, and on pins written before this existed.
+   */
+  styledBy: z
+    .array(z.object({ file: z.string(), selector: z.string(), depth: z.number().int().min(0) }))
+    .default([]),
+  /**
    * The project's absolute path, recorded by the build plugin during
    * development. With it, the agent is handed paths it can open as they are.
    * Null in production builds, on pages without the plugin, and on older pins.

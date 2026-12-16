@@ -204,6 +204,91 @@ export function usedInFor(el: Element, page: PageAnswer): string[] {
   return page.usedIn.length > 0 ? page.usedIn : findUsedIn(el);
 }
 
+export interface StyleRule {
+  file: string;
+  selector: string;
+  depth: number;
+}
+
+const MAX_STYLE_RULES = 8;
+const MAX_STYLE_DEPTH = 2;
+const STYLESHEET = /\.(?:css|scss|sass|less|styl|stylus|pcss|postcss)(?:\?.*)?$/i;
+/**
+ * Vite's CSS modules name a class `_<name>_<hash>_<line>` unless the project
+ * sets its own pattern. The file says `.name`, so that is what the agent is told.
+ */
+const MODULE_CLASS = /\._([A-Za-z0-9_-]+?)_[0-9a-z]{5}_\d+(?![\w-])/g;
+
+/**
+ * The stylesheet rules that style this element and the two elements above it,
+ * nearest first, each with the file it is written in. A style change usually
+ * lands in one of them, so the agent can open the stylesheet with the source
+ * instead of finding it from the source a turn later. Only Vite's development
+ * sheets name their file; generated sheets (Tailwind's) and rules that match
+ * every element would point at the wrong place, so they are left out.
+ */
+export function findStyleRules(el: Element, root: string | null): StyleRule[] {
+  if (!root) return [];
+  const base = `${root.replace(/\\/g, "/").replace(/\/+$/, "")}/`;
+  const sheets: Array<{ file: string; rules: CSSStyleRule[] }> = [];
+  for (const sheet of Array.from(document.styleSheets ?? [])) {
+    const owner = sheet.ownerNode as Element | null;
+    const id = owner?.getAttribute?.("data-vite-dev-id")?.replace(/\\/g, "/");
+    if (!id || !STYLESHEET.test(id) || !id.startsWith(base)) continue;
+    if (owner?.textContent?.includes("--tw-")) continue;
+    let rules: CSSStyleRule[];
+    try {
+      rules = styleRulesOf(sheet.cssRules);
+    } catch {
+      continue;
+    }
+    sheets.push({ file: id.slice(base.length).replace(/\?.*$/, ""), rules });
+  }
+  const found: StyleRule[] = [];
+  const seen = new Set<string>();
+  let node: Element | null = el;
+  for (let depth = 0; node && node !== document.body && depth <= MAX_STYLE_DEPTH; depth += 1) {
+    for (const { file, rules } of sheets) {
+      for (const rule of rules) {
+        if (found.length >= MAX_STYLE_RULES) return found;
+        if (!rule.selectorText || matchesEverything(rule.selectorText)) continue;
+        let matched = false;
+        try {
+          matched = node.matches(rule.selectorText);
+        } catch {
+          // A selector this browser cannot parse styles nothing here.
+        }
+        if (!matched) continue;
+        const selector = truncate(rule.selectorText.replace(MODULE_CLASS, ".$1"), 120);
+        const key = `${file} ${selector}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        found.push({ file, selector, depth });
+      }
+    }
+    node = node.parentElement;
+  }
+  return found;
+}
+
+/** Style rules in order, including those inside conditions that apply now. */
+function styleRulesOf(list: CSSRuleList | ArrayLike<CSSRule>, out: CSSStyleRule[] = []): CSSStyleRule[] {
+  for (const rule of Array.from(list)) {
+    const group = rule as CSSRule & { cssRules?: CSSRuleList; media?: MediaList; selectorText?: string };
+    if (typeof group.selectorText === "string") out.push(rule as CSSStyleRule);
+    else if (group.cssRules) {
+      if (group.media && !window.matchMedia?.(group.media.mediaText).matches) continue;
+      styleRulesOf(group.cssRules, out);
+    }
+  }
+  return out;
+}
+
+/** `*`, `:root`, `*, ::before, ::after` and the like style every element alike. */
+function matchesEverything(selector: string): boolean {
+  return selector.replace(/\*|::?[\w-]+|\bhtml\b|\bbody\b|[\s,>+~()]/g, "") === "";
+}
+
 /** `src/Button.jsx:5` → `src/Button.jsx`. */
 function fileOf(stamp: string | null | undefined): string {
   return (stamp ?? "").replace(/:\d+$/, "");
@@ -516,6 +601,7 @@ export function measureElement(el: Element): CapturedElement {
     components: page.components,
     projectRoot: page.root,
     usedIn: usedInFor(el, page),
+    styledBy: findStyleRules(el, page.root),
     sourceCount: copies.length,
     variedColors: findVariedColors(copies),
     computedStyles: readComputedStyles(el),
