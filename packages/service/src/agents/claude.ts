@@ -10,7 +10,7 @@
  * session id under ~/.pinnables/claude-session.json.
  */
 
-import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readlink, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
   query,
@@ -511,17 +511,26 @@ function within(folder: string, path: string): boolean {
 
 /**
  * Where `path` leads: the part that exists as the OS resolves it, links and
- * `..` included, then the names a write would create. Null when the disk will
- * not say.
+ * `..` included, then the names a write would create. A link whose target does
+ * not exist yet leads to that target, since a write follows it and creates it.
+ * Null when the disk will not say.
  */
 async function onDisk(path: string): Promise<string | null> {
   const created: string[] = [];
+  let links = 0;
   for (let current = path; ; ) {
     try {
       return join(await realpath(current), ...created);
     } catch (err) {
       const parent = dirname(current);
       if ((err as NodeJS.ErrnoException).code !== "ENOENT" || parent === current) return null;
+      const link = await readlink(current).catch(() => null);
+      if (link !== null) {
+        /* As many as the OS follows before it gives up. */
+        if (++links > 40) return null;
+        current = resolve(parent, link);
+        continue;
+      }
       created.unshift(basename(current));
       current = parent;
     }

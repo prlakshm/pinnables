@@ -415,6 +415,24 @@ test("a link inside the project that leads out of it does not take an edit or a 
   assert.ok(await preToolUse(options, "Write", { file_path: `${project}/linked/../escaped.tsx` }));
 });
 
+test("a link in the project to a file outside that does not exist yet does not take a write with it", async () => {
+  /* The OS follows a dangling link on write and creates its target. */
+  symlinkSync(join(elsewhere, "not-yet.tsx"), join(project, "dangling.tsx"));
+  symlinkSync(join(elsewhere, "not-yet"), join(project, "dangling"));
+  const options = buildOptions(null);
+  for (const file_path of [join(project, "dangling.tsx"), join(project, "dangling", "src", "New.tsx")]) {
+    for (const tool of ["Write", "Edit", "Read"]) {
+      assert.ok(await preToolUse(options, tool, { file_path }), `${tool} ${file_path} should be refused`);
+    }
+  }
+  /* A link that leads back to itself through a folder that does not exist. */
+  symlinkSync("missing/../loop.tsx", join(project, "loop.tsx"));
+  assert.ok(await preToolUse(options, "Write", { file_path: join(project, "loop.tsx") }));
+  /* One that leads to a file the project does not have yet is still the project's. */
+  symlinkSync(join(project, "src", "later.tsx"), join(project, "later.tsx"));
+  assert.equal(await preToolUse(options, "Write", { file_path: join(project, "later.tsx") }), null);
+});
+
 /* ---------------------------------------------------------------- whole Sends */
 
 test("a Send from a page that says its project is another folder edits the project's file", async () => {
