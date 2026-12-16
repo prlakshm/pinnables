@@ -240,6 +240,9 @@ class FakeElement {
   removeAttribute(name: string) {
     this.attributes.delete(name);
   }
+  closest(selector: string) {
+    return selector === "[data-pin-source]" && this.attributes.has("data-pin-source") ? this : null;
+  }
   dispatchEvent(event: Event) {
     for (const listener of listeners.get(event.type) ?? []) listener({ type: event.type, target: this } as unknown as Event);
     return true;
@@ -323,9 +326,9 @@ test("the page's answer carries the project's path when the plugin recorded one"
   const el = new FakeElement();
   (el as unknown as Record<string, unknown>)["__reactFiber$y"] = { type: "div", return: null };
   globals[ROOT] = "/work/app";
-  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: "/work/app" });
+  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: "/work/app", usedIn: [] });
   delete globals[ROOT];
-  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: null });
+  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: null, usedIn: [] });
 });
 
 test("without React, without the helper's answer, the list is just empty", () => {

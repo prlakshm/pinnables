@@ -118,6 +118,8 @@ export interface PageAnswer {
   components: ComponentFrame[];
   /** The project's absolute path, when the plugin recorded one. */
   root: string | null;
+  /** The lines that wrote this element's components and ancestors, nearest first, one per file. */
+  usedIn: string[];
 }
 
 /**
@@ -133,14 +135,14 @@ export interface PageAnswer {
  * changes.
  */
 export function askPage(el: Element): PageAnswer {
-  const none: PageAnswer = { components: [], root: null };
+  const none: PageAnswer = { components: [], root: null, usedIn: [] };
   try {
     el.removeAttribute(COMPONENTS_ATTR);
     el.dispatchEvent(new CustomEvent(COMPONENTS_REQUEST));
     const raw = el.getAttribute(COMPONENTS_ATTR);
     el.removeAttribute(COMPONENTS_ATTR);
     if (!raw) return none;
-    const parsed = JSON.parse(raw) as { components?: unknown; root?: unknown } | null;
+    const parsed = JSON.parse(raw) as { components?: unknown; root?: unknown; usedIn?: unknown } | null;
     if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.components)) return none;
     const components = parsed.components
       .filter(
@@ -153,7 +155,11 @@ export function askPage(el: Element): PageAnswer {
       .slice(0, MAX_COMPONENTS)
       .map((frame) => ({ name: frame.name.slice(0, 80), source: frame.source.slice(0, 240) }));
     const root = typeof parsed.root === "string" && parsed.root.length > 0 ? parsed.root.slice(0, 1024) : null;
-    return { components, root };
+    const usedIn = (Array.isArray(parsed.usedIn) ? parsed.usedIn : [])
+      .filter((line): line is string => typeof line === "string" && line.length > 0)
+      .slice(0, MAX_USED_IN)
+      .map((line) => line.slice(0, 240));
+    return { components, root, usedIn };
   } catch {
     return none;
   }
@@ -187,6 +193,15 @@ export function findUsedIn(el: Element): string[] {
     node = node.parentElement?.closest("[data-pin-source]");
   }
   return used;
+}
+
+/**
+ * The page's answer when React gave one: it names the line where this copy is
+ * used even when that file draws nothing around it. The DOM's ancestors are
+ * the fallback.
+ */
+export function usedInFor(el: Element, page: PageAnswer): string[] {
+  return page.usedIn.length > 0 ? page.usedIn : findUsedIn(el);
 }
 
 /** `src/Button.jsx:5` → `src/Button.jsx`. */
@@ -500,7 +515,7 @@ export function measureElement(el: Element): CapturedElement {
     sourceFile: findSourceFile(el),
     components: page.components,
     projectRoot: page.root,
-    usedIn: findUsedIn(el),
+    usedIn: usedInFor(el, page),
     sourceCount: copies.length,
     variedColors: findVariedColors(copies),
     computedStyles: readComputedStyles(el),
