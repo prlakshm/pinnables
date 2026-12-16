@@ -16,6 +16,10 @@ class FakeElement {
   matches(selector: string) {
     return selector.split(",").some((part) => this.matching.includes(part.trim()) || part.trim() === "*");
   }
+  /** No build plugin stamps here: no rule is said to style another component. */
+  closest() {
+    return null;
+  }
 }
 type Rule = { selectorText?: string; cssRules?: Rule[]; media?: { mediaText: string } };
 function sheet(id: string | null, rules: Array<string | Rule>, text = "") {
@@ -28,7 +32,7 @@ const body = new FakeElement(["body"]);
 const globals = globalThis as unknown as Record<string, unknown>;
 globals.window ??= globalThis;
 function page(sheets: unknown[], media: Record<string, boolean> = {}) {
-  globals.document = { styleSheets: sheets, body };
+  globals.document = { styleSheets: sheets, body, querySelectorAll: () => [] };
   globals.matchMedia = (query: string) => ({ matches: media[query] ?? true });
 }
 const ROOT = "/work/harbor";

@@ -208,6 +208,8 @@ export interface StyleRule {
   file: string;
   selector: string;
   depth: number;
+  /** Other components this rule styles too; absent when it styles only this one. */
+  alsoStyles?: string[];
 }
 
 const MAX_STYLE_RULES = 8;
@@ -267,12 +269,53 @@ export function findStyleRules(el: Element, root: string | null): StyleRule[] {
         const key = `${file} ${selector}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        found.push({ file, selector, depth });
+        const alsoStyles = otherComponentsStyled(node, rule.selectorText, file);
+        found.push(alsoStyles.length > 0 ? { file, selector, depth, alsoStyles } : { file, selector, depth });
       }
     }
     node = node.parentElement;
   }
   return found;
+}
+
+const MAX_ALSO_STYLES = 3;
+const MAX_SELECTOR_MATCHES = 200;
+
+/**
+ * Components other than the one that wrote `node` that this rule styles too,
+ * so the agent knows that editing the rule in place changes them as well.
+ * Two things on the page say so: another component's element on this page
+ * matches the selector, or the rule is in a stylesheet named after a component
+ * (`TeamRow.css`) that is neither this element's nor one around it, which
+ * styles that component wherever it appears, this page or not.
+ */
+function otherComponentsStyled(node: Element, selectorText: string, file: string): string[] {
+  // Without the build plugin's stamp there is no telling whose element this is.
+  const own = componentOf(node);
+  if (!own) return [];
+  const others = new Set<string>();
+  try {
+    const matches = Array.from(document.querySelectorAll(selectorText)).slice(0, MAX_SELECTOR_MATCHES);
+    for (const match of matches) {
+      const name = componentOf(match);
+      if (name && name !== own) others.add(name);
+    }
+  } catch {
+    // A selector the page cannot look up names nobody.
+  }
+  const owner = /([^/]+?)(?:\.module)?\.[a-z]+$/i.exec(file)?.[1];
+  // `owner` is letters and digits only, so it is safe inside the selector.
+  if (owner && /^[A-Z][A-Za-z0-9]*$/.test(owner) && owner !== own && !node.closest(`[data-pin-component="${owner}"]`)) {
+    others.add(owner);
+  }
+  return [...others].slice(0, MAX_ALSO_STYLES);
+}
+
+/** The component that wrote this element, by the build plugin's stamp. */
+function componentOf(el: Element): string | null {
+  const stamped = el.closest("[data-pin-source]");
+  if (!stamped) return null;
+  return stamped.getAttribute("data-pin-component") || fileOf(stamped.getAttribute("data-pin-source")).replace(/^.*\/|\.[^.]*$/g, "") || null;
 }
 
 /** Style rules in order, including those inside conditions that apply now. */

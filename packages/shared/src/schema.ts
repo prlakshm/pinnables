@@ -240,7 +240,15 @@ export const PinSchema = z.object({
    * sheets, and on pins written before this existed.
    */
   styledBy: z
-    .array(z.object({ file: z.string(), selector: z.string(), depth: z.number().int().min(0) }))
+    .array(
+      z.object({
+        file: z.string(),
+        selector: z.string(),
+        depth: z.number().int().min(0),
+        /** Other components the rule styles too, so editing it in place changes them. */
+        alsoStyles: z.array(z.string()).optional(),
+      }),
+    )
     .default([]),
   /**
    * The project's absolute path, recorded by the build plugin during

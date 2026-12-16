@@ -35,7 +35,7 @@ export interface CapturedElement {
   /** The project's absolute path, when the build plugin recorded one. */
   projectRoot: string | null;
   /** See `PinSchema` for what these tell the agent. */
-  styledBy: Array<{ file: string; selector: string; depth: number }>;
+  styledBy: Array<{ file: string; selector: string; depth: number; alsoStyles?: string[] }>;
   usedIn: string[];
   sourceCount: number;
   variedColors: string[];

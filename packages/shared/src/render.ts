@@ -219,7 +219,13 @@ export function renderPinContext(
     // Grouped by file so the agent sees which stylesheets to open with the source.
     const byFile = new Map<string, string[]>();
     for (const rule of pin.styledBy ?? []) {
-      const where = rule.depth === 0 ? "" : rule.depth === 1 ? " (parent)" : ` (${rule.depth} up)`;
+      // A rule that other components use too is named as such, so it is not
+      // edited in place for a change meant for this element alone.
+      const notes = [
+        rule.depth === 0 ? "" : rule.depth === 1 ? "parent" : `${rule.depth} up`,
+        rule.alsoStyles?.length ? `also styles ${rule.alsoStyles.join(", ")}` : "",
+      ].filter(Boolean);
+      const where = notes.length > 0 ? ` (${notes.join("; ")})` : "";
       byFile.set(rule.file, [...(byFile.get(rule.file) ?? []), `${rule.selector}${where}`]);
     }
     [...byFile].forEach(([file, selectors], index) => {
