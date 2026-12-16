@@ -70,12 +70,22 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, {
     "content-type": "application/json",
     "content-length": Buffer.byteLength(payload),
-    // The caller is always a chrome-extension:// origin on this machine.
-    "access-control-allow-origin": "*",
-    "access-control-allow-headers": "content-type",
-    "access-control-allow-methods": "GET,POST,OPTIONS",
   });
   res.end(payload);
+}
+
+/**
+ * Whether a request may reach a route at all. Any web page can reach
+ * 127.0.0.1 too, and a text/plain POST needs no CORS preflight, so CORS
+ * headers never kept pages out: any site could start a Send with words it
+ * chose. Browsers stamp a page's request with an Origin the page cannot forge
+ * ("null" when the page is opaque). The extension's worker calls from its own
+ * chrome-extension:// origin and local tools (curl, scripts, the tests) send
+ * none, so those pass. Every other origin is a web page.
+ */
+function callerAllowed(req: IncomingMessage): boolean {
+  const origin = req.headers.origin;
+  return origin === undefined || origin.startsWith("chrome-extension://");
 }
 
 async function readBody(req: IncomingMessage): Promise<unknown> {
@@ -772,6 +782,17 @@ async function pushBoard(body: PushBoardBody): Promise<{
 
 const server = createServer((req, res) => {
   void (async () => {
+    if (!callerAllowed(req)) {
+      console.warn(
+        `refused ${req.method} ${req.url} from origin ${JSON.stringify(req.headers.origin)}`,
+      );
+      return send(res, 403, { error: "Web pages cannot call the Pinnables service" });
+    }
+    /* Granted only past that check, so a refused page cannot even read its
+       refusal. The extension is the one browser caller left. */
+    res.setHeader("access-control-allow-origin", "*");
+    res.setHeader("access-control-allow-headers", "content-type");
+    res.setHeader("access-control-allow-methods", "GET,POST,OPTIONS");
     if (req.method === "OPTIONS") return send(res, 204, {});
 
     const url = new URL(req.url ?? "/", `http://${HOST}:${PORT}`);

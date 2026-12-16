@@ -16,7 +16,20 @@ function boardsDir(): string {
   return join(pinnablesHome(), "boards");
 }
 
+/**
+ * A board id becomes a folder name and arrives in a request body, so it must
+ * be a plain name before it is joined into a path: "../" in an id would write
+ * the board anywhere the user can. The extension mints board-<base36>, so
+ * letters, digits, - and _ lose nothing real.
+ */
+const PLAIN_BOARD_ID = /^[A-Za-z0-9_-]+$/;
+
 export function boardDir(boardId: string): string {
+  if (!PLAIN_BOARD_ID.test(boardId)) {
+    throw new Error(
+      `Board id ${JSON.stringify(boardId)} is not a plain name (letters, digits, - and _ only)`,
+    );
+  }
   return join(boardsDir(), boardId);
 }
 
@@ -31,7 +44,12 @@ export function resolveAsset(boardId: string, assetPath: string): string {
 export async function listBoardIds(): Promise<string[]> {
   try {
     const entries = await readdir(boardsDir(), { withFileTypes: true });
-    return entries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
+    /* A folder whose name boardDir would refuse is not a board, and skipping
+       it keeps one stray folder from failing the whole list. */
+    return entries
+      .filter((e) => e.isDirectory() && PLAIN_BOARD_ID.test(e.name))
+      .map((e) => e.name)
+      .sort();
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw err;
