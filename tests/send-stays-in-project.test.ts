@@ -374,6 +374,13 @@ test("Claude Sends search only the project", async () => {
     ["Glob", { pattern: "src/{components,pages}/**/*.{ts,tsx}" }],
     /* Escaped brackets, as for a route folder named [slug]. */
     ["Glob", { pattern: "app/blog/\\[slug\\]/page.tsx" }],
+    /* A Next.js catch-all route: ".." in a name is not a climb. */
+    ["Glob", { pattern: "app/[...slug]/*.tsx" }],
+    ["Grep", { pattern: "Card", glob: "app/[...slug]/*.tsx" }],
+    /* A relative pattern matches only under the folder searched, whatever it
+       spells: the bundled CLI's ripgrep matched nothing outside for these. */
+    ["Glob", { pattern: "../elsewhere/**/*.tsx" }],
+    ["Glob", { pattern: `{${elsewhere},src}/**/*.tsx` }],
   ];
   for (const [tool, input] of inside) {
     assert.equal(await preToolUse(options, tool, input), null, `${tool} ${JSON.stringify(input)}`);
@@ -382,19 +389,15 @@ test("Claude Sends search only the project", async () => {
     ["Grep", { pattern: "Card", path: elsewhere }],
     ["Grep", { pattern: "Card", path: "../elsewhere" }],
     ["Grep", { pattern: "Card", path: "~" }],
-    ["Grep", { pattern: "Card", glob: "../elsewhere/**" }],
     ["Glob", { pattern: "**/*.tsx", path: elsewhere }],
+    /* An absolute pattern is searched from where it starts, not from `path`. */
     ["Glob", { pattern: `${elsewhere}/**/*.tsx` }],
-    ["Glob", { pattern: "../elsewhere/**/*.tsx" }],
-    ["Glob", { pattern: "src/*/../../../elsewhere/**" }],
+    ["Glob", { pattern: `${elsewhere}/src/Card.tsx` }],
+    ["Glob", { pattern: `${project}/../elsewhere/**` }],
     ["Glob", { pattern: "~/**" }],
-    ["Glob", { pattern: `{${elsewhere},src}/**/*.tsx` }],
     /* The whole disk, by a pattern with no folder before its wildcard. */
     ["Glob", { pattern: "/**" }],
     ["Grep", { pattern: "Card", glob: "/**" }],
-    /* Escapes spell what they escape: an absolute path, a climb. */
-    ["Glob", { pattern: `\\${elsewhere}/**` }],
-    ["Glob", { pattern: "src/.\\./.\\./elsewhere/**" }],
   ];
   for (const [tool, input] of outside) {
     assert.ok(await preToolUse(options, tool, input), `${tool} ${JSON.stringify(input)} should be refused`);

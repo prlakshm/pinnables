@@ -450,11 +450,13 @@ async function refusal(root: string, tool: string, input: unknown, cwd: string):
     }
     const searched = resolve(cwd, folder);
     const places = [searched];
+    /* A relative pattern matches only under the folder searched. An absolute
+       one is searched from where it starts, so that must be in the project. */
     if (pattern !== undefined) {
-      if (typeof pattern !== "string" || leavesFolder(pattern)) {
-        return `The pattern ${String(pattern)} can reach outside the folder it searches. Search under ${root} with one that stays in it.`;
+      if (typeof pattern !== "string" || pattern.startsWith("~")) {
+        return `The pattern ${String(pattern)} can reach outside the project. Search under ${root}.`;
       }
-      places.push(resolve(searched, fixedStart(pattern)));
+      if (isAbsolute(pattern)) places.push(resolve(searched, fixedStart(pattern)));
     }
     for (const place of places) {
       if (!(await inside(root, place))) {
@@ -476,34 +478,15 @@ function screenshotFolders(): string[] {
 }
 
 /**
- * A glob pattern that could match outside the folder it searches: one that
- * climbs with `..`, starts from home with `~`, or offers an absolute path or a
- * drive as one of its alternatives, `{/elsewhere,src}`. Wildcards never climb.
- */
-function leavesFolder(pattern: string): boolean {
-  const path = unescaped(pattern);
-  return path.includes("..") || path.includes("~") || /[{,(|]\s*(?:[\\/]|[A-Za-z]:)/.test(path);
-}
-
-/**
- * The folder a glob pattern names before its first wildcard: `src/` for
- * `src/**`, `/` for `/**`, none for `**` itself.
+ * The folder a glob pattern names before its first wildcard: `/src/` for
+ * `/src/**`, `/` for `/**`.
  */
 function fixedStart(pattern: string): string {
-  const path = unescaped(pattern);
-  const wildcard = path.search(/[*?[\]{}()!]/);
-  if (wildcard === -1) return path || ".";
-  const before = path.slice(0, wildcard);
+  const wildcard = pattern.search(/[*?[\]{}()!]/);
+  if (wildcard === -1) return pattern;
+  const before = pattern.slice(0, wildcard);
   const end = Math.max(before.lastIndexOf("/"), sep === "\\" ? before.lastIndexOf("\\") : -1);
-  return end === -1 ? "." : path.slice(0, end + 1);
-}
-
-/**
- * A glob pattern as the path it spells: a backslash stands for the character
- * after it, `\.\.` for `..`, except on Windows, where it separates names.
- */
-function unescaped(pattern: string): string {
-  return sep === "\\" ? pattern : pattern.replace(/\\(.)/g, "$1");
+  return end === -1 ? "." : pattern.slice(0, end + 1);
 }
 
 /**
