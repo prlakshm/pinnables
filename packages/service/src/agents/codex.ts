@@ -137,10 +137,17 @@ const SEND_PERMISSIONS = "pinnables_send";
  *
  * So a Send runs under a permission profile, which the OS sandbox enforces on
  * every command Codex runs. It opens what any process needs to start
- * (`:minimal`, which on macOS includes the shared /tmp and /var/tmp) and the
- * project to read and write (`:workspace_roots`, the working directory, its
- * .git kept read-only). Nothing else can be read, the home folder included.
- * Screenshots need no entry: the CLI attaches them to the prompt itself.
+ * (`:minimal`) and the project to read and write (`:workspace_roots`, the
+ * working directory, its .git kept read-only). The home folder and the rest
+ * of the disk cannot be read. Screenshots need no entry: the CLI attaches them
+ * to the prompt itself.
+ *
+ * Known gap: on macOS, `:minimal` also lets a Send's commands READ AND WRITE
+ * /tmp (/private/tmp), so they can read what other programs leave there and
+ * leave files of their own. Seen with `codex sandbox` 0.147.0 on 2026-12-16.
+ * Entries of "none" or "deny" for /tmp, /private/tmp, `:slash_tmp` or
+ * `:tmpdir` did not remove it, nor did sandbox_workspace_write's tmp
+ * exclusions, and without `:minimal` no command (git, node) runs at all.
  *
  * The profile names no folder. The SDK passes `config` as `--config` keys
  * joined by dots, and the CLI splits each key on every dot, so a path such as
