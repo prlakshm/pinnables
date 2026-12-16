@@ -28,7 +28,7 @@ export function agentKind(): AgentKind {
 /**
  * The model, set once on the terminal command that starts the service:
  *
- *   PINNABLES_MODEL=claude-sonnet-5 npm run dev:service:claude
+ *   PINNABLES_MODEL=claude-opus-5 npm run dev:service:claude
  *
  * Optional everywhere. Unset means each provider uses its own default, which
  * is the right choice far more often than not. This wins over the older

@@ -15,6 +15,7 @@ import { join } from "node:path";
 import {
   query,
   startup,
+  type EffortLevel,
   type Options,
   type PermissionMode,
   type Query,
@@ -45,8 +46,19 @@ const SEND_TOOLS = ["Read", "Edit", "Write", "Grep", "Glob"];
  */
 const PERMISSION_MODE: PermissionMode = "acceptEdits";
 
-/** Opus unless told otherwise. Sends are small but they are load-bearing. */
-const DEFAULT_MODEL = "claude-opus-5";
+/**
+ * Sonnet 5.5 unless told otherwise. On 24 UI edits from an app none of the
+ * tuning used, 3 tries each, it was right in all 72 runs, as Opus 5 was, in
+ * 54% of the time at 30% of the estimated cost.
+ */
+const DEFAULT_MODEL = "claude-sonnet-5-5";
+
+/**
+ * The effort that measurement used. Sonnet 5.5's own default is high. Effort
+ * means something different on each model, so it applies only to the default
+ * model, and a model picked with a setting keeps its own.
+ */
+const DEFAULT_EFFORT: EffortLevel = "medium";
 
 /**
  * How long a warm-up may take before it is abandoned. The SDK's own default is
@@ -353,8 +365,10 @@ async function* runWarm(
 
 export function buildOptions(resume: string | null): Options {
   const executable = executableOverride("claude");
+  const model = claudeModel();
   return {
-    model: claudeModel(),
+    model,
+    ...(model === DEFAULT_MODEL ? { effort: DEFAULT_EFFORT } : {}),
     cwd: projectDir(),
     permissionMode: PERMISSION_MODE,
     /* `allowedTools` only skips the permission prompt. `tools` is what the model
