@@ -238,6 +238,8 @@ export interface Contract {
       state: "queued" | "starting" | "working" | "done" | "failed";
       detail: string | null;
       edited?: boolean;
+      transport?: "cursor" | "local";
+      agent?: "cursor" | "claude" | "codex";
       url?: string;
     };
   };

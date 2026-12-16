@@ -61,3 +61,20 @@ export function pendingLiveSendIds(
   }
   return ids;
 }
+
+/** How often a run's status is asked for when nothing says it is local. */
+export const STATUS_POLL_MS = 2_500;
+
+/**
+ * The wait before the next status poll. A run on this machine (Claude, Codex,
+ * or a spawned CLI) is asked over 127.0.0.1 and costs nothing, so it is asked
+ * often and "Changed" and "Done" show soon after they happen. Cursor's polls
+ * reach its API, and a service too old to name its agent may be Cursor.
+ */
+export function statusPollMs(
+  status: { transport?: string | null; agent?: string } | null | undefined,
+): number {
+  const local =
+    status?.transport === "local" || status?.agent === "claude" || status?.agent === "codex";
+  return local ? 500 : STATUS_POLL_MS;
+}

@@ -955,7 +955,9 @@ const server = createServer((req, res) => {
        */
       await refreshActiveAgentRuns();
       found = liveMessages.get(liveMatch[1]) ?? found;
-      return send(res, 200, found);
+      /* Which agent runs it: transport says "cursor" for every provider, and
+         the extension polls a run on this machine faster than Cursor's. */
+      return send(res, 200, { ...found, agent: agentKind() });
     }
 
     /*

@@ -373,3 +373,24 @@ test("the extension is still remembered after the service restarts", async () =>
   assert.equal((await fetch(`${base}/health`, { headers: { origin: EXTENSION } })).status, 200);
   assert.equal((await fetch(`${base}/health`)).status, 200, "local tools with no Origin still get through");
 });
+
+/*
+ * A run's status says which agent is doing it. Every provider reports
+ * transport "cursor" on the wire, so that is what tells the extension whether
+ * a poll is a free call to this machine (Claude, Codex) or reaches Cursor.
+ */
+test("a message's status names the agent running it", async () => {
+  const sent = await fetch(`${base}/messages`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(message("which agent")),
+  });
+  assert.equal(sent.status, 200, await sent.clone().text());
+  const { messageId } = (await sent.json()) as { messageId: string };
+  const status = (await (await fetch(`${base}/messages/${messageId}`)).json()) as {
+    transport?: string;
+    agent?: string;
+  };
+  assert.equal(status.transport, "cursor");
+  assert.equal(status.agent, "cursor");
+});

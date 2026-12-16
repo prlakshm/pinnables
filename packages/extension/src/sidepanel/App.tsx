@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Board } from "@pinnables/shared";
 import { send, type Broadcast, type ExtensionState, type TabArmState } from "../lib/messages";
+import { statusPollMs } from "../lib/live-send";
 import { describeSendFailure, type SendFailureNotice } from "../lib/service";
 // Flat variant: same highlight, no gradient. The header renders at 17px, where
 // radial shading has nothing to resolve into but the highlight still reads.
@@ -26,7 +27,6 @@ type Phase = "idle" | "submitting" | "submitted";
  * as an answer to the press, short enough that nobody waits on it.
  */
 const SUBMITTED_MS = 1200;
-const AGENT_POLL_MS = 2_500;
 /*
  * How long "Sending…" will wait for the agent to be confirmed running before
  * it settles for "Sent". The board did leave — a service that never answers
@@ -42,8 +42,9 @@ const AGENT_CONFIRM_TIMEOUT_MS = 30_000;
 async function waitForAgentStart(messageId: string): Promise<void> {
   const deadline = Date.now() + AGENT_CONFIRM_TIMEOUT_MS;
   for (;;) {
+    let status;
     try {
-      const status = await send("agent/status", { messageId });
+      status = await send("agent/status", { messageId });
       // Queued sends are accepted — keep waiting until Cursor actually starts.
       if (status.state !== "starting" && status.state !== "queued") return;
     } catch {
@@ -52,7 +53,7 @@ async function waitForAgentStart(messageId: string): Promise<void> {
       return;
     }
     if (Date.now() >= deadline) return;
-    await new Promise((resolve) => setTimeout(resolve, AGENT_POLL_MS));
+    await new Promise((resolve) => setTimeout(resolve, statusPollMs(status)));
   }
 }
 
