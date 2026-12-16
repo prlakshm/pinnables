@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { execFileSync } from "node:child_process";
+import { realpathSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -12,6 +14,29 @@ import {
 } from "@pinnables/shared/storage";
 
 const server = new McpServer({ name: "pinnables", version: "1.0.0" });
+
+/**
+ * The folder the agent works in, found the way the service finds it (see
+ * projectRoot in packages/service/src/versions.ts): PINNABLES_PROJECT_DIR,
+ * else the git root of where the agent started this server, else that folder.
+ * Paths the page reports elsewhere are placed under it (see `locate`).
+ */
+function projectDir(): string {
+  const fromEnv = process.env.PINNABLES_PROJECT_DIR?.trim();
+  if (fromEnv) return fromEnv;
+  try {
+    const top = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+    if (top) return realpathSync(top);
+  } catch {
+    /* Not a git tree. */
+  }
+  return process.cwd();
+}
+
+const project = projectDir();
 
 function text(body: string) {
   return { content: [{ type: "text" as const, text: body }] };
@@ -69,7 +94,7 @@ server.registerTool(
   async ({ boardId }) => {
     const board = await readBoard(boardId);
     if (!board) return failure(`No board with id "${boardId}". Call list_boards to see what exists.`);
-    return text(renderBoardManifest(board));
+    return text(renderBoardManifest(board, project));
   },
 );
 
@@ -97,7 +122,9 @@ server.registerTool(
     }
     // Absolute, so the agent can open it with its own file tools rather than
     // us inlining base64 into the tool result.
-    return text(renderPinContext(board, pin, resolveAsset(board.id, pin.screenshotPath)));
+    return text(
+      renderPinContext(board, pin, resolveAsset(board.id, pin.screenshotPath), project),
+    );
   },
 );
 

@@ -1,6 +1,6 @@
 import { readFile, writeFile, readdir, rename, mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join, resolve, isAbsolute } from "node:path";
+import { join, resolve, isAbsolute, sep } from "node:path";
 import { BoardSchema, ProjectSchema, type Board, type Project } from "./schema.js";
 
 /**
@@ -35,10 +35,17 @@ export function boardDir(boardId: string): string {
 
 /**
  * Screenshot paths are stored relative to the board directory so a board
- * stays portable. Agents need absolute paths to read them.
+ * stays portable. Agents need absolute paths to read them. The stored path
+ * comes from the page, so one that is absolute or climbs out of the board's
+ * folder is refused rather than handed to an agent to open.
  */
 export function resolveAsset(boardId: string, assetPath: string): string {
-  return isAbsolute(assetPath) ? assetPath : resolve(boardDir(boardId), assetPath);
+  const dir = boardDir(boardId);
+  const path = resolve(dir, assetPath);
+  if (isAbsolute(assetPath) || !path.startsWith(dir + sep)) {
+    throw new Error(`Asset path ${JSON.stringify(assetPath)} is not inside board ${boardId}`);
+  }
+  return path;
 }
 
 export async function listBoardIds(): Promise<string[]> {
