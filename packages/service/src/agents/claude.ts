@@ -107,6 +107,33 @@ const runResults = new Map<string, { state: "done" | "failed"; detail: string | 
 const runsInFlight = new Set<string>();
 /** Session id per run, learned from the stream and needed for follow-ups. */
 const runSessions = new Map<string, string>();
+/**
+ * Runs with an Edit or Write the harness carried out. The run is not over:
+ * the agent may edit again, then writes its closing message, about three
+ * seconds measured. But the file is on disk and a dev server has already
+ * reloaded the page.
+ */
+const runsEdited = new Set<string>();
+
+/**
+ * Whether this message is the harness answering one of `asked` without an
+ * error. A refused or failed edit answers with is_error and changed nothing.
+ */
+function editLanded(message: SDKMessage, asked: ReadonlySet<string>): boolean {
+  if (message.type !== "user" || !Array.isArray(message.message.content)) return false;
+  return message.message.content.some(
+    (block) =>
+      block.type === "tool_result" && asked.has(block.tool_use_id) && block.is_error !== true,
+  );
+}
+
+/** The ids of the Edit and Write calls this message asks for. */
+function editsAsked(message: SDKMessage): string[] {
+  if (message.type !== "assistant") return [];
+  return message.message.content
+    .filter((block) => block.type === "tool_use" && EDIT_TOOLS.includes(block.name))
+    .map((block) => (block as { id: string }).id);
+}
 
 let lastHealth: { ok: boolean; detail: string | null } | null = null;
 
@@ -601,8 +628,11 @@ export async function sendToClaude(req: AgentSendRequest): Promise<AgentSendResu
    * run and releases the version snapshot.
    */
   void (async () => {
+    const editIds = new Set<string>();
     try {
       for await (const message of stream) {
+        for (const id of editsAsked(message)) editIds.add(id);
+        if (editLanded(message, editIds)) runsEdited.add(runId);
         if ("session_id" in message && message.session_id) {
           const sessionId = message.session_id;
           if (runSessions.get(runId) !== sessionId) {
@@ -658,16 +688,18 @@ export async function statusFromClaude(
 ): Promise<AgentStatus> {
   const settled = runResults.get(runId);
   const sessionId = runSessions.get(runId) ?? agentId;
+  const edited = runsEdited.has(runId) || undefined;
   if (settled) {
     runResults.delete(runId);
     runSessions.delete(runId);
-    return { ...settled, agentId: sessionId, runId, url: null };
+    runsEdited.delete(runId);
+    return { ...settled, edited, agentId: sessionId, runId, url: null };
   }
   if (runsInFlight.has(runId)) {
     /* Once the session id is known the harness has answered, so the run has
        moved past merely having been asked. */
     const state = runSessions.has(runId) ? "working" : "starting";
-    return { state, detail: null, agentId: sessionId, runId, url: null };
+    return { state, detail: null, edited, agentId: sessionId, runId, url: null };
   }
   return {
     state: "failed",

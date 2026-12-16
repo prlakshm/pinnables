@@ -195,6 +195,12 @@ interface LiveMessage {
   runId?: string;
   url?: string;
   /**
+   * An edit from this run is already in the project, so the page shows it,
+   * while the run is still going. Only some agents report it (Claude). The
+   * state still says working until the run ends; done is what snapshots.
+   */
+  edited?: boolean;
+  /**
    * Which board this run belongs to, kept so completion can snapshot the
    * working tree without anyone asking. The extension may be closed when a
    * run lands; the version must exist anyway.
@@ -687,6 +693,7 @@ async function refreshMessageStatus(id: string): Promise<LiveMessage | null> {
       state: status.state,
       detail: status.detail,
       url: status.url ?? found.url,
+      edited: status.edited || found.edited || undefined,
       /* Cursor knows its agent id when the send returns. The local agents only
          learn theirs once the run starts talking — a session, a thread — so the
          record adopts whatever the status now knows and stops reporting the
