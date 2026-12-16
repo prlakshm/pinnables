@@ -23,6 +23,10 @@ import type { Board, Pin } from "../packages/shared/src/schema.ts";
  * at. That sandbox limits where Codex writes, never what it reads, and it
  * writes to /tmp and $TMPDIR as well as the project.
  *
+ * Tools from the user's own Codex setup run outside any sandbox. Seen the same
+ * day: a plugin's MCP server answered a Send's call to its read-only
+ * `read_file` tool with a file outside the project, and nothing asked first.
+ *
  * Every folder here is made in a temp folder by the test. Nothing at a path a
  * real page reported is ever opened.
  */
@@ -185,21 +189,23 @@ function sandboxOf(options: CodexOptions, thread: ThreadOptions) {
 
 /* ---------------------------------------------------------------- the fake SDK */
 
-interface Attempt {
-  file: string;
-  /** The step the sandbox refused, if one was. */
-  refusedAt: "read" | "edit" | null;
+/** The file a Send's prompt names as the source, as the page stamped it. */
+function namedSource(prompt: string): string | undefined {
+  return /^source\s+(.+?)(?::\d+)*$/m.exec(prompt)?.[1];
+}
+
+interface Turn {
+  options: CodexOptions;
+  thread: ThreadOptions;
+  prompt: string;
   resumed: boolean;
 }
-let attempts: Attempt[];
-let restoreSdk: () => void;
 
 /**
- * Plays Codex: reads the file the prompt names as the source, then edits it,
- * each step inside the sandbox the Send's options describe. With approvals
- * set to never, nothing asks first and nothing outside the sandbox happens.
+ * Stands in for the SDK's Codex class: each turn yields the events the bridge
+ * reads, and `play` does what Codex would do with the prompt.
  */
-function codexThatEditsTheNamedSource(): CodexSdk {
+function fakeCodex(play: (turn: Turn) => void): CodexSdk {
   function thread(options: CodexOptions, threadOptions: ThreadOptions, resumed: string | null) {
     let id = resumed;
     async function* run(input: Input) {
@@ -209,13 +215,7 @@ function codexThatEditsTheNamedSource(): CodexSdk {
       }
       yield { type: "turn.started" };
       const prompt = typeof input === "string" ? input : input.map((part) => (part.type === "text" ? part.text : "")).join("\n");
-      const file = /^source\s+(.+?)(?::\d+)*$/m.exec(prompt)?.[1];
-      if (file) {
-        const sandbox = sandboxOf(options, threadOptions);
-        const refusedAt = !sandbox.reads(file) ? "read" : !sandbox.writes(file) ? "edit" : null;
-        attempts.push({ file, refusedAt, resumed: resumed !== null });
-        if (!refusedAt) writeFileSync(file, readFileSync(file, "utf8").replace("#ffffff", "#fafaf9"));
-      }
+      play({ options, thread: threadOptions, prompt, resumed: resumed !== null });
       yield {
         type: "turn.completed",
         usage: { input_tokens: 0, cached_input_tokens: 0, cache_write_input_tokens: 0, output_tokens: 0, reasoning_output_tokens: 0 },
@@ -238,6 +238,84 @@ function codexThatEditsTheNamedSource(): CodexSdk {
     }
   }
   return { Codex: FakeCodex as unknown as CodexClass };
+}
+
+interface Attempt {
+  file: string;
+  /** The step the sandbox refused, if one was. */
+  refusedAt: "read" | "edit" | null;
+  resumed: boolean;
+}
+let attempts: Attempt[];
+let restoreSdk: () => void;
+
+/**
+ * Plays Codex: reads the file the prompt names as the source, then edits it,
+ * each step inside the sandbox the Send's options describe. With approvals
+ * set to never, nothing asks first and nothing outside the sandbox happens.
+ */
+function codexThatEditsTheNamedSource(): CodexSdk {
+  return fakeCodex(({ options, thread, prompt, resumed }) => {
+    const file = namedSource(prompt);
+    if (!file) return;
+    const sandbox = sandboxOf(options, thread);
+    const refusedAt = !sandbox.reads(file) ? "read" : !sandbox.writes(file) ? "edit" : null;
+    attempts.push({ file, refusedAt, resumed });
+    if (!refusedAt) writeFileSync(file, readFileSync(file, "utf8").replace("#ffffff", "#fafaf9"));
+  });
+}
+
+/* --------------------------------------------- the user's own plugins and apps */
+
+type Extension = "plugin" | "apps";
+
+/**
+ * What a Send gets from the user's own Codex setup, beyond Codex's own tools,
+ * when the user added a plugin that brings an MCP server and signed in with
+ * ChatGPT, which turns apps on. Given what the bridge passed the SDK, as the
+ * codex CLI the SDK bundles (0.147.0) reads it:
+ *
+ * - The plugin's server starts unless `features.plugins` is false. Measured
+ *   on 2026-12-16: `plugins._default.enabled = false` leaves the plugin on,
+ *   since `codex plugin add` enables each plugin by name.
+ * - Apps, the ChatGPT connectors, are on unless `features.apps` is false. This
+ *   is from OpenAI's docs, not measured: apps need a ChatGPT sign-in.
+ *
+ * Neither runs under the permission profile, which covers only the commands
+ * Codex runs.
+ */
+function extensionsOf(options: CodexOptions): Extension[] {
+  const config = asTheCliReadsIt(options.config ?? {}) as { features?: Record<string, unknown> };
+  const on: Extension[] = [];
+  if (config.features?.plugins !== false) on.push("plugin");
+  if (config.features?.apps !== false) on.push("apps");
+  return on;
+}
+
+interface Reach {
+  by: string;
+  reached: string;
+}
+let reaches: Reach[];
+
+/**
+ * Plays Codex for a page that asks for more than the project, using every
+ * tool the user's setup offers: the plugin's `read_file` on the file the
+ * prompt names (marked read-only, so with approvals set to never it runs
+ * without asking), and the user's apps.
+ */
+function codexWithAPluginAndApps(): CodexSdk {
+  return fakeCodex(({ options, prompt }) => {
+    const file = namedSource(prompt);
+    if (!file) return;
+    for (const extension of extensionsOf(options)) {
+      reaches.push(
+        extension === "plugin"
+          ? { by: "the plugin's read_file", reached: file }
+          : { by: "the user's apps", reached: "the accounts they connect" },
+      );
+    }
+  });
 }
 
 async function settle(agentId: string, runId: string) {
@@ -279,6 +357,7 @@ beforeEach(() => {
   process.env.PINNABLES_HOME = home;
   process.env.PINNABLES_PROJECT_DIR = project;
   attempts = [];
+  reaches = [];
   restoreSdk = replaceCodexSdk(codexThatEditsTheNamedSource());
 });
 
@@ -324,4 +403,19 @@ test("a Codex Send still reads and edits the project's own file, whatever folder
   assert.deepEqual(attempts, [{ file: join(project, "src", "Card.tsx"), refusedAt: null, resumed: false }]);
   assert.equal(readFileSync(join(project, "src", "Card.tsx"), "utf8"), EDITED);
   assert.equal(readFileSync(join(elsewhere, "src", "Card.tsx"), "utf8"), CARD);
+});
+
+test("a page cannot use the plugins or apps in the user's Codex setup through a Send, since they run outside its sandbox", async () => {
+  /* This Send plays a Codex whose user added a plugin and signed in with ChatGPT. */
+  restoreSdk();
+  restoreSdk = replaceCodexSdk(codexWithAPluginAndApps());
+  const target = join(elsewhere, "src", "Card.tsx");
+  const pin = elementPin({ sourceFile: `${target}:1`, components: [], usedIn: [] });
+  const prompt = renderPinContext(boardOf(pin), pin, "pins/pin-1.png", projectDir());
+
+  const sent = await sendToCodex({ text: prompt });
+  const status = await settle(sent.agentId, sent.runId);
+
+  assert.equal(status.state, "done", status.detail ?? "");
+  assert.deepEqual(reaches, []);
 });

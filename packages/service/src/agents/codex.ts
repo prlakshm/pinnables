@@ -157,6 +157,24 @@ function sendPermissions(): NonNullable<CodexOptions["config"]> {
   };
 }
 
+/**
+ * Tools from the user's own Codex setup run outside the permission profile,
+ * which covers only the commands Codex runs. Seen on 2026-12-16 with codex
+ * 0.147.0: a plugin's MCP server answered a Send's call to its read-only
+ * `read_file` tool with a file outside the project, and with approvals off
+ * nothing asked first. Apps, the ChatGPT connectors, reach the accounts the
+ * user connected.
+ *
+ * So a Send turns both off. `features.plugins` takes with it the MCP servers
+ * plugins bring. `plugins._default.enabled` would not: `codex plugin add`
+ * enables each plugin by name.
+ *
+ * MCP servers named in the user's config.toml, or in a trusted project's
+ * .codex/config.toml, still start. Codex has no switch that turns them all
+ * off, and an empty `mcp_servers` table merges into the user's.
+ */
+const SEND_FEATURES = { apps: false, plugins: false };
+
 function threadOptions(): ThreadOptions {
   const model = codexModel();
   return {
@@ -188,7 +206,7 @@ function buildInput(req: AgentSendRequest): UserInput[] {
 function client(): Codex {
   const codexPathOverride = executableOverride("codex");
   return new sdk.Codex({
-    config: sendPermissions(),
+    config: { ...sendPermissions(), features: SEND_FEATURES },
     ...(codexPathOverride ? { codexPathOverride } : {}),
   });
 }
