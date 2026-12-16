@@ -105,7 +105,25 @@ function decodeDataUrl(dataUrl: string): Buffer | null {
   return match ? Buffer.from(match[1], "base64") : null;
 }
 
+/**
+ * Pin ids become file names here (pins/<id>.json, <id>.png) and image paths
+ * handed to the agent, so like board ids (see boardDir) they must be plain
+ * names: "../" in one would write, or point the agent, anywhere the user can.
+ * The extension mints pin-<base36>. Called before anything is written, on the
+ * board's pins and on any pin ids the request names.
+ */
+function assertPlainPinIds(board: Board, requested: readonly string[] = []): void {
+  for (const id of [...board.pins.map((pin) => pin.id), ...requested]) {
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) {
+      throw new Error(
+        `Pin id ${JSON.stringify(id)} is not a plain name (letters, digits, - and _ only)`,
+      );
+    }
+  }
+}
+
 async function materialize(board: Board, screenshots: Record<string, string>) {
+  assertPlainPinIds(board);
   const dir = boardDir(board.id);
   await mkdir(join(dir, "pins"), { recursive: true });
 
@@ -560,6 +578,7 @@ async function ensureChapterBaseline(boardId: string): Promise<void> {
 
 async function startLiveMessage(body: LiveMessageBody): Promise<string> {
   const board = BoardSchema.parse(body.board);
+  assertPlainPinIds(board, body.pinIds);
   const pins = body.pinIds
     .map((pinId) => board.pins.find((pin) => pin.id === pinId))
     .filter((pin): pin is Board["pins"][number] => pin !== undefined);
