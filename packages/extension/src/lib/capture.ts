@@ -242,7 +242,11 @@ export function findStyleRules(el: Element, root: string | null): StyleRule[] {
     } catch {
       continue;
     }
-    sheets.push({ file: id.slice(base.length).replace(/\?.*$/, ""), rules });
+    const file = id.slice(base.length).replace(/\?.*$/, "");
+    // The path comes from the page. One that climbs out of the project is not a
+    // stylesheet of this project, whatever folder it starts from.
+    if (file.split("/").includes("..")) continue;
+    sheets.push({ file, rules });
   }
   const found: StyleRule[] = [];
   const seen = new Set<string>();

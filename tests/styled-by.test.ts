@@ -91,6 +91,12 @@ test("a sheet outside the project folder, or with no folder known, names nothing
   assert.deepEqual(findStyleRules(el as unknown as Element, null), []);
 });
 
+test("a sheet whose path climbs out of the project names nothing", () => {
+  const el = new FakeElement([".label"], body);
+  page([sheet(`${ROOT}/../elsewhere/x.css`, [".label"]), sheet(`${ROOT}/src/../../x.css`, [".label"])]);
+  assert.deepEqual(findStyleRules(el as unknown as Element, ROOT), []);
+});
+
 test("the list stops at eight rules", () => {
   const selectors = Array.from({ length: 12 }, (_, index) => `.c${index}`);
   const el = new FakeElement(selectors, body);
