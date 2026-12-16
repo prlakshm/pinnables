@@ -10,12 +10,13 @@
  * session id under ~/.pinnables/claude-session.json.
  */
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import {
   query,
   startup,
   type EffortLevel,
+  type HookCallback,
   type Options,
   type PermissionMode,
   type Query,
@@ -222,20 +223,33 @@ interface WarmSlot {
 let warm: WarmSlot | null = null;
 
 /**
- * Options compared as data, key order aside. buildOptions holds only plain
- * values today. A callback (hooks, canUseTool) would drop out of the key and
- * two different ones would compare equal, so this must learn about it first.
+ * Options compared as data, key order aside. A callback compares as itself,
+ * never as data: two different ones never match. The edit guard is one
+ * function per project folder, so options built for the same folder do.
  */
 function optionsKey(options: Options): string {
-  return JSON.stringify(options, (_key, value: unknown) =>
-    value && typeof value === "object" && !Array.isArray(value)
+  return JSON.stringify(options, (_key, value: unknown) => {
+    if (typeof value === "function") return `callback ${callbackId(value)}`;
+    return value && typeof value === "object" && !Array.isArray(value)
       ? Object.fromEntries(
           Object.keys(value)
             .sort()
             .map((key) => [key, (value as Record<string, unknown>)[key]]),
         )
-      : value,
-  );
+      : value;
+  });
+}
+
+const callbackIds = new WeakMap<object, number>();
+let callbackCount = 0;
+
+function callbackId(callback: object): number {
+  let id = callbackIds.get(callback);
+  if (id === undefined) {
+    id = ++callbackCount;
+    callbackIds.set(callback, id);
+  }
+  return id;
 }
 
 function claudeIsLive(): boolean {
@@ -363,19 +377,103 @@ async function* runWarm(
   yield* sdk.query({ prompt, options });
 }
 
+/* ------------------------------------------------- edits stay in the project */
+
+/** The tools that change files. Both name the file in `file_path`. */
+const EDIT_TOOLS = ["Edit", "Write"];
+
+/**
+ * Every path in a Send's prompt comes from the page: where its build plugin
+ * says the project lives, its stamps, its markup. Nothing else in these
+ * options keeps an edit in the project: `allowedTools` approves Edit and Write
+ * by name, and a Send from a page that recorded another folder edited that
+ * folder without a prompt. A PreToolUse hook runs before any rule or mode is
+ * consulted and its refusal is final, so this holds whatever the prompt says.
+ *
+ * One function per folder: options built for the same project then hold the
+ * same hook, and a warm process still matches the Send it was started for.
+ */
+const editGuards = new Map<string, HookCallback>();
+
+function editGuard(root: string): HookCallback {
+  let guard = editGuards.get(root);
+  if (!guard) {
+    guard = async (input) => {
+      if (input.hook_event_name !== "PreToolUse") return {};
+      const target = (input.tool_input as { file_path?: unknown } | null)?.file_path;
+      if (typeof target === "string" && (await insideProject(root, target))) return {};
+      return {
+        hookSpecificOutput: {
+          hookEventName: "PreToolUse",
+          permissionDecision: "deny",
+          permissionDecisionReason:
+            typeof target === "string"
+              ? `${target} is outside the project this Send edits. Only files under ${root} can be changed.`
+              : `Name the file by its absolute path in the project, ${root}.`,
+        },
+      };
+    };
+    editGuards.set(root, guard);
+  }
+  return guard;
+}
+
+/**
+ * Whether writing `target` lands inside `root`. First as written, so a path
+ * outside the project is refused without being looked at on disk. Then as the
+ * OS will resolve it, so a link in the project that leads out of it does not
+ * take the edit with it.
+ */
+async function insideProject(root: string, target: string): Promise<boolean> {
+  if (!isAbsolute(target)) return false;
+  const realRoot = await realpath(root).catch(() => null);
+  if (!realRoot) return false;
+  if (!within(root, target) && !within(realRoot, target)) return false;
+  const landing = await onDisk(target);
+  return landing !== null && within(realRoot, landing);
+}
+
+/** `path` is `folder` or lies under it, as written. */
+function within(folder: string, path: string): boolean {
+  const rel = relative(folder, path);
+  return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+}
+
+/**
+ * Where a write to `path` lands: the part that exists as the OS resolves it,
+ * links and `..` included, then the names a write would create. Null when the
+ * disk will not say.
+ */
+async function onDisk(path: string): Promise<string | null> {
+  const created: string[] = [];
+  for (let current = path; ; ) {
+    try {
+      return join(await realpath(current), ...created);
+    } catch (err) {
+      const parent = dirname(current);
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT" || parent === current) return null;
+      created.unshift(basename(current));
+      current = parent;
+    }
+  }
+}
+
 export function buildOptions(resume: string | null): Options {
   const executable = executableOverride("claude");
   const model = claudeModel();
+  const cwd = projectDir();
   return {
     model,
     ...(model === DEFAULT_MODEL ? { effort: DEFAULT_EFFORT } : {}),
-    cwd: projectDir(),
+    cwd,
     permissionMode: PERMISSION_MODE,
     /* `allowedTools` only skips the permission prompt. `tools` is what the model
        is offered at all: without it every built-in tool is listed, ToolSearch
        included. */
     tools: SEND_TOOLS,
     allowedTools: SEND_TOOLS,
+    /* Ahead of `allowedTools`: no Edit or Write lands outside the project. */
+    hooks: { PreToolUse: [{ matcher: EDIT_TOOLS.join("|"), hooks: [editGuard(cwd)] }] },
     /* Without this the signed-in claude.ai account's connectors join every
        session: a one-line style Send stopped to load Figma tools, and once
        ended without the edit. Keep it while `tools` is set, because with no

@@ -100,12 +100,12 @@ async function materialize(board: Board, screenshots: Record<string, string>) {
   await mkdir(join(dir, "pins"), { recursive: true });
 
   await writeBoard(board);
-  await writeFile(join(dir, "brief.md"), `${renderBoardManifest(board)}\n`, "utf8");
+  await writeFile(join(dir, "brief.md"), `${renderBoardManifest(board, projectDir())}\n`, "utf8");
 
   for (const pin of board.pins) {
     await writeFile(
       join(dir, "pins", `${pin.id}.json`),
-      `${renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`))}\n`,
+      `${renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`), projectDir())}\n`,
       "utf8",
     );
     const image = screenshots[pin.id] ? decodeDataUrl(screenshots[pin.id]) : null;
@@ -193,7 +193,7 @@ function buildLiveMarkdown(
     // Screenshots are also attached as Cursor prompt images when using the API;
     // the path line still helps local CLI agents that can open files.
     void image;
-    lines.push(renderPinContext(board, pin, image ? shotPath : pin.screenshotPath));
+    lines.push(renderPinContext(board, pin, image ? shotPath : pin.screenshotPath, projectDir()));
     lines.push("");
   }
   const messagePath = join(dir, "message.md");
@@ -688,11 +688,11 @@ async function pushBoard(body: PushBoardBody): Promise<{
     return { messageId: "", boardDir: dir, pointer, transport: "clipboard" };
   }
 
-  const brief = renderBoardManifest(board);
+  const brief = renderBoardManifest(board, projectDir());
   const pinBlocks = board.pins
     .slice()
     .sort((a, b) => a.order - b.order)
-    .map((pin) => renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`)))
+    .map((pin) => renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`), projectDir()))
     .join("\n\n");
 
   const promptText =
