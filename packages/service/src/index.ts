@@ -22,8 +22,10 @@ import {
   agentSetupHint,
   agentStatusSnapshot,
   agentUrlFor,
+  closeWarmAgents,
   imagesFromScreenshots,
   isAgentBusyError,
+  prewarmAgent,
   projectDir,
   readStickyAgentId,
   shouldAttachScreenshots,
@@ -972,6 +974,21 @@ try {
 }
 
 /*
+ * A warmed agent process is a child of this one and must not outlive it.
+ * Exiting (rather than dying of the signal) also runs the SDK's own exit hook,
+ * which ends a process still in its warm-up.
+ */
+for (const [signal, code] of [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+] as const) {
+  process.once(signal, () => {
+    closeWarmAgents();
+    process.exit(code);
+  });
+}
+
+/*
  * The first versions refresh happens before the port opens, so no request can
  * ever see the cache's cold-start placeholder: a git tree answers ok from the
  * first poll, and a non-git project never flashes a rail it would then take
@@ -993,6 +1010,9 @@ void refreshVersionsHealth().finally(() => {
     } else {
       console.log(`${agentLabel()}: set CURSOR_API_KEY to enable one-click Send`);
     }
+    /* Start the agent now, so the first Send does not pay for it. Only the
+       providers that can are affected (Claude Code); the rest ignore it. */
+    if (agentConfigured()) prewarmAgent();
     // Keep the queue moving when the extension is not polling a finished run.
     if (agentConfigured()) {
       setInterval(() => {

@@ -127,4 +127,14 @@ export interface AgentProvider {
    * working tree instead, which is the whole point of it.
    */
   agentUrl?(agentId: string): string | null;
+
+  /**
+   * Start the agent ahead of the next Send, for a provider whose start-up is
+   * worth hiding. Fire and forget: it never throws, and a Send never depends
+   * on it having worked.
+   */
+  prewarm?(): void;
+
+  /** Drop whatever `prewarm` started and has not been used yet. */
+  closeWarm?(): void;
 }

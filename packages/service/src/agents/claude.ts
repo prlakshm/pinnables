@@ -12,9 +12,17 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { query, type Options, type PermissionMode } from "@anthropic-ai/claude-agent-sdk";
+import {
+  query,
+  startup,
+  type Options,
+  type PermissionMode,
+  type Query,
+  type SDKMessage,
+  type WarmQuery,
+} from "@anthropic-ai/claude-agent-sdk";
 import { pinnablesHome } from "@pinnables/shared/storage";
-import { executableOverride, modelOverride, projectDir } from "./env.js";
+import { agentKind, executableOverride, modelOverride, projectDir } from "./env.js";
 import type {
   AgentHealth,
   AgentProvider,
@@ -39,6 +47,34 @@ const PERMISSION_MODE: PermissionMode = "acceptEdits";
 
 /** Opus unless told otherwise. Sends are small but they are load-bearing. */
 const DEFAULT_MODEL = "claude-opus-5";
+
+/**
+ * How long a warm-up may take before it is abandoned. The SDK's own default is
+ * a minute. A healthy one measured 0.5–1.4 s, and a Send that finds one still
+ * starting waits for it, so a stuck one has to give up soon enough that the
+ * cold start it falls back to is a short detour rather than a stall.
+ */
+const WARM_INIT_TIMEOUT_MS = 15_000;
+
+/**
+ * The two SDK calls this bridge makes, held in one place so tests can run
+ * Sends against a fake instead of Claude.
+ */
+export interface ClaudeSdk {
+  query: typeof query;
+  startup: typeof startup;
+}
+
+let sdk: ClaudeSdk = { query, startup };
+
+/** Swap the SDK. Returns the undo. For tests. */
+export function replaceClaudeSdk(next: ClaudeSdk): () => void {
+  const previous = sdk;
+  sdk = next;
+  return () => {
+    sdk = previous;
+  };
+}
 
 interface SessionFile {
   agentId: string;
@@ -145,6 +181,176 @@ function withImagePaths(text: string, req: AgentSendRequest): string {
   );
 }
 
+/* -------------------------------------------------------------- warm start */
+
+/**
+ * Starting the Claude Code process is about a second of every Send, and none
+ * of it depends on the prompt. So one process is started ahead of time with
+ * the options the next Send is expected to use, and the Send writes its prompt
+ * into it instead of spawning its own. Measured: first reply 1.8 s → 1.4 s,
+ * no change in the edits.
+ *
+ * It is an optimisation and nothing more. The Send uses it only when its own
+ * options match exactly, otherwise closes it and starts cold; a warm-up that
+ * failed, or a process that died while idle, means a cold start too. Neither
+ * case fails a Send or makes it wait longer than it would have.
+ */
+interface WarmSlot {
+  /** The options it was started with, canonicalised. */
+  key: string;
+  /** The ready process, or null when the warm-up failed or was closed first. */
+  ready: Promise<WarmQuery | null>;
+  /** The same process once it is ready, so closing it needs no await: on
+      shutdown there is no later tick to close it in. */
+  handle: WarmQuery | null;
+  closed: boolean;
+}
+
+/** At most one, for the options of the Send most likely to come next. */
+let warm: WarmSlot | null = null;
+
+/**
+ * Options compared as data, key order aside. buildOptions holds only plain
+ * values today. A callback (hooks, canUseTool) would drop out of the key and
+ * two different ones would compare equal, so this must learn about it first.
+ */
+function optionsKey(options: Options): string {
+  return JSON.stringify(options, (_key, value: unknown) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(
+          Object.keys(value)
+            .sort()
+            .map((key) => [key, (value as Record<string, unknown>)[key]]),
+        )
+      : value,
+  );
+}
+
+function claudeIsLive(): boolean {
+  try {
+    return agentKind() === "claude";
+  } catch {
+    return false;
+  }
+}
+
+function closeSlot(slot: WarmSlot): void {
+  slot.closed = true;
+  slot.handle?.close();
+  slot.handle = null;
+}
+
+function startWarm(options: Options, key: string): void {
+  const slot: WarmSlot = { key, closed: false, handle: null, ready: Promise.resolve(null) };
+  let starting: Promise<WarmQuery>;
+  try {
+    starting = sdk.startup({ options, initializeTimeoutMs: WARM_INIT_TIMEOUT_MS });
+  } catch (err) {
+    starting = Promise.reject(err);
+  }
+  slot.ready = starting.then(
+    (handle) => {
+      /* Closed while it was still starting: it was never handed out. */
+      if (slot.closed) {
+        handle.close();
+        return null;
+      }
+      slot.handle = handle;
+      return handle;
+    },
+    () => {
+      /* Quiet on purpose. The Send that would have used it starts cold, and
+         that path reports whatever is actually wrong. */
+      if (warm === slot) warm = null;
+      return null;
+    },
+  );
+  warm = slot;
+}
+
+/**
+ * Warm a process for the next Send: a follow-up on the sticky session when
+ * there is one. Keeps the one already warm when nothing it was started with
+ * has changed, replaces it when something has. Never throws, and never spawns
+ * anything while Claude is not the live agent.
+ */
+export async function prewarmClaude(): Promise<void> {
+  try {
+    if (!claudeIsLive()) {
+      closeClaudeWarm();
+      return;
+    }
+    /*
+     * Not while a Send is running. A follow-up keeps the same session id, so a
+     * process resumed now would load the conversation without the turn still
+     * being written, and nothing in its options would show it. The Send warms
+     * the next one itself once its stream has closed.
+     */
+    if (runsInFlight.size > 0) return;
+    const options = buildOptions(await readStickyAgentId());
+    /* Asked again: a Send may have started during the read. */
+    if (runsInFlight.size > 0 || !claudeIsLive()) return;
+    const key = optionsKey(options);
+    if (warm?.key === key) return;
+    if (warm) closeSlot(warm);
+    startWarm(options, key);
+  } catch {
+    /* Warming is optional; a cold Send is always available. */
+  }
+}
+
+/** Close the warm process, if there is one nobody has used. */
+export function closeClaudeWarm(): void {
+  if (!warm) return;
+  closeSlot(warm);
+  warm = null;
+}
+
+/**
+ * Hand the warm process to a Send whose options match it. A mismatch closes
+ * it: it was started for a Send that is not coming.
+ */
+function takeWarm(options: Options): Promise<WarmQuery | null> | null {
+  const slot = warm;
+  if (!slot) return null;
+  warm = null;
+  if (slot.key !== optionsKey(options)) {
+    closeSlot(slot);
+    return null;
+  }
+  return slot.ready;
+}
+
+/**
+ * The Send's stream through the warm process, still starting or not. When it
+ * has nothing to offer — the warm-up failed, or the process is gone and the
+ * stream fails before a single message — the same prompt goes cold. Nothing
+ * was done in that case: the first thing a run emits comes before any tool.
+ */
+async function* runWarm(
+  prompt: string,
+  options: Options,
+  warmed: Promise<WarmQuery | null>,
+): AsyncGenerator<SDKMessage, void> {
+  const handle = await warmed;
+  if (handle) {
+    let answered = false;
+    let run: Query | undefined;
+    try {
+      run = handle.query(prompt);
+      for await (const message of run) {
+        answered = true;
+        yield message;
+      }
+    } catch (err) {
+      if (answered) throw err;
+    }
+    if (answered) return;
+    run?.close();
+  }
+  yield* sdk.query({ prompt, options });
+}
+
 export function buildOptions(resume: string | null): Options {
   const executable = executableOverride("claude");
   return {
@@ -177,16 +383,24 @@ export function buildOptions(resume: string | null): Options {
  */
 export async function sendToClaude(req: AgentSendRequest): Promise<AgentSendResult> {
   const cwd = projectDir();
-  const sticky = req.agentId ?? (await readStickyAgentId());
   const runId = `claude-${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+  /* In flight before anything is awaited, so no warm-up starts under it. */
+  runsInFlight.add(runId);
+  const sticky = req.agentId ?? (await readStickyAgentId());
   const mode: AgentSendResult["mode"] = sticky ? "follow-up" : "create";
 
-  const stream = query({
-    prompt: withImagePaths(req.text, req),
-    options: buildOptions(sticky),
-  });
-
-  runsInFlight.add(runId);
+  const prompt = withImagePaths(req.text, req);
+  const options = buildOptions(sticky);
+  /* The warm path resolves inside the drain below, so a warm-up still
+     starting never holds up this reply to the panel. */
+  const warmed = takeWarm(options);
+  let stream: AsyncIterable<SDKMessage>;
+  try {
+    stream = warmed ? runWarm(prompt, options, warmed) : sdk.query({ prompt, options });
+  } catch (err) {
+    runsInFlight.delete(runId);
+    throw err;
+  }
 
   /*
    * Drained in the background so the POST can answer immediately, the same way
@@ -231,6 +445,9 @@ export async function sendToClaude(req: AgentSendRequest): Promise<AgentSendResu
       recordHealth(false, detail);
     } finally {
       runsInFlight.delete(runId);
+      /* The stream closes only once the process has exited, so the session
+         is fully on disk and a follow-up resumed from it sees this turn. */
+      void prewarmClaude();
     }
   })();
 
@@ -291,6 +508,8 @@ export const claudeProvider: AgentProvider = {
   wantsImages: shouldAttachScreenshots,
   healthSnapshot: claudeStatusSnapshot,
   readStickyAgentId,
+  prewarm: () => void prewarmClaude(),
+  closeWarm: closeClaudeWarm,
   setupHint: () => "Run claude login in a terminal, then restart the service.",
   installHint: () =>
     "Install Claude Code, or set PINNABLES_CLAUDE_PATH to its full path on the local service.",

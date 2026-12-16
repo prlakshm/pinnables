@@ -14,6 +14,7 @@
 import { claudeProvider } from "./claude.js";
 import { codexProvider } from "./codex.js";
 import { cursorProvider } from "./cursor.js";
+import { agentKind } from "./env.js";
 import type {
   AgentHealth,
   AgentKind,
@@ -25,7 +26,7 @@ import type {
 } from "./types.js";
 
 export { imageFromDataUrl, imagesFromScreenshots } from "./images.js";
-export { modelOverride, projectDir } from "./env.js";
+export { agentKind, modelOverride, projectDir } from "./env.js";
 export type {
   AgentHealth,
   AgentImage,
@@ -43,19 +44,6 @@ const PROVIDERS: Record<AgentKind, AgentProvider> = {
   claude: claudeProvider,
   codex: codexProvider,
 };
-
-/**
- * Throws on an unrecognized value rather than quietly falling back. A typo in
- * PINNABLES_AGENT that silently routed every Send to Cursor would be a genuinely
- * baffling afternoon; index.ts catches this at startup and exits with the message.
- */
-export function agentKind(): AgentKind {
-  const raw = (process.env.PINNABLES_AGENT ?? "cursor").trim().toLowerCase();
-  if (raw === "cursor" || raw === "claude" || raw === "codex") return raw;
-  throw new Error(
-    `PINNABLES_AGENT="${raw}" is not a known agent. Use cursor, claude, or codex.`,
-  );
-}
 
 /**
  * Resolved per call rather than captured at import, matching how every other
@@ -116,4 +104,22 @@ export function readStickyAgentId(): Promise<string | null> {
 
 export function agentUrlFor(agentId: string): string | null {
   return activeProvider().agentUrl?.(agentId) ?? null;
+}
+
+/**
+ * Start the live agent ahead of the first Send, where its provider can. Only
+ * the live agent should be holding a process, so anything another provider
+ * warmed is closed first.
+ */
+export function prewarmAgent(): void {
+  const active = activeProvider();
+  for (const provider of Object.values(PROVIDERS)) {
+    if (provider !== active) provider.closeWarm?.();
+  }
+  active.prewarm?.();
+}
+
+/** On the way out: no warmed agent process outlives the service. */
+export function closeWarmAgents(): void {
+  for (const provider of Object.values(PROVIDERS)) provider.closeWarm?.();
 }

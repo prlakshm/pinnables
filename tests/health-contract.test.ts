@@ -248,6 +248,9 @@ test("GET /health fills the cursor block from whichever agent is selected", asyn
           PINNABLES_PORT: String(servicePort),
           PINNABLES_AGENT: kind,
           PINNABLES_MODEL: "probe-model",
+          /* A Claude service warms Claude Code as it starts. Nothing to
+             start here, so this test never spawns the real CLI. */
+          PINNABLES_CLAUDE_PATH: join(home, "claude-not-installed"),
           /* Deliberately absent: a local agent must not need Cursor's key. */
           CURSOR_API_KEY: "",
         },
