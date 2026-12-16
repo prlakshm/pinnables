@@ -13,7 +13,7 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Codex, type Thread, type ThreadOptions, type UserInput } from "@openai/codex-sdk";
+import { Codex, type CodexOptions, type Thread, type ThreadOptions, type UserInput } from "@openai/codex-sdk";
 import { pinnablesHome } from "@pinnables/shared/storage";
 import { executableOverride, modelOverride, projectDir } from "./env.js";
 import type {
@@ -23,6 +23,25 @@ import type {
   AgentSendResult,
   AgentStatus,
 } from "./types.js";
+
+/**
+ * The SDK class this bridge drives, held in one place so tests can run Sends
+ * against a fake instead of Codex.
+ */
+export interface CodexSdk {
+  Codex: typeof Codex;
+}
+
+let sdk: CodexSdk = { Codex };
+
+/** Swap the SDK. Returns the undo. For tests. */
+export function replaceCodexSdk(next: CodexSdk): () => void {
+  const previous = sdk;
+  sdk = next;
+  return () => {
+    sdk = previous;
+  };
+}
 
 interface SessionFile {
   agentId: string;
@@ -103,13 +122,48 @@ export function shouldAttachScreenshots(hasDrawings: boolean): boolean {
   return process.env.PINNABLES_SEND_IMAGES === "1";
 }
 
+/* ------------------------------------------------- files stay in the project */
+
+/** Named so it is never mistaken for a profile of the user's own. */
+const SEND_PERMISSIONS = "pinnables_send";
+
+/**
+ * Every path in a Send's prompt comes from the page, and with approvals off
+ * nothing asks before a command follows one. The workspace-write sandbox did
+ * not stop it: it limits where Codex writes, never what it reads, and it also
+ * writes /tmp and $TMPDIR. Seen on 2026-12-16 with the codex CLI the SDK
+ * bundles (0.147.0): a Send read a file outside the project that its prompt
+ * named.
+ *
+ * So a Send runs under a permission profile, which the OS sandbox enforces on
+ * every command Codex runs. It opens what any process needs to start
+ * (`:minimal`, which on macOS includes the shared /tmp and /var/tmp) and the
+ * project to read and write (`:workspace_roots`, the working directory, its
+ * .git kept read-only). Nothing else can be read, the home folder included.
+ * Screenshots need no entry: the CLI attaches them to the prompt itself.
+ *
+ * The profile names no folder. The SDK passes `config` as `--config` keys
+ * joined by dots, and the CLI splits each key on every dot, so a path such as
+ * ~/code/my.app cannot be a key.
+ */
+function sendPermissions(): NonNullable<CodexOptions["config"]> {
+  return {
+    default_permissions: SEND_PERMISSIONS,
+    permissions: {
+      [SEND_PERMISSIONS]: {
+        filesystem: { ":minimal": "read", ":workspace_roots": "write" },
+      },
+    },
+  };
+}
+
 function threadOptions(): ThreadOptions {
   const model = codexModel();
   return {
+    /* The one folder the Send's permission profile opens. */
     workingDirectory: projectDir(),
-    /* The agent must be able to write the file it was asked to change, and
-       nothing outside the repo it was pointed at. */
-    sandboxMode: "workspace-write",
+    /* No `sandboxMode`: it becomes `--sandbox`, which replaces the permission
+       profile with a sandbox that reads the whole disk. */
     /* A Send never needs to ask: the instruction is the approval. */
     approvalPolicy: "never",
     /* Pinnables is often pointed at a scratch app that is not a git repo. */
@@ -133,7 +187,10 @@ function buildInput(req: AgentSendRequest): UserInput[] {
 
 function client(): Codex {
   const codexPathOverride = executableOverride("codex");
-  return new Codex(codexPathOverride ? { codexPathOverride } : {});
+  return new sdk.Codex({
+    config: sendPermissions(),
+    ...(codexPathOverride ? { codexPathOverride } : {}),
+  });
 }
 
 export async function sendToCodex(req: AgentSendRequest): Promise<AgentSendResult> {
