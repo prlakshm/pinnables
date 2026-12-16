@@ -11,7 +11,7 @@
  */
 
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
   query,
   startup,
@@ -224,7 +224,7 @@ let warm: WarmSlot | null = null;
 
 /**
  * Options compared as data, key order aside. A callback compares as itself,
- * never as data: two different ones never match. The edit guard is one
+ * never as data: two different ones never match. The file guard is one
  * function per project folder, so options built for the same folder do.
  */
 function optionsKey(options: Options): string {
@@ -377,7 +377,7 @@ async function* runWarm(
   yield* sdk.query({ prompt, options });
 }
 
-/* ------------------------------------------------- edits stay in the project */
+/* ------------------------------------------------- files stay in the project */
 
 /** The tools that change files. Both name the file in `file_path`. */
 const EDIT_TOOLS = ["Edit", "Write"];
@@ -385,52 +385,139 @@ const EDIT_TOOLS = ["Edit", "Write"];
 /**
  * Every path in a Send's prompt comes from the page: where its build plugin
  * says the project lives, its stamps, its markup. Nothing else in these
- * options keeps an edit in the project: `allowedTools` approves Edit and Write
- * by name, and a Send from a page that recorded another folder edited that
- * folder without a prompt. A PreToolUse hook runs before any rule or mode is
- * consulted and its refusal is final, so this holds whatever the prompt says.
+ * options keeps a Send in the project: `allowedTools` approves every tool it
+ * is offered by name, and a Send from a page that recorded another folder read
+ * and edited that folder without a prompt. A PreToolUse hook runs before any
+ * rule or mode is consulted and its refusal is final, so this holds whatever
+ * the prompt says.
  *
  * One function per folder: options built for the same project then hold the
  * same hook, and a warm process still matches the Send it was started for.
  */
-const editGuards = new Map<string, HookCallback>();
+const fileGuards = new Map<string, HookCallback>();
 
-function editGuard(root: string): HookCallback {
-  let guard = editGuards.get(root);
+function fileGuard(root: string): HookCallback {
+  let guard = fileGuards.get(root);
   if (!guard) {
     guard = async (input) => {
       if (input.hook_event_name !== "PreToolUse") return {};
-      const target = (input.tool_input as { file_path?: unknown } | null)?.file_path;
-      if (typeof target === "string" && (await insideProject(root, target))) return {};
+      const reason = await refusal(root, input.tool_name, input.tool_input, input.cwd || root);
+      if (reason === null) return {};
       return {
         hookSpecificOutput: {
           hookEventName: "PreToolUse",
           permissionDecision: "deny",
-          permissionDecisionReason:
-            typeof target === "string"
-              ? `${target} is outside the project this Send edits. Only files under ${root} can be changed.`
-              : `Name the file by its absolute path in the project, ${root}.`,
+          permissionDecisionReason: reason,
         },
       };
     };
-    editGuards.set(root, guard);
+    fileGuards.set(root, guard);
   }
   return guard;
 }
 
 /**
- * Whether writing `target` lands inside `root`. First as written, so a path
- * outside the project is refused without being looked at on disk. Then as the
- * OS will resolve it, so a link in the project that leads out of it does not
- * take the edit with it.
+ * Why a call may not go ahead, or null when it may. Edits land only in the
+ * project. Reads stay there too, apart from the screenshots the Send was
+ * given. Each path is taken as its tool takes it: a file by absolute path,
+ * a folder to search from the session's folder, or that folder when none is
+ * named. A tool the guard does not know is refused.
  */
-async function insideProject(root: string, target: string): Promise<boolean> {
+async function refusal(root: string, tool: string, input: unknown, cwd: string): Promise<string | null> {
+  const fields = (input ?? {}) as Record<string, unknown>;
+  if (tool === "Read" || EDIT_TOOLS.includes(tool)) {
+    const file = fields.file_path;
+    if (typeof file !== "string" || !isAbsolute(file)) {
+      return `Name the file by its absolute path in the project, ${root}.`;
+    }
+    if (tool !== "Read") {
+      if (await inside(root, file)) return null;
+      return `${file} is outside the project this Send edits. Only files under ${root} can be changed.`;
+    }
+    if (await inside(root, file)) return null;
+    if (extname(file).toLowerCase() === ".png") {
+      for (const folder of screenshotFolders()) {
+        if (await inside(folder, file)) return null;
+      }
+    }
+    return `${file} is outside the project. This Send reads only files under ${root}, and the screenshots it was given.`;
+  }
+  if (tool === "Grep" || tool === "Glob") {
+    const folder = fields.path ?? cwd;
+    const pattern = tool === "Glob" ? fields.pattern : fields.glob;
+    if (typeof folder !== "string" || folder.startsWith("~")) {
+      return `Search a folder in the project, ${root}.`;
+    }
+    const searched = resolve(cwd, folder);
+    const places = [searched];
+    if (pattern !== undefined) {
+      if (typeof pattern !== "string" || leavesFolder(pattern)) {
+        return `The pattern ${String(pattern)} can reach outside the folder it searches. Search under ${root} with one that stays in it.`;
+      }
+      places.push(resolve(searched, fixedStart(pattern)));
+    }
+    for (const place of places) {
+      if (!(await inside(root, place))) {
+        return `${place} is outside the project. This Send searches only under ${root}.`;
+      }
+    }
+    return null;
+  }
+  return `This Send does not use ${tool}.`;
+}
+
+/**
+ * Where the service writes a Send's screenshots: beside a live message, and in
+ * a pushed board. Only the PNGs there are for a Send to read. The rest says
+ * what its prompt already says, and Pinnables' own files sit beside them.
+ */
+function screenshotFolders(): string[] {
+  return [join(pinnablesHome(), "live"), join(pinnablesHome(), "boards")];
+}
+
+/**
+ * A glob pattern that could match outside the folder it searches: one that
+ * climbs with `..`, starts from home with `~`, or offers an absolute path or a
+ * drive as one of its alternatives, `{/elsewhere,src}`. Wildcards never climb.
+ */
+function leavesFolder(pattern: string): boolean {
+  const path = unescaped(pattern);
+  return path.includes("..") || path.includes("~") || /[{,(|]\s*(?:[\\/]|[A-Za-z]:)/.test(path);
+}
+
+/**
+ * The folder a glob pattern names before its first wildcard: `src/` for
+ * `src/**`, `/` for `/**`, none for `**` itself.
+ */
+function fixedStart(pattern: string): string {
+  const path = unescaped(pattern);
+  const wildcard = path.search(/[*?[\]{}()!]/);
+  if (wildcard === -1) return path || ".";
+  const before = path.slice(0, wildcard);
+  const end = Math.max(before.lastIndexOf("/"), sep === "\\" ? before.lastIndexOf("\\") : -1);
+  return end === -1 ? "." : path.slice(0, end + 1);
+}
+
+/**
+ * A glob pattern as the path it spells: a backslash stands for the character
+ * after it, `\.\.` for `..`, except on Windows, where it separates names.
+ */
+function unescaped(pattern: string): string {
+  return sep === "\\" ? pattern : pattern.replace(/\\(.)/g, "$1");
+}
+
+/**
+ * Whether `target` is in `folder`. First as written, so a path elsewhere is
+ * refused without being looked at on disk. Then as the OS resolves it, so a
+ * link in the folder that leads out of it does not take the call with it.
+ */
+async function inside(folder: string, target: string): Promise<boolean> {
   if (!isAbsolute(target)) return false;
-  const realRoot = await realpath(root).catch(() => null);
-  if (!realRoot) return false;
-  if (!within(root, target) && !within(realRoot, target)) return false;
+  const realFolder = await realpath(folder).catch(() => null);
+  if (!realFolder) return false;
+  if (!within(folder, target) && !within(realFolder, target)) return false;
   const landing = await onDisk(target);
-  return landing !== null && within(realRoot, landing);
+  return landing !== null && within(realFolder, landing);
 }
 
 /** `path` is `folder` or lies under it, as written. */
@@ -440,9 +527,9 @@ function within(folder: string, path: string): boolean {
 }
 
 /**
- * Where a write to `path` lands: the part that exists as the OS resolves it,
- * links and `..` included, then the names a write would create. Null when the
- * disk will not say.
+ * Where `path` leads: the part that exists as the OS resolves it, links and
+ * `..` included, then the names a write would create. Null when the disk will
+ * not say.
  */
 async function onDisk(path: string): Promise<string | null> {
   const created: string[] = [];
@@ -472,8 +559,8 @@ export function buildOptions(resume: string | null): Options {
        included. */
     tools: SEND_TOOLS,
     allowedTools: SEND_TOOLS,
-    /* Ahead of `allowedTools`: no Edit or Write lands outside the project. */
-    hooks: { PreToolUse: [{ matcher: EDIT_TOOLS.join("|"), hooks: [editGuard(cwd)] }] },
+    /* Ahead of `allowedTools`: a Send reads and edits only the project. */
+    hooks: { PreToolUse: [{ matcher: SEND_TOOLS.join("|"), hooks: [fileGuard(cwd)] }] },
     /* Without this the signed-in claude.ai account's connectors join every
        session: a one-line style Send stopped to load Figma tools, and once
        ended without the edit. Keep it while `tools` is set, because with no

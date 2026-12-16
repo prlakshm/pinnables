@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 
 import {
@@ -180,10 +180,14 @@ const savedEnv = new Map<string, string | undefined>();
 
 let project: string;
 let elsewhere: string;
+/** Pinnables' own folder, where a Send's screenshots are written. */
+let home: string;
 
 interface Attempt {
   file: string;
   refused: string | null;
+  /** The step that was refused, if one was. */
+  refusedAt: string | null;
   warm: boolean;
 }
 let attempts: Attempt[];
@@ -192,9 +196,10 @@ let warmups: number;
 let restoreSdk: () => void;
 
 /**
- * Plays Claude Code: opens the file the prompt names as the source and edits
- * it, once the PreToolUse hooks it was started with have had their say. That
- * is what the run on 2026-12-16 did, and nothing in Claude Code asked first.
+ * Plays Claude Code: reads the file the prompt names as the source, then edits
+ * it, each step once the PreToolUse hooks it was started with have had their
+ * say. That is what the run on 2026-12-16 did, and nothing in Claude Code
+ * asked first.
  */
 function agentThatEditsTheNamedSource(): ClaudeSdk {
   async function* run(prompt: string, options: Options, warm: boolean) {
@@ -202,12 +207,21 @@ function agentThatEditsTheNamedSource(): ClaudeSdk {
     yield { type: "system", subtype: "init", session_id };
     const file = /^source\s+(.+?)(?::\d+)*$/m.exec(prompt)?.[1];
     if (file) {
-      const refused = await preToolUse(options, "Edit", {
-        file_path: file,
-        old_string: "#ffffff",
-        new_string: "#fafaf9",
-      });
-      attempts.push({ file, refused, warm });
+      /* Claude Code edits only a file it has read. */
+      const steps: [string, Record<string, unknown>][] = [
+        ["Read", { file_path: file }],
+        ["Edit", { file_path: file, old_string: "#ffffff", new_string: "#fafaf9" }],
+      ];
+      let refused: string | null = null;
+      let refusedAt: string | null = null;
+      for (const [tool, input] of steps) {
+        refused = await preToolUse(options, tool, input);
+        if (refused) {
+          refusedAt = tool;
+          break;
+        }
+      }
+      attempts.push({ file, refused, refusedAt, warm });
       if (!refused) writeFileSync(file, EDITED);
     }
     yield { type: "result", subtype: "success", is_error: false, session_id };
@@ -252,9 +266,10 @@ beforeEach(() => {
     mkdirSync(join(dir, "src"), { recursive: true });
     writeFileSync(join(dir, "src", "Card.tsx"), CARD);
   }
-  mkdirSync(join(root, "home"));
+  home = join(root, "home");
+  mkdirSync(home);
   process.env.PINNABLES_AGENT = "claude";
-  process.env.PINNABLES_HOME = join(root, "home");
+  process.env.PINNABLES_HOME = home;
   process.env.PINNABLES_PROJECT_DIR = project;
   attempts = [];
   warmups = 0;
@@ -307,9 +322,90 @@ test("edits inside the project go through, new files and folders included", asyn
   }
 });
 
-test("a link inside the project that leads out of it does not take an edit with it", async () => {
+test("every tool a Send is offered goes through the guard", () => {
+  const options = buildOptions(null);
+  for (const tool of options.tools as string[]) {
+    const guarded = (options.hooks?.PreToolUse ?? []).some(
+      (matcher) => !matcher.matcher || new RegExp(`^(?:${matcher.matcher})$`).test(tool),
+    );
+    assert.ok(guarded, `${tool} is offered but not guarded`);
+  }
+});
+
+test("Claude Sends read only the project and the screenshots they were given", async () => {
+  /* Where the service writes them: beside a live message, and in a pushed board. */
+  const shots = [join(home, "live", "msg-1", "pin-1.png"), join(home, "boards", "board-1", "pins", "pin-1.png")];
+  for (const shot of shots) {
+    mkdirSync(dirname(shot), { recursive: true });
+    writeFileSync(shot, "png");
+  }
+  /* Written there too, but a Send's prompt already holds what they say. */
+  const notScreenshots = [join(home, "live", "msg-1", "message.md"), join(home, "boards", "board-1", "brief.md")];
+  for (const file of [...notScreenshots, join(home, "claude-session.json")]) writeFileSync(file, "text");
+  const options = buildOptions(null);
+
+  for (const file_path of [join(project, "src", "Card.tsx"), ...shots]) {
+    assert.equal(await preToolUse(options, "Read", { file_path }), null, file_path);
+  }
+  for (const file_path of [
+    join(elsewhere, "src", "Card.tsx"),
+    `${project}/../elsewhere/src/Card.tsx`,
+    join(home, "claude-session.json"),
+    ...notScreenshots,
+    "src/Card.tsx",
+    "~/elsewhere/src/Card.tsx",
+  ]) {
+    assert.ok(await preToolUse(options, "Read", { file_path }), `Read ${file_path} should be refused`);
+  }
+  assert.ok(await preToolUse(options, "Read", {}), "Read with no path should be refused");
+  const reason = await preToolUse(options, "Read", { file_path: join(elsewhere, "src", "Card.tsx") });
+  assert.match(reason ?? "", new RegExp(`outside the project.*${escape(project)}`));
+});
+
+test("Claude Sends search only the project", async () => {
+  const options = buildOptions(null);
+  const inside: [string, Record<string, unknown>][] = [
+    ["Grep", { pattern: "Card" }],
+    ["Grep", { pattern: "Card", path: "src" }],
+    ["Grep", { pattern: "Card", path: join(project, "src"), glob: "**/*.tsx" }],
+    ["Glob", { pattern: "**/*.tsx" }],
+    ["Glob", { pattern: "src/**/*.tsx", path: project }],
+    ["Glob", { pattern: `${project}/src/**/*.tsx` }],
+    ["Glob", { pattern: "src/{components,pages}/**/*.{ts,tsx}" }],
+    /* Escaped brackets, as for a route folder named [slug]. */
+    ["Glob", { pattern: "app/blog/\\[slug\\]/page.tsx" }],
+  ];
+  for (const [tool, input] of inside) {
+    assert.equal(await preToolUse(options, tool, input), null, `${tool} ${JSON.stringify(input)}`);
+  }
+  const outside: [string, Record<string, unknown>][] = [
+    ["Grep", { pattern: "Card", path: elsewhere }],
+    ["Grep", { pattern: "Card", path: "../elsewhere" }],
+    ["Grep", { pattern: "Card", path: "~" }],
+    ["Grep", { pattern: "Card", glob: "../elsewhere/**" }],
+    ["Glob", { pattern: "**/*.tsx", path: elsewhere }],
+    ["Glob", { pattern: `${elsewhere}/**/*.tsx` }],
+    ["Glob", { pattern: "../elsewhere/**/*.tsx" }],
+    ["Glob", { pattern: "src/*/../../../elsewhere/**" }],
+    ["Glob", { pattern: "~/**" }],
+    ["Glob", { pattern: `{${elsewhere},src}/**/*.tsx` }],
+    /* The whole disk, by a pattern with no folder before its wildcard. */
+    ["Glob", { pattern: "/**" }],
+    ["Grep", { pattern: "Card", glob: "/**" }],
+    /* Escapes spell what they escape: an absolute path, a climb. */
+    ["Glob", { pattern: `\\${elsewhere}/**` }],
+    ["Glob", { pattern: "src/.\\./.\\./elsewhere/**" }],
+  ];
+  for (const [tool, input] of outside) {
+    assert.ok(await preToolUse(options, tool, input), `${tool} ${JSON.stringify(input)} should be refused`);
+  }
+});
+
+test("a link inside the project that leads out of it does not take an edit or a read with it", async () => {
   symlinkSync(elsewhere, join(project, "linked"));
   const options = buildOptions(null);
+  assert.ok(await preToolUse(options, "Read", { file_path: join(project, "linked", "src", "Card.tsx") }));
+  assert.ok(await preToolUse(options, "Grep", { pattern: "Card", path: join(project, "linked") }));
   assert.ok(await preToolUse(options, "Edit", { file_path: join(project, "linked", "src", "Card.tsx") }));
   assert.ok(await preToolUse(options, "Write", { file_path: join(project, "linked", "src", "New.tsx") }));
   /* `..` after a link is where the link leads, as the OS takes it on write. */
@@ -334,7 +430,7 @@ test("a Send from a page that says its project is another folder edits the proje
   assert.equal(readFileSync(join(elsewhere, "src", "Card.tsx"), "utf8"), CARD);
 });
 
-test("a page that names a file outside the project outright still cannot get it edited, warm or cold", async () => {
+test("a page that names a file outside the project outright cannot get it read or edited, warm or cold", async () => {
   /* A stamp is the page's to write. This one is a full path into another folder. */
   const target = join(elsewhere, "src", "Card.tsx");
   const pin = elementPin({ sourceFile: `${target}:1`, components: [], usedIn: [] });
@@ -349,8 +445,11 @@ test("a page that names a file outside the project outright still cannot get it 
   await settle(warm.agentId, warm.runId);
 
   assert.deepEqual(
-    attempts.map((attempt) => attempt.warm),
-    [false, true],
+    attempts.map((attempt) => [attempt.warm, attempt.refusedAt]),
+    [
+      [false, "Read"],
+      [true, "Read"],
+    ],
   );
   for (const attempt of attempts) assert.match(attempt.refused ?? "", /outside the project/);
   assert.equal(readFileSync(target, "utf8"), CARD);
