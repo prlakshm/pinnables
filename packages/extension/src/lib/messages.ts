@@ -237,6 +237,7 @@ export interface Contract {
     res: {
       state: "queued" | "starting" | "working" | "done" | "failed";
       detail: string | null;
+      edited?: boolean;
       url?: string;
     };
   };
@@ -249,7 +250,12 @@ export interface Contract {
    * recorded the moment the service confirms the agent started.
    */
   "agent/recordOutcome": {
-    req: { messageId: string; state: "starting" | "working" | "done" | "failed" };
+    /** `edited`: an edit has landed while the run still works. */
+    req: {
+      messageId: string;
+      state: "starting" | "working" | "done" | "failed";
+      edited?: boolean;
+    };
     res: Record<string, never>;
   };
 

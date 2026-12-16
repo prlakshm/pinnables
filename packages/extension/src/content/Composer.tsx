@@ -27,7 +27,8 @@ type Phase =
   | { kind: "sending" }
   /** Accepted by the service, but the agent is not confirmed running yet. */
   | { kind: "starting"; messageId: string }
-  | { kind: "working"; messageId: string }
+  /** `edited`: the change is on the page while the agent finishes. */
+  | { kind: "working"; messageId: string; edited?: boolean }
   | { kind: "done" }
   | { kind: "failed"; detail: string }
   | { kind: "staged-offline" }
@@ -163,12 +164,16 @@ export function Composer({ count, onCommit, onRelate, autoFocus, agentPinIds, pl
           if (watched) {
             setPhase(
               status.state === "working"
-                ? { kind: "working", messageId }
+                ? { kind: "working", messageId, edited: status.edited }
                 : { kind: "starting", messageId },
             );
           }
           if (recorded)
-            void send("agent/recordOutcome", { messageId, state: recorded }).catch(() => {});
+            void send("agent/recordOutcome", {
+              messageId,
+              state: recorded,
+              edited: status.edited,
+            }).catch(() => {});
           schedule();
           return;
         }
@@ -228,7 +233,7 @@ export function Composer({ count, onCommit, onRelate, autoFocus, agentPinIds, pl
     saving ||
     phase.kind === "sending" ||
     phase.kind === "starting" ||
-    phase.kind === "working";
+    (phase.kind === "working" && !phase.edited);
 
   // Alarms only — everything that goes right is silent here.
   const statusLine = (() => {

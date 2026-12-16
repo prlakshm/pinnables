@@ -95,6 +95,13 @@ export const LiveSendSchema = z.object({
    */
   state: z.enum(["queued", "starting", "working", "done", "failed"]).default("done"),
   /**
+   * The run's edit is already in the project, so the page shows it, while the
+   * run still works (the agent may edit again, then writes its closing
+   * message). Set only while in flight, and only by agents that report it.
+   * Absent means no edit was reported.
+   */
+  edited: z.boolean().optional(),
+  /**
    * The version key this run earned when it finished — the numeral on the
    * chat row and on the rail. Null while the run is in flight, and null
    * forever for runs that failed or predate version keys.

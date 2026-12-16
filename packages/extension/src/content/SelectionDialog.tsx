@@ -24,7 +24,8 @@ type SendPhase =
   | { kind: "sending" }
   /** Accepted by the service, but the agent is not confirmed running yet. */
   | { kind: "starting"; messageId: string }
-  | { kind: "working"; messageId: string }
+  /** `edited`: the change is on the page while the agent finishes. */
+  | { kind: "working"; messageId: string; edited?: boolean }
   | { kind: "done" }
   | { kind: "failed"; detail: string }
   /** Service offline: the text was staged on the board instead. */
@@ -382,12 +383,16 @@ export function SelectionDialog({
           if (watched) {
             setPhase(
               status.state === "working"
-                ? { kind: "working", messageId }
+                ? { kind: "working", messageId, edited: status.edited }
                 : { kind: "starting", messageId },
             );
           }
           if (recorded)
-            void send("agent/recordOutcome", { messageId, state: recorded }).catch(() => {});
+            void send("agent/recordOutcome", {
+              messageId,
+              state: recorded,
+              edited: status.edited,
+            }).catch(() => {});
           schedule();
           return;
         }
@@ -544,12 +549,13 @@ export function SelectionDialog({
               messageId: sent.messageId!,
               state: "failed",
             }).catch(() => {});
-          } else if (status.state !== sent.state) {
+          } else if (status.state !== sent.state || (status.edited && !sent.edited)) {
             const recorded = recordableLiveSendState(status.state);
             if (recorded) {
               void send("agent/recordOutcome", {
                 messageId: sent.messageId!,
                 state: recorded,
+                edited: status.edited,
               }).catch(() => {});
             }
           }
@@ -639,8 +645,12 @@ export function SelectionDialog({
 
   const name = pinLabel(primary, board.pins);
   const multi = pins.length > 1;
+  /* Once the change is on the page the arrow is free: a next message queues
+     behind the run's last few seconds instead of waiting them out. */
   const busy =
-    phase.kind === "sending" || phase.kind === "starting" || phase.kind === "working";
+    phase.kind === "sending" ||
+    phase.kind === "starting" ||
+    (phase.kind === "working" && !phase.edited);
   /*
    * Staged board notes, one history line each. A multi-selection shows only
    * the lines every selected pin carries — a group stash writes to all of
@@ -926,6 +936,13 @@ export function SelectionDialog({
                         onPress={() => pressVersion(settledKey)}
                       />
                     ) : null
+                  ) : sent.state === "working" && sent.edited ? (
+                    /* The edit is on the page; the agent is finishing up. Quiet,
+                       because the person's wait is over, and dotted, because
+                       the run is not: Done, the key or Resend still follow. */
+                    <span className="pin-note__tag" data-tone="quiet">
+                      Changed<WorkingDots />
+                    </span>
                   ) : (
                     <span className="pin-note__tag">
                       {/* Dots mean in motion; a bare word means settled. */}
