@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
-import { createServer, type Server } from "node:http";
+import { createServer, request, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -27,6 +27,7 @@ const PAGE = "https://some-site.example";
 let root = "";
 let home = "";
 let base = "";
+let port = 0;
 let service: ChildProcess | null = null;
 let cursor: Server | null = null;
 /** Every POST the stand-in Cursor API takes is a Send reaching an agent. */
@@ -138,7 +139,7 @@ before(async () => {
   await new Promise<void>((resolve) => cursor!.listen(0, "127.0.0.1", resolve));
   const cursorPort = (cursor.address() as AddressInfo).port;
 
-  const port = await freePort();
+  port = await freePort();
   base = `http://127.0.0.1:${port}`;
   service = spawn(process.execPath, ["--import", "tsx", "packages/service/src/index.ts"], {
     cwd: process.cwd(),
@@ -292,5 +293,37 @@ test("every route refuses a web page before it runs", async () => {
       ...(method === "POST" ? { body: "{}" } : {}),
     });
     assert.equal(res.status, 403, `${method} ${path} must refuse a web page`);
+  }
+});
+
+/* ------------------------------------------------------------ DNS rebinding */
+
+/** A GET sent to the service with whatever Host header it is given. */
+function getWithHost(path: string, host: string): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const req = request({ host: "127.0.0.1", port, path, headers: { host } }, (res) => {
+      let body = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk: string) => (body += chunk));
+      res.on("end", () => resolve({ status: res.statusCode ?? 0, body }));
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+test("a page that rebinds its own name to 127.0.0.1 is refused: the Host must be the service's own", async () => {
+  /* Same-origin to the page, so the browser sends no Origin, only its Host. */
+  for (const host of [`evil.example:${port}`, "evil.example", `127.0.0.1:${port + 1}`, "127.0.0.1"]) {
+    const res = await getWithHost("/health", host);
+    assert.equal(res.status, 403, `Host ${host} must be refused`);
+    assert.equal(res.body.includes(home), false, "nothing about the machine is served");
+  }
+});
+
+test("the service's own names still get through: 127.0.0.1, localhost and [::1] on its port", async () => {
+  for (const host of [`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`]) {
+    const res = await getWithHost("/health", host);
+    assert.equal(res.status, 200, `Host ${host} must be served`);
   }
 });

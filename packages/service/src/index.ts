@@ -82,9 +82,16 @@ function send(res: ServerResponse, status: number, body: unknown): void {
  * ("null" when the page is opaque). The extension's worker calls from its own
  * chrome-extension:// origin and local tools (curl, scripts, the tests) send
  * none, so those pass. Every other origin is a web page.
+ *
+ * A page can also rebind its own name to 127.0.0.1 and call this service
+ * same-origin, with no Origin at all. Its Host header still names the page,
+ * so only this service's own names are served.
  */
+const OWN_HOSTS = [`127.0.0.1:${PORT}`, `localhost:${PORT}`, `[::1]:${PORT}`];
+
 function callerAllowed(req: IncomingMessage): boolean {
   const origin = req.headers.origin;
+  if (!OWN_HOSTS.includes(req.headers.host ?? "")) return false;
   return origin === undefined || origin.startsWith("chrome-extension://");
 }
 
@@ -803,7 +810,8 @@ const server = createServer((req, res) => {
   void (async () => {
     if (!callerAllowed(req)) {
       console.warn(
-        `refused ${req.method} ${req.url} from origin ${JSON.stringify(req.headers.origin)}`,
+        `refused ${req.method} ${req.url} from origin ${JSON.stringify(req.headers.origin)}` +
+          ` host ${JSON.stringify(req.headers.host)}`,
       );
       return send(res, 403, { error: "Web pages cannot call the Pinnables service" });
     }
