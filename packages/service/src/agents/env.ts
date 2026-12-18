@@ -7,11 +7,28 @@
  */
 
 import { projectRoot } from "../versions.js";
+import type { AgentKind } from "./types.js";
+
+/**
+ * Throws on an unrecognized value rather than quietly falling back. A typo in
+ * PINNABLES_AGENT that silently routed every Send to Cursor would be a genuinely
+ * baffling afternoon; index.ts catches this at startup and exits with the message.
+ *
+ * Lives here rather than beside the provider table so a provider can ask
+ * whether it is the live one without importing the table that imports it.
+ */
+export function agentKind(): AgentKind {
+  const raw = (process.env.PINNABLES_AGENT ?? "cursor").trim().toLowerCase();
+  if (raw === "cursor" || raw === "claude" || raw === "codex") return raw;
+  throw new Error(
+    `PINNABLES_AGENT="${raw}" is not a known agent. Use cursor, claude, or codex.`,
+  );
+}
 
 /**
  * The model, set once on the terminal command that starts the service:
  *
- *   PINNABLES_MODEL=claude-sonnet-5 npm run dev:service:claude
+ *   PINNABLES_MODEL=claude-opus-5 npm run dev:service:claude
  *
  * Optional everywhere. Unset means each provider uses its own default, which
  * is the right choice far more often than not. This wins over the older

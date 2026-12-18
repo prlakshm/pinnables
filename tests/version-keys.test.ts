@@ -699,3 +699,79 @@ test("deleting a pin takes its captures and version pictures with it", async () 
   assert.equal(memory["verShot:pin-v:1"], undefined);
   assert.equal(memory["verShot:pin-v:2"], undefined);
 });
+
+/* ------------------------------------------------------- edit landed */
+
+/*
+ * A Claude run reports when its edit is in the project, seconds before the
+ * run is done. That is recorded on the message so its tag can show the
+ * change, but it is not done: no key is minted until the run ends, because
+ * the agent may still edit again or fail.
+ */
+test("an edit landing is recorded on a working run without minting a take", async () => {
+  healthVersionsOk = true;
+  install(
+    boardWith([
+      pinWith({
+        versionSeq: 1,
+        currentVersionNo: 1,
+        versions: [ver(1, null, "original")],
+        liveSends: [
+          {
+            text: "change card background to rose",
+            at: "2026-08-13T00:00:01.000Z",
+            messageId: "msg-edit",
+            state: "working",
+            versionNo: null,
+          },
+        ],
+      }),
+    ]),
+  );
+
+  const res = await dispatch({
+    type: "agent/recordOutcome",
+    messageId: "msg-edit",
+    state: "working",
+    edited: true,
+  });
+  assert.equal(res.ok, true);
+  let pin = storedBoard().pins[0];
+  assert.equal(pin.liveSends[0].state, "working");
+  assert.equal(pin.liveSends[0].edited, true);
+  assert.equal(pin.liveSends[0].versionNo, null, "no take until the run is done");
+  assert.deepEqual(pin.versions.map((v) => v.no), [1]);
+
+  await dispatch({ type: "agent/recordOutcome", messageId: "msg-edit", state: "done", edited: true });
+  pin = storedBoard().pins[0];
+  assert.equal(pin.liveSends[0].state, "done");
+  assert.equal(pin.liveSends[0].versionNo, 2, "done mints the take as before");
+  assert.deepEqual(pin.versions.map((v) => v.no), [1, 2]);
+});
+
+test("an edit reported after the run settled changes nothing and mints nothing", async () => {
+  healthVersionsOk = true;
+  install(
+    boardWith([
+      pinWith({
+        versionSeq: 1,
+        currentVersionNo: 1,
+        versions: [ver(1, null, "original")],
+        liveSends: [
+          {
+            text: "change card background to rose",
+            at: "2026-08-13T00:00:01.000Z",
+            messageId: "msg-late",
+            state: "working",
+            versionNo: null,
+          },
+        ],
+      }),
+    ]),
+  );
+  await dispatch({ type: "agent/recordOutcome", messageId: "msg-late", state: "done" });
+  const before = structuredClone(storedBoard().pins);
+
+  await dispatch({ type: "agent/recordOutcome", messageId: "msg-late", state: "done", edited: true });
+  assert.deepEqual(storedBoard().pins, before);
+});

@@ -102,6 +102,266 @@ export function findSourceFile(el: Element): string | null {
   return null;
 }
 
+const MAX_USED_IN = 4;
+
+const COMPONENTS_REQUEST = "pinnables:components";
+const COMPONENTS_ATTR = "data-pin-components";
+const MAX_COMPONENTS = 6;
+
+export interface ComponentFrame {
+  name: string;
+  source: string;
+}
+
+export interface PageAnswer {
+  /** Innermost first, each with the file it is defined in. */
+  components: ComponentFrame[];
+  /** The project's absolute path, when the plugin recorded one. */
+  root: string | null;
+  /** The lines that wrote this element's components and ancestors, nearest first, one per file. */
+  usedIn: string[];
+}
+
+/**
+ * The components that rendered this element, innermost first, each with the
+ * file it is defined in.
+ *
+ * The DOM stamp names the line that wrote the element. When that line is in a
+ * wrapper (an adapter, a layout, a portal outlet), the component the user
+ * means is further up, and only React knows who that is. The page helper
+ * (page-helper.ts) runs where React's tree is visible; this asks it through a
+ * DOM event and reads its answer off the element. Without the helper, without
+ * React, or without the build plugin the answer is empty and nothing else
+ * changes.
+ */
+export function askPage(el: Element): PageAnswer {
+  const none: PageAnswer = { components: [], root: null, usedIn: [] };
+  try {
+    el.removeAttribute(COMPONENTS_ATTR);
+    el.dispatchEvent(new CustomEvent(COMPONENTS_REQUEST));
+    const raw = el.getAttribute(COMPONENTS_ATTR);
+    el.removeAttribute(COMPONENTS_ATTR);
+    if (!raw) return none;
+    const parsed = JSON.parse(raw) as { components?: unknown; root?: unknown; usedIn?: unknown } | null;
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.components)) return none;
+    const components = parsed.components
+      .filter(
+        (frame): frame is ComponentFrame =>
+          typeof frame === "object" &&
+          frame !== null &&
+          typeof (frame as ComponentFrame).name === "string" &&
+          typeof (frame as ComponentFrame).source === "string",
+      )
+      .slice(0, MAX_COMPONENTS)
+      .map((frame) => ({ name: frame.name.slice(0, 80), source: frame.source.slice(0, 240) }));
+    const root = typeof parsed.root === "string" && parsed.root.length > 0 ? parsed.root.slice(0, 1024) : null;
+    const usedIn = (Array.isArray(parsed.usedIn) ? parsed.usedIn : [])
+      .filter((line): line is string => typeof line === "string" && line.length > 0)
+      .slice(0, MAX_USED_IN)
+      .map((line) => line.slice(0, 240));
+    return { components, root, usedIn };
+  } catch {
+    return none;
+  }
+}
+
+/** Just the component list; see `askPage`. */
+export function findComponents(el: Element): ComponentFrame[] {
+  return askPage(el).components;
+}
+
+/**
+ * Where a shared component is used, read off its stamped ancestors.
+ *
+ * `<Button>Invite</Button>` never reaches the DOM with a stamp of its own, but
+ * the host elements around it do. The first ancestor from each other file is
+ * the closest line that can be named. Layout components sit on the same path
+ * as the page that wrote the label, so several files are kept, nearest first.
+ */
+export function findUsedIn(el: Element): string[] {
+  const own = el.closest("[data-pin-source]");
+  const seen = new Set([fileOf(own?.getAttribute("data-pin-source"))]);
+  const used: string[] = [];
+  let node = own?.parentElement?.closest("[data-pin-source]");
+  while (node && used.length < MAX_USED_IN) {
+    const stamp = node.getAttribute("data-pin-source");
+    const file = fileOf(stamp);
+    if (stamp && !seen.has(file)) {
+      seen.add(file);
+      used.push(stamp);
+    }
+    node = node.parentElement?.closest("[data-pin-source]");
+  }
+  return used;
+}
+
+/**
+ * The page's answer when React gave one: it names the line where this copy is
+ * used even when that file draws nothing around it. The DOM's ancestors are
+ * the fallback.
+ */
+export function usedInFor(el: Element, page: PageAnswer): string[] {
+  return page.usedIn.length > 0 ? page.usedIn : findUsedIn(el);
+}
+
+export interface StyleRule {
+  file: string;
+  selector: string;
+  depth: number;
+  /** Other components this rule styles too; absent when it styles only this one. */
+  alsoStyles?: string[];
+}
+
+const MAX_STYLE_RULES = 8;
+const MAX_STYLE_DEPTH = 2;
+const STYLESHEET = /\.(?:css|scss|sass|less|styl|stylus|pcss|postcss)(?:\?.*)?$/i;
+/**
+ * Vite's CSS modules name a class `_<name>_<hash>_<line>` unless the project
+ * sets its own pattern. The file says `.name`, so that is what the agent is told.
+ */
+const MODULE_CLASS = /\._([A-Za-z0-9_-]+?)_[0-9a-z]{5}_\d+(?![\w-])/g;
+
+/**
+ * The stylesheet rules that style this element and the two elements above it,
+ * nearest first, each with the file it is written in. A style change usually
+ * lands in one of them, so the agent can open the stylesheet with the source
+ * instead of finding it from the source a turn later. Only Vite's development
+ * sheets name their file; generated sheets (Tailwind's) and rules that match
+ * every element would point at the wrong place, so they are left out.
+ */
+export function findStyleRules(el: Element, root: string | null): StyleRule[] {
+  if (!root) return [];
+  const base = `${root.replace(/\\/g, "/").replace(/\/+$/, "")}/`;
+  const sheets: Array<{ file: string; rules: CSSStyleRule[] }> = [];
+  for (const sheet of Array.from(document.styleSheets ?? [])) {
+    const owner = sheet.ownerNode as Element | null;
+    const id = owner?.getAttribute?.("data-vite-dev-id")?.replace(/\\/g, "/");
+    if (!id || !STYLESHEET.test(id) || !id.startsWith(base)) continue;
+    if (owner?.textContent?.includes("--tw-")) continue;
+    let rules: CSSStyleRule[];
+    try {
+      rules = styleRulesOf(sheet.cssRules);
+    } catch {
+      continue;
+    }
+    const file = id.slice(base.length).replace(/\?.*$/, "");
+    // The path comes from the page. One that climbs out of the project is not a
+    // stylesheet of this project, whatever folder it starts from.
+    if (file.split("/").includes("..")) continue;
+    sheets.push({ file, rules });
+  }
+  const found: StyleRule[] = [];
+  const seen = new Set<string>();
+  let node: Element | null = el;
+  for (let depth = 0; node && node !== document.body && depth <= MAX_STYLE_DEPTH; depth += 1) {
+    for (const { file, rules } of sheets) {
+      for (const rule of rules) {
+        if (found.length >= MAX_STYLE_RULES) return found;
+        if (!rule.selectorText || matchesEverything(rule.selectorText)) continue;
+        let matched = false;
+        try {
+          matched = node.matches(rule.selectorText);
+        } catch {
+          // A selector this browser cannot parse styles nothing here.
+        }
+        if (!matched) continue;
+        const selector = truncate(rule.selectorText.replace(MODULE_CLASS, ".$1"), 120);
+        const key = `${file} ${selector}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const alsoStyles = otherComponentsStyled(node, rule.selectorText, file);
+        found.push(alsoStyles.length > 0 ? { file, selector, depth, alsoStyles } : { file, selector, depth });
+      }
+    }
+    node = node.parentElement;
+  }
+  return found;
+}
+
+const MAX_ALSO_STYLES = 3;
+const MAX_SELECTOR_MATCHES = 200;
+
+/**
+ * Components other than the one that wrote `node` that this rule styles too,
+ * so the agent knows that editing the rule in place changes them as well.
+ * Two things on the page say so: another component's element on this page
+ * matches the selector, or the rule is in a stylesheet named after a component
+ * (`TeamRow.css`) that is neither this element's nor one around it, which
+ * styles that component wherever it appears, this page or not.
+ */
+function otherComponentsStyled(node: Element, selectorText: string, file: string): string[] {
+  // Without the build plugin's stamp there is no telling whose element this is.
+  const own = componentOf(node);
+  if (!own) return [];
+  const others = new Set<string>();
+  try {
+    const matches = Array.from(document.querySelectorAll(selectorText)).slice(0, MAX_SELECTOR_MATCHES);
+    for (const match of matches) {
+      const name = componentOf(match);
+      if (name && name !== own) others.add(name);
+    }
+  } catch {
+    // A selector the page cannot look up names nobody.
+  }
+  const owner = /([^/]+?)(?:\.module)?\.[a-z]+$/i.exec(file)?.[1];
+  // `owner` is letters and digits only, so it is safe inside the selector.
+  if (owner && /^[A-Z][A-Za-z0-9]*$/.test(owner) && owner !== own && !node.closest(`[data-pin-component="${owner}"]`)) {
+    others.add(owner);
+  }
+  return [...others].slice(0, MAX_ALSO_STYLES);
+}
+
+/** The component that wrote this element, by the build plugin's stamp. */
+function componentOf(el: Element): string | null {
+  const stamped = el.closest("[data-pin-source]");
+  if (!stamped) return null;
+  return stamped.getAttribute("data-pin-component") || fileOf(stamped.getAttribute("data-pin-source")).replace(/^.*\/|\.[^.]*$/g, "") || null;
+}
+
+/** Style rules in order, including those inside conditions that apply now. */
+function styleRulesOf(list: CSSRuleList | ArrayLike<CSSRule>, out: CSSStyleRule[] = []): CSSStyleRule[] {
+  for (const rule of Array.from(list)) {
+    const group = rule as CSSRule & { cssRules?: CSSRuleList; media?: MediaList; selectorText?: string };
+    if (typeof group.selectorText === "string") out.push(rule as CSSStyleRule);
+    else if (group.cssRules) {
+      if (group.media && !window.matchMedia?.(group.media.mediaText).matches) continue;
+      styleRulesOf(group.cssRules, out);
+    }
+  }
+  return out;
+}
+
+/** `*`, `:root`, `*, ::before, ::after` and the like style every element alike. */
+function matchesEverything(selector: string): boolean {
+  return selector.replace(/\*|::?[\w-]+|\bhtml\b|\bbody\b|[\s,>+~()]/g, "") === "";
+}
+
+/** `src/Button.jsx:5` → `src/Button.jsx`. */
+function fileOf(stamp: string | null | undefined): string {
+  return (stamp ?? "").replace(/:\d+$/, "");
+}
+
+/** Every element on this page the same source line produced, this one included. */
+export function findCopies(el: Element): Element[] {
+  const own = el.closest("[data-pin-source]");
+  const stamp = own?.getAttribute("data-pin-source");
+  if (!own || !stamp) return [el];
+  return Array.from(el.ownerDocument.querySelectorAll("[data-pin-source]")).filter(
+    (other) => other.getAttribute("data-pin-source") === stamp,
+  );
+}
+
+/** Colour properties that are not the same on every copy. */
+export function findVariedColors(copies: Element[]): string[] {
+  if (copies.length < 2) return [];
+  const styles = copies.map((copy) => getComputedStyle(copy));
+  return ["color", "background-color", "border-color"].filter((property) => {
+    // An undrawn border still reports a colour, inherited from the text.
+    if (property === "border-color" && styles.every((s) => s.borderStyle === "none")) return false;
+    return new Set(styles.map((s) => s.getPropertyValue(property))).size > 1;
+  });
+}
+
 export function findComponentName(el: Element): string | null {
   const stamped = el.closest("[data-pin-component]")?.getAttribute("data-pin-component");
   if (stamped) return stamped;
@@ -368,7 +628,9 @@ export function routeForLocation(
 }
 
 export function measureElement(el: Element): CapturedElement {
+  const copies = findCopies(el);
   const rect = el.getBoundingClientRect();
+  const page = askPage(el);
   return {
     rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
     devicePixelRatio: window.devicePixelRatio || 1,
@@ -383,6 +645,12 @@ export function measureElement(el: Element): CapturedElement {
     elementLabel: describeElement(el),
     componentName: findComponentName(el),
     sourceFile: findSourceFile(el),
+    components: page.components,
+    projectRoot: page.root,
+    usedIn: usedInFor(el, page),
+    styledBy: findStyleRules(el, page.root),
+    sourceCount: copies.length,
+    variedColors: findVariedColors(copies),
     computedStyles: readComputedStyles(el),
   };
 }

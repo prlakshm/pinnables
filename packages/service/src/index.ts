@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { spawn } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   BoardSchema,
@@ -11,6 +11,7 @@ import {
   type Board,
 } from "@pinnables/shared";
 import { boardDir, pinnablesHome, writeBoard } from "@pinnables/shared/storage";
+import { statedScope, statedScopeHint, OWN_COPIES_ONLY } from "./scope.js";
 import {
   agentConfigured,
   agentKind,
@@ -21,8 +22,10 @@ import {
   agentSetupHint,
   agentStatusSnapshot,
   agentUrlFor,
+  closeWarmAgents,
   imagesFromScreenshots,
   isAgentBusyError,
+  prewarmAgent,
   projectDir,
   readStickyAgentId,
   shouldAttachScreenshots,
@@ -67,12 +70,64 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, {
     "content-type": "application/json",
     "content-length": Buffer.byteLength(payload),
-    // The caller is always a chrome-extension:// origin on this machine.
-    "access-control-allow-origin": "*",
-    "access-control-allow-headers": "content-type",
-    "access-control-allow-methods": "GET,POST,OPTIONS",
   });
   res.end(payload);
+}
+
+/**
+ * Whether a request may reach a route at all. Any web page can reach
+ * 127.0.0.1 too, and a text/plain POST needs no CORS preflight, so CORS
+ * headers never kept pages out: any site could start a Send with words it
+ * chose. Browsers stamp a page's request with an Origin the page cannot forge
+ * ("null" when the page is opaque). The extension's worker calls from its own
+ * chrome-extension:// origin and local tools (curl, scripts, the tests) send
+ * none, so those pass. Every other origin is a web page.
+ *
+ * A page can also rebind its own name to 127.0.0.1 and call this service
+ * same-origin, with no Origin at all. Its Host header still names the page,
+ * so only this service's own names are served.
+ */
+const OWN_HOSTS = [`127.0.0.1:${PORT}`, `localhost:${PORT}`, `[::1]:${PORT}`];
+
+function callerAllowed(req: IncomingMessage): boolean {
+  const origin = req.headers.origin;
+  if (!OWN_HOSTS.includes(req.headers.host ?? "")) return false;
+  return origin === undefined || origin.startsWith("chrome-extension://");
+}
+
+/**
+ * Which extension may call. Any installed extension speaks from its own
+ * chrome-extension:// origin, so the first one to call is remembered in
+ * PINNABLES_HOME and every other is refused, across restarts. Reinstalling
+ * Pinnables from another folder changes its id: deleting the file and
+ * restarting the service lets the next caller in.
+ */
+function trustedExtensionFile(): string {
+  return join(pinnablesHome(), "extension.json");
+}
+
+let trustedExtension: string | null = null;
+let trustedExtensionRead: Promise<void> | null = null;
+
+async function extensionAllowed(origin: string): Promise<boolean> {
+  trustedExtensionRead ??= readFile(trustedExtensionFile(), "utf8")
+    .then((raw) => {
+      const { origin: saved } = JSON.parse(raw) as { origin?: unknown };
+      if (typeof saved === "string") trustedExtension = saved;
+    })
+    .catch(() => {});
+  await trustedExtensionRead;
+  if (trustedExtension === null) {
+    trustedExtension = origin;
+    try {
+      await mkdir(pinnablesHome(), { recursive: true });
+      await writeFile(trustedExtensionFile(), `${JSON.stringify({ origin })}\n`, "utf8");
+    } catch (err) {
+      /* Still trusted until the service stops; only the restart forgets. */
+      console.error(`could not remember ${origin}:`, err instanceof Error ? err.message : err);
+    }
+  }
+  return origin === trustedExtension;
 }
 
 async function readBody(req: IncomingMessage): Promise<unknown> {
@@ -92,17 +147,35 @@ function decodeDataUrl(dataUrl: string): Buffer | null {
   return match ? Buffer.from(match[1], "base64") : null;
 }
 
+/**
+ * Pin ids become file names here (pins/<id>.json, <id>.png) and image paths
+ * handed to the agent, so like board ids (see boardDir) they must be plain
+ * names: "../" in one would write, or point the agent, anywhere the user can.
+ * The extension mints pin-<base36>. Called before anything is written, on the
+ * board's pins and on any pin ids the request names.
+ */
+function assertPlainPinIds(board: Board, requested: readonly string[] = []): void {
+  for (const id of [...board.pins.map((pin) => pin.id), ...requested]) {
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) {
+      throw new Error(
+        `Pin id ${JSON.stringify(id)} is not a plain name (letters, digits, - and _ only)`,
+      );
+    }
+  }
+}
+
 async function materialize(board: Board, screenshots: Record<string, string>) {
+  assertPlainPinIds(board);
   const dir = boardDir(board.id);
   await mkdir(join(dir, "pins"), { recursive: true });
 
   await writeBoard(board);
-  await writeFile(join(dir, "brief.md"), `${renderBoardManifest(board)}\n`, "utf8");
+  await writeFile(join(dir, "brief.md"), `${renderBoardManifest(board, projectDir())}\n`, "utf8");
 
   for (const pin of board.pins) {
     await writeFile(
       join(dir, "pins", `${pin.id}.json`),
-      `${renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`))}\n`,
+      `${renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`), projectDir())}\n`,
       "utf8",
     );
     const image = screenshots[pin.id] ? decodeDataUrl(screenshots[pin.id]) : null;
@@ -121,6 +194,12 @@ interface LiveMessage {
   agentId?: string;
   runId?: string;
   url?: string;
+  /**
+   * An edit from this run is already in the project, so the page shows it,
+   * while the run is still going. Only some agents report it (Claude). The
+   * state still says working until the run ends; done is what snapshots.
+   */
+  edited?: boolean;
   /**
    * Which board this run belongs to, kept so completion can snapshot the
    * working tree without anyone asking. The extension may be closed when a
@@ -190,7 +269,7 @@ function buildLiveMarkdown(
     // Screenshots are also attached as Cursor prompt images when using the API;
     // the path line still helps local CLI agents that can open files.
     void image;
-    lines.push(renderPinContext(board, pin, image ? shotPath : pin.screenshotPath));
+    lines.push(renderPinContext(board, pin, image ? shotPath : pin.screenshotPath, projectDir()));
     lines.push("");
   }
   const messagePath = join(dir, "message.md");
@@ -236,11 +315,34 @@ async function writeLiveArtifacts(
   const drawingHint = messageHasDrawings(body, board)
     ? `The attached screenshot shows the pen marks — treat those marks as the specification. `
     : "";
+  /*
+   * A shared component's source renders every use of it, so each change is
+   * either about the component or about this one use. Nobody should have to say
+   * which: what is being changed usually answers it. Left unguided, an agent
+   * asked to reword one button hardcodes the words and rewords them all.
+   * When the instruction does say which, that answer replaces the defaults.
+   */
+  const shared = pins.some((pin) => (pin.usedIn ?? []).length > 0 || (pin.sourceCount ?? 1) > 1);
+  const stated = shared ? statedScope(body.text, pins.map((pin) => pin.componentName)) : null;
+  const sharedHint = stated
+    ? statedScopeHint(stated)
+    : shared
+    ? `The pinned element may be one copy of a shared component. Decide whether the instruction ` +
+      `means every copy or only this one. If it says ("all", "every", "just this"), do that. Otherwise: ` +
+      `(1) text, labels, icons, links and data mean only this one; edit where this copy is written, ` +
+      `looking in the "used in" files, nearest first, for its current text, and never replace a prop ` +
+      `or children with a fixed value in the shared component. ` +
+      `(2) margin, padding, gap, size, radius, shadow and typography mean every copy; edit the shared component's styles. ` +
+      `(3) color means only this one when "colors" says the copies differ, applied where this copy ` +
+      `is written without changing a variant other copies use, and every copy when they are the same. ` +
+      OWN_COPIES_ONLY
+    : "";
   const promptText =
     `${lines.join("\n")}\n\n` +
     drawingHint +
     `Open the named source file and apply this change now. ` +
     `Use the selector, source file, and captured styles — do not invent a different target. ` +
+    sharedHint +
     `Do not search the rest of the repo. Do not run tests, git, or the app. ` +
     `Do not commit. Stop as soon as the edit is in the file.`;
 
@@ -525,6 +627,7 @@ async function ensureChapterBaseline(boardId: string): Promise<void> {
 
 async function startLiveMessage(body: LiveMessageBody): Promise<string> {
   const board = BoardSchema.parse(body.board);
+  assertPlainPinIds(board, body.pinIds);
   const pins = body.pinIds
     .map((pinId) => board.pins.find((pin) => pin.id === pinId))
     .filter((pin): pin is Board["pins"][number] => pin !== undefined);
@@ -591,6 +694,7 @@ async function refreshMessageStatus(id: string): Promise<LiveMessage | null> {
       state: status.state,
       detail: status.detail,
       url: status.url ?? found.url,
+      edited: status.edited || found.edited || undefined,
       /* Cursor knows its agent id when the send returns. The local agents only
          learn theirs once the run starts talking — a session, a thread — so the
          record adopts whatever the status now knows and stops reporting the
@@ -663,11 +767,11 @@ async function pushBoard(body: PushBoardBody): Promise<{
     return { messageId: "", boardDir: dir, pointer, transport: "clipboard" };
   }
 
-  const brief = renderBoardManifest(board);
+  const brief = renderBoardManifest(board, projectDir());
   const pinBlocks = board.pins
     .slice()
     .sort((a, b) => a.order - b.order)
-    .map((pin) => renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`)))
+    .map((pin) => renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`), projectDir()))
     .join("\n\n");
 
   const promptText =
@@ -747,6 +851,26 @@ async function pushBoard(body: PushBoardBody): Promise<{
 
 const server = createServer((req, res) => {
   void (async () => {
+    if (!callerAllowed(req)) {
+      console.warn(
+        `refused ${req.method} ${req.url} from origin ${JSON.stringify(req.headers.origin)}` +
+          ` host ${JSON.stringify(req.headers.host)}`,
+      );
+      return send(res, 403, { error: "Web pages cannot call the Pinnables service" });
+    }
+    const origin = req.headers.origin;
+    if (origin !== undefined && !(await extensionAllowed(origin))) {
+      const error =
+        `Another extension already uses this Pinnables service. If you reinstalled ` +
+        `Pinnables, delete ${trustedExtensionFile()} and restart the service.`;
+      console.warn(`refused ${req.method} ${req.url} from ${origin}: ${error}`);
+      return send(res, 403, { error });
+    }
+    /* Granted only past that check, so a refused page cannot even read its
+       refusal. The extension is the one browser caller left. */
+    res.setHeader("access-control-allow-origin", "*");
+    res.setHeader("access-control-allow-headers", "content-type");
+    res.setHeader("access-control-allow-methods", "GET,POST,OPTIONS");
     if (req.method === "OPTIONS") return send(res, 204, {});
 
     const url = new URL(req.url ?? "/", `http://${HOST}:${PORT}`);
@@ -832,7 +956,9 @@ const server = createServer((req, res) => {
        */
       await refreshActiveAgentRuns();
       found = liveMessages.get(liveMatch[1]) ?? found;
-      return send(res, 200, found);
+      /* Which agent runs it: transport says "cursor" for every provider, and
+         the extension polls a run on this machine faster than Cursor's. */
+      return send(res, 200, { ...found, agent: agentKind() });
     }
 
     /*
@@ -949,6 +1075,21 @@ try {
 }
 
 /*
+ * A warmed agent process is a child of this one and must not outlive it.
+ * Exiting (rather than dying of the signal) also runs the SDK's own exit hook,
+ * which ends a process still in its warm-up.
+ */
+for (const [signal, code] of [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+] as const) {
+  process.once(signal, () => {
+    closeWarmAgents();
+    process.exit(code);
+  });
+}
+
+/*
  * The first versions refresh happens before the port opens, so no request can
  * ever see the cache's cold-start placeholder: a git tree answers ok from the
  * first poll, and a non-git project never flashes a rail it would then take
@@ -970,6 +1111,9 @@ void refreshVersionsHealth().finally(() => {
     } else {
       console.log(`${agentLabel()}: set CURSOR_API_KEY to enable one-click Send`);
     }
+    /* Start the agent now, so the first Send does not pay for it. Only the
+       providers that can are affected (Claude Code); the rest ignore it. */
+    if (agentConfigured()) prewarmAgent();
     // Keep the queue moving when the extension is not polling a finished run.
     if (agentConfigured()) {
       setInterval(() => {

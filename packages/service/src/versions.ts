@@ -465,6 +465,16 @@ export async function restore(input: {
   messageId: string;
   fromMessageId?: string | null;
 }): Promise<{ ok: boolean; conflicts: string[]; files: string[] }> {
+  /* Both ids are joined into paths, and fromMessageId comes from a request
+     body unchecked, so like board and pin ids they must be plain names. The
+     service mints msg-<base36>, baseline and baseline-<head>. */
+  for (const id of [input.messageId, input.fromMessageId || "baseline"]) {
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) {
+      throw new Error(
+        `Message id ${JSON.stringify(id)} is not a plain name (letters, digits, - and _ only)`,
+      );
+    }
+  }
   const head = await currentHead();
   const resolve = (id: string) => (id === "baseline" ? baselineId(head) : id);
   const messageId = resolve(input.messageId);

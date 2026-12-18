@@ -8,7 +8,11 @@ import { describeDrawings } from "./drawings.js";
  * the agent can hold the whole board and still have room to work. Full styles,
  * markup, and DOM context live behind `get_pin_context`.
  */
-export function renderBoardManifest(board: Board): string {
+export function renderBoardManifest(
+  board: Board,
+  /** The folder the agent works in, when the caller knows it (see `locate`). */
+  project?: string,
+): string {
   const lines: string[] = [];
   const pins = [...board.pins].sort((a, b) => a.order - b.order);
 
@@ -33,7 +37,7 @@ export function renderBoardManifest(board: Board): string {
       // area, so the screenshot is the specification and the agent has to look.
       lines.push(`region · ${describeDrawings(pin.drawings) || "no marks"} · see screenshot`);
     } else {
-      lines.push(pin.sourceFile ? `source \`${pin.sourceFile}\`` : "source unresolved");
+      lines.push(pin.sourceFile ? `source \`${locate(pin, pin.sourceFile, project)}\`` : "source unresolved");
     }
     // Exact numbers belong in pin context, but the manifest has to say they
     // exist — otherwise an agent working from the manifest alone reads a vague
@@ -110,6 +114,50 @@ export function renderRelationship(board: Board, relationshipId: string): string
 }
 
 /**
+ * A source path as an agent can open it: absolute when the build plugin
+ * recorded where the project lives, as stamped otherwise. Agents' file tools
+ * want absolute paths, and handed `components/Card.tsx` they tend to try
+ * `/components/Card.tsx` first.
+ *
+ * That record comes from the page. Given `project`, the folder the agent works
+ * in, it is used only when it lies inside that folder: the repo itself, or an
+ * app in a folder of it. A page that places its project anywhere else has its
+ * paths placed under `project`, so the agent is never sent to a folder it was
+ * not started in.
+ */
+export function locate(pin: Pick<Pin, "projectRoot">, source: string, project?: string): string {
+  const reported = pin.projectRoot;
+  const root = project && reported && !inside(project, reported) ? project : reported;
+  if (!root || source.startsWith("/") || /^[A-Za-z]:[\\/]/.test(source)) return source;
+  const separator = root.includes("\\") && !root.includes("/") ? "\\" : "/";
+  return `${root.replace(/[\\/]+$/, "")}${separator}${source}`;
+}
+
+/**
+ * Whether `path` is `folder` or lies under it, compared as written: `.` and
+ * `..` are resolved and links are not, since this also runs where there is no
+ * disk. A relative path is inside nothing.
+ */
+function inside(folder: string, path: string): boolean {
+  const outer = absoluteParts(folder);
+  const inner = absoluteParts(path);
+  if (!outer || !inner || outer.length > inner.length) return false;
+  return outer.every((part, index) => part === inner[index]);
+}
+
+function absoluteParts(path: string): string[] | null {
+  const drive = /^[A-Za-z]:[\\/]/.test(path) ? path.slice(0, 2).toUpperCase() : null;
+  if (!drive && !path.startsWith("/")) return null;
+  const parts: string[] = [];
+  for (const part of (drive ? path.slice(2) : path).split(drive ? /[\\/]+/ : /\/+/)) {
+    if (part === "" || part === ".") continue;
+    if (part === "..") parts.pop();
+    else parts.push(part);
+  }
+  return drive ? [drive, ...parts] : parts;
+}
+
+/**
  * Everything about one pin. Fetched on demand so the manifest stays small —
  * the agent asks for this only for pins it is actually about to edit.
  */
@@ -122,6 +170,11 @@ export function renderPinContext(
    * it in and everyone else falls back to the stored relative path.
    */
   screenshotPath: string = pin.screenshotPath,
+  /**
+   * The folder the agent works in, when the caller knows it. Paths go under it
+   * rather than under a folder the page names elsewhere (see `locate`).
+   */
+  project?: string,
 ): string {
   const lines: string[] = [];
 
@@ -146,7 +199,43 @@ export function renderPinContext(
         "closest thing here to a target.",
     );
   } else {
-    lines.push(`source      ${pin.sourceFile ?? "unresolved"}`);
+    lines.push(`source      ${pin.sourceFile ? locate(pin, pin.sourceFile, project) : "unresolved"}`);
+    // Innermost first. When `source` is a wrapper's line, the component the user
+    // means is one of these, and each comes with the file to open for it.
+    const components = pin.components ?? [];
+    if (components.length > 0) {
+      const width = Math.max(...components.map((frame) => frame.name.length));
+      components.forEach((frame, index) => {
+        const label = index === 0 ? "rendered by " : "            ";
+        lines.push(`${label}${frame.name.padEnd(width)}  ${locate(pin, frame.source, project)}`);
+      });
+    }
+    // Boards reach here from disk and from older extensions, so both may be absent.
+    const usedIn = pin.usedIn ?? [];
+    const copies = pin.sourceCount ?? 1;
+    if (usedIn.length > 0) {
+      lines.push(`used in     ${usedIn.map((line) => locate(pin, line, project)).join(" · ")}   (nearest first)`);
+    }
+    // Grouped by file so the agent sees which stylesheets to open with the source.
+    const byFile = new Map<string, string[]>();
+    for (const rule of pin.styledBy ?? []) {
+      // A rule that other components use too is named as such, so it is not
+      // edited in place for a change meant for this element alone.
+      const notes = [
+        rule.depth === 0 ? "" : rule.depth === 1 ? "parent" : `${rule.depth} up`,
+        rule.alsoStyles?.length ? `also styles ${rule.alsoStyles.join(", ")}` : "",
+      ].filter(Boolean);
+      const where = notes.length > 0 ? ` (${notes.join("; ")})` : "";
+      byFile.set(rule.file, [...(byFile.get(rule.file) ?? []), `${rule.selector}${where}`]);
+    }
+    [...byFile].forEach(([file, selectors], index) => {
+      lines.push(`${index === 0 ? "styled by   " : "            "}${locate(pin, file)}   ${selectors.join(" · ")}`);
+    });
+    if (copies > 1) lines.push(`copies      ${copies} elements on this page share that source line`);
+    if (copies > 1) {
+      const varied = pin.variedColors ?? [];
+      lines.push(`colors      ${varied.length > 0 ? `copies differ in ${varied.join(", ")}` : "the same on every copy"}`);
+    }
     lines.push(`component   ${pin.componentName ?? "unknown"}`);
     // Only worth a line when the two differ — otherwise it repeats itself.
     if (pin.name?.trim() && pin.name.trim() !== pin.componentName) {
@@ -156,9 +245,13 @@ export function renderPinContext(
     lines.push(`dom path    ${pin.domPath}`);
     lines.push(`screenshot  ${screenshotPath}`);
     lines.push("");
-    lines.push(`## Instruction`);
-    lines.push(pin.annotation);
-    lines.push("");
+    // A Send carries its own instruction; a pin without a note of its own
+    // would otherwise show a second, empty instruction heading.
+    if (pin.annotation.trim()) {
+      lines.push(`## Instruction`);
+      lines.push(pin.annotation);
+      lines.push("");
+    }
     lines.push(`## Captured styles`);
     lines.push(formatStyles(pin.computedStyles));
     lines.push("");

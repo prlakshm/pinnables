@@ -30,6 +30,15 @@ export interface CapturedElement {
   elementLabel: string;
   componentName: string | null;
   sourceFile: string | null;
+  /** See `PinSchema`. Innermost first; empty without the page helper. */
+  components: Array<{ name: string; source: string }>;
+  /** The project's absolute path, when the build plugin recorded one. */
+  projectRoot: string | null;
+  /** See `PinSchema` for what these tell the agent. */
+  styledBy: Array<{ file: string; selector: string; depth: number; alsoStyles?: string[] }>;
+  usedIn: string[];
+  sourceCount: number;
+  variedColors: string[];
   computedStyles: Record<string, string>;
 }
 
@@ -108,6 +117,8 @@ export type TabArmState =
 /** Requests, keyed by type, each paired with its response shape. */
 export interface Contract {
   "state/get": { req: Record<string, never>; res: ExtensionState };
+  /** Put the page helper (page-helper.ts) into the asking tab's page world. */
+  "page/helper": { req: Record<string, never>; res: { installed: boolean } };
   "capture/setMode": {
     req: { enabled: boolean };
     res: ExtensionState & { activeTab: TabArmState };
@@ -227,6 +238,9 @@ export interface Contract {
     res: {
       state: "queued" | "starting" | "working" | "done" | "failed";
       detail: string | null;
+      edited?: boolean;
+      transport?: "cursor" | "local";
+      agent?: "cursor" | "claude" | "codex";
       url?: string;
     };
   };
@@ -239,7 +253,12 @@ export interface Contract {
    * recorded the moment the service confirms the agent started.
    */
   "agent/recordOutcome": {
-    req: { messageId: string; state: "starting" | "working" | "done" | "failed" };
+    /** `edited`: an edit has landed while the run still works. */
+    req: {
+      messageId: string;
+      state: "starting" | "working" | "done" | "failed";
+      edited?: boolean;
+    };
     res: Record<string, never>;
   };
 

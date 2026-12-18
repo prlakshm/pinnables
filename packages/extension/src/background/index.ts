@@ -17,7 +17,8 @@ import {
   type RequestType,
   type TabArmState,
 } from "../lib/messages";
-import { advanceLiveSendState } from "../lib/live-send";
+import { advanceLiveSendState, liveSendNeedsPoll } from "../lib/live-send";
+import { installPageHelper } from "../lib/page-helper";
 import { isOnScreenPinsKey, LEGACY_PRESENCE_KEYS, onScreenPinsKey } from "../lib/presence";
 import * as store from "../lib/store";
 import {
@@ -540,6 +541,26 @@ const CLEAR_STASH_KEY = "clearedBoardStash";
 
 
 const handlers: Handlers = {
+  /*
+   * The content script cannot see React's tree from its isolated world, so it
+   * asks for the page helper when capture comes on. Best effort: a page that
+   * refuses it still captures, just without the component list.
+   */
+  async "page/helper"(_req, sender) {
+    const tabId = sender?.tab?.id;
+    if (tabId === undefined) return { installed: false };
+    try {
+      await chrome.scripting.executeScript({
+        target: sender.frameId === undefined ? { tabId } : { tabId, frameIds: [sender.frameId] },
+        world: "MAIN",
+        func: installPageHelper,
+      });
+      return { installed: true };
+    } catch {
+      return { installed: false };
+    }
+  },
+
   async "state/get"() {
     const state = await store.getState();
     const health = await getHealth();
@@ -639,6 +660,12 @@ const handlers: Handlers = {
           elementLabel: element.elementLabel,
           componentName: element.componentName ?? existing.componentName,
           sourceFile: element.sourceFile ?? existing.sourceFile,
+          components: element.components ?? [],
+          projectRoot: element.projectRoot ?? existing.projectRoot ?? null,
+          usedIn: element.usedIn,
+          styledBy: element.styledBy ?? [],
+          sourceCount: element.sourceCount,
+          variedColors: element.variedColors,
           computedStyles: element.computedStyles,
           updatedAt: new Date().toISOString(),
         };
@@ -704,6 +731,12 @@ const handlers: Handlers = {
         componentName: element.componentName,
         name: null,
         sourceFile: element.sourceFile,
+        components: element.components ?? [],
+        projectRoot: element.projectRoot ?? null,
+        usedIn: element.usedIn,
+        styledBy: element.styledBy ?? [],
+        sourceCount: element.sourceCount,
+        variedColors: element.variedColors,
         computedStyles: element.computedStyles,
         styleEdits: {},
         annotation: "",
@@ -847,6 +880,12 @@ const handlers: Handlers = {
         componentName: null,
         name: null,
         sourceFile: null,
+        components: [],
+        projectRoot: null,
+        usedIn: [],
+        styledBy: [],
+        sourceCount: 1,
+        variedColors: [],
         computedStyles: {},
         styleEdits: {},
         annotation: "",
@@ -1288,7 +1327,7 @@ const handlers: Handlers = {
     return agentMessageStatus(messageId);
   },
 
-  async "agent/recordOutcome"({ messageId, state }) {
+  async "agent/recordOutcome"({ messageId, state, edited }) {
     /*
      * The message decides which board answers, not the active pointer: a
      * board push lands its outcome on the board it froze, minutes after
@@ -1321,9 +1360,14 @@ const handlers: Handlers = {
         let liveSends = pin.liveSends.map((sent) => {
           if (sent.messageId !== messageId) return sent;
           const next = advanceLiveSendState(sent.state, state);
-          if (next === sent.state) return sent;
+          /* An edit landing is news only while the run is in flight. After
+             done or failed it would change nothing a person can see, and a
+             changed row here would reach the mint below a second time. */
+          const editLanded =
+            edited === true && sent.edited !== true && liveSendNeedsPoll(next);
+          if (next === sent.state && !editLanded) return sent;
           changed = true;
-          return { ...sent, state: next };
+          return { ...sent, state: next, ...(editLanded ? { edited: true } : {}) };
         });
         if (!changed) return pin;
         touched = true;

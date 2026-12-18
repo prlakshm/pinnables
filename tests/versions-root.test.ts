@@ -95,3 +95,50 @@ test("restore applies a repo-root-relative patch when the service cwd is a packa
     await rm(home, { recursive: true, force: true });
   }
 });
+
+test("restore refuses a fromMessageId that is not a plain name before reading anything", async () => {
+  /* Real ids are msg-<base36>, baseline and baseline-<head>. A "../" one would
+     read meta.json and patch.diff from any folder and apply the patch. */
+  const repo = await makeRepo();
+  const home = await mkdtemp(join(tmpdir(), "pinnables-home-"));
+  const prevHome = process.env.PINNABLES_HOME;
+  const prevDir = process.env.PINNABLES_PROJECT_DIR;
+  const card = join(repo, "fixtures", "film-set", "card.css");
+  try {
+    process.env.PINNABLES_HOME = home;
+    process.env.PINNABLES_PROJECT_DIR = repo;
+    await snapshot({ boardId: "board-root", messageId: "baseline", pinIds: [], baseline: true });
+    await writeFile(card, "background: rose;\n", "utf8");
+    await snapshot({ boardId: "board-root", messageId: "msg-mj2k9a0", pinIds: [] });
+
+    /* A version planted outside versions/, whose patch would undo the rose. */
+    await mkdir(join(home, "planted"), { recursive: true });
+    await writeFile(join(home, "planted", "meta.json"), "{}", "utf8");
+    await writeFile(
+      join(home, "planted", "patch.diff"),
+      await readFile(join(home, "versions", "msg-mj2k9a0", "patch.diff"), "utf8"),
+      "utf8",
+    );
+
+    for (const fromMessageId of ["../planted", "../../x", "a/b", ".."]) {
+      await assert.rejects(
+        restore({ boardId: "board-root", messageId: "msg-mj2k9a0", fromMessageId }),
+        /plain name/,
+        `${fromMessageId} must be refused`,
+      );
+    }
+    assert.equal(await readFile(card, "utf8"), "background: rose;\n", "nothing was applied");
+
+    /* The ids the service mints still restore. */
+    const result = await restore({ boardId: "board-root", messageId: "baseline", fromMessageId: "msg-mj2k9a0" });
+    assert.equal(result.ok, true);
+    assert.equal(await readFile(card, "utf8"), "background: yellow;\n");
+  } finally {
+    if (prevDir === undefined) delete process.env.PINNABLES_PROJECT_DIR;
+    else process.env.PINNABLES_PROJECT_DIR = prevDir;
+    if (prevHome === undefined) delete process.env.PINNABLES_HOME;
+    else process.env.PINNABLES_HOME = prevHome;
+    await rm(repo, { recursive: true, force: true });
+    await rm(home, { recursive: true, force: true });
+  }
+});

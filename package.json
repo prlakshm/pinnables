@@ -27,6 +27,7 @@
     "make-icons": "node scripts/make-icons.mjs",
     "check-tokens": "node scripts/check-tokens.mjs",
     "check-typography": "node scripts/check-typography.mjs",
+    "check-send-guard": "tsx scripts/check-send-guard.mts",
     "film": "node scripts/serve-demo.mjs film"
   },
   "devDependencies": {

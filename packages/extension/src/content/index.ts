@@ -48,11 +48,27 @@ async function ensureOverlay(): Promise<Overlay> {
   return loading;
 }
 
+/** Asked for once per page load; the helper outlives capture toggling. */
+let pageHelperRequested = false;
+
 /** Apply the latest requested state even when the overlay chunk is still loading. */
 async function syncOverlayEnabled(): Promise<void> {
   if (!desiredEnabled) {
     overlay?.setEnabled(false);
     return;
+  }
+  if (!pageHelperRequested) {
+    pageHelperRequested = true;
+    // See page-helper.ts. Capture works without it, so a refusal only means
+    // asking again the next time capture comes on.
+    chrome.runtime
+      .sendMessage({ type: "page/helper" })
+      .then((res: { ok: boolean; data?: { installed: boolean } } | undefined) => {
+        if (!res?.ok || !res.data?.installed) pageHelperRequested = false;
+      })
+      .catch(() => {
+        pageHelperRequested = false;
+      });
   }
   const current = await ensureOverlay();
   // `desiredEnabled` may have changed while the dynamic import was in flight.

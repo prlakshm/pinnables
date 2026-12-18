@@ -23,7 +23,11 @@ export interface MaterializeResult {
 export interface AgentMessageStatus {
   state: "queued" | "starting" | "working" | "done" | "failed";
   detail: string | null;
+  /** An edit has landed while the run still works. Absent from agents that do not say. */
+  edited?: boolean;
   transport?: "cursor" | "local";
+  /** Which agent runs it. Absent from older services. */
+  agent?: "cursor" | "claude" | "codex";
   agentId?: string;
   runId?: string;
   url?: string;

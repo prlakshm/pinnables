@@ -130,7 +130,7 @@ If the CLI already works in your terminal, Pinnables works. All three edit files
 Pick a model on the same line, for any of the three. Optional; leave it off and each agent uses its own default:
 
 ```bash
-PINNABLES_MODEL=claude-sonnet-5 PINNABLES_PROJECT_DIR=/absolute/path/to/your-app npm run dev:service:claude
+PINNABLES_MODEL=claude-opus-5 PINNABLES_PROJECT_DIR=/absolute/path/to/your-app npm run dev:service:claude
 ```
 
 

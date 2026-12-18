@@ -95,6 +95,13 @@ export const LiveSendSchema = z.object({
    */
   state: z.enum(["queued", "starting", "working", "done", "failed"]).default("done"),
   /**
+   * The run's edit is already in the project, so the page shows it, while the
+   * run still works (the agent may edit again, then writes its closing
+   * message). Set only while in flight, and only by agents that report it.
+   * Absent means no edit was reported.
+   */
+  edited: z.boolean().optional(),
+  /**
    * The version key this run earned when it finished — the numeral on the
    * chat row and on the rail. Null while the run is in flight, and null
    * forever for runs that failed or predate version keys.
@@ -220,6 +227,49 @@ export const PinSchema = z.object({
   name: z.string().nullable().default(null),
   /** "src/components/StatCard.tsx:12" — from the dev plugin, or null. */
   sourceFile: z.string().nullable(),
+  /**
+   * Files this element is rendered inside, nearest first. A pin on a shared
+   * component names the component's own file as its source, which is the wrong
+   * place to change one use's words. Empty on pins written before this existed.
+   */
+  usedIn: z.array(z.string()).default([]),
+  /**
+   * The React components that rendered this element, innermost first, each
+   * with the file and line it is defined in. When the source line is inside a
+   * wrapper, the component the user means is one of these. Empty for pages
+   * without React or the build plugin, and on pins written before this existed.
+   */
+  components: z.array(z.object({ name: z.string(), source: z.string() })).default([]),
+  /**
+   * Stylesheet rules that style this element (depth 0) and the two elements
+   * above it, nearest first, each with the file it is written in. A style
+   * change usually lands in one of them. Empty without Vite's development
+   * sheets, and on pins written before this existed.
+   */
+  styledBy: z
+    .array(
+      z.object({
+        file: z.string(),
+        selector: z.string(),
+        depth: z.number().int().min(0),
+        /** Other components the rule styles too, so editing it in place changes them. */
+        alsoStyles: z.array(z.string()).optional(),
+      }),
+    )
+    .default([]),
+  /**
+   * The project's absolute path, recorded by the build plugin during
+   * development. With it, the agent is handed paths it can open as they are.
+   * Null in production builds, on pages without the plugin, and on older pins.
+   */
+  projectRoot: z.string().nullable().default(null),
+  /** How many elements on the page came from the same source line. */
+  sourceCount: z.number().int().default(1),
+  /**
+   * Colour properties the copies do not share. Copies that already differ in
+   * colour differ on purpose, so recolouring one is about that one.
+   */
+  variedColors: z.array(z.string()).default([]),
   /** Allowlisted properties only. See styles.ts. */
   computedStyles: z.record(z.string(), z.string()),
   /**
