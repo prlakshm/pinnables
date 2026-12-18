@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { statedScope, statedScopeHint } from "../packages/service/src/scope.ts";
+import { OWN_COPIES_ONLY, statedScope, statedScopeHint } from "../packages/service/src/scope.ts";
 
 test("an instruction that says only this copy is read as one copy", () => {
   assert.deepEqual(statedScope("only this card: background #f4f7ff", ["StatCard"]), { scope: "one", words: "only this card" });
@@ -69,12 +69,13 @@ test("a stated scope replaces the default rules in the live prompt", () => {
   const one = statedScopeHint({ scope: "one", words: "only this card" });
   assert.match(one, /says "only this card", so change only this copy/);
   assert.doesNotMatch(one, /mean every copy/);
-  // Without a count or variants, the sentence stays exactly as it was.
+  // Without a count or variants, the sentence stays as it was, plus the own-copies note.
   assert.equal(
     statedScopeHint({ scope: "every", words: "all the buttons" }),
     'The pinned element may be one copy of a shared component. The instruction says "all the buttons", ' +
       "so change every copy, whatever the kind of change: edit the shared component's styles, or for text, " +
-      "every place a copy's text is written, and never replace a prop or children with a fixed value in the shared component. ",
+      "every place a copy's text is written, and never replace a prop or children with a fixed value in the shared component. " +
+      OWN_COPIES_ONLY,
   );
   const counted = statedScopeHint({ scope: "every", words: "all 3 buttons", count: 3 });
   assert.match(counted, /says "all 3 buttons", so change all 3 of them, including any that a variant, size or class styles differently/);
@@ -82,4 +83,11 @@ test("a stated scope replaces the default rules in the live prompt", () => {
   assert.match(statedScopeHint({ scope: "every", words: "all variants", variants: true }), /so change every copy in every variant, including/);
   const service = readFileSync(new URL("../packages/service/src/index.ts", import.meta.url), "utf8");
   assert.match(service, /const sharedHint = stated\s+\? statedScopeHint\(stated\)/);
+});
+
+test("every copy means this component's copies, not other components sharing a rule", () => {
+  const every = statedScopeHint(statedScope("add 8px more padding above and below each preference row", ["PrefRow"])!);
+  assert.match(every, /copies of this component only/);
+  assert.match(every, /also styles/);
+  assert.doesNotMatch(statedScopeHint({ scope: "one", words: "only this card" }), /also styles/);
 });

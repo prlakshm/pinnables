@@ -128,6 +128,11 @@ export function statedScope(
   return { scope: "every", words, ...(count ? { count } : {}), ...(variants ? { variants: true as const } : {}) };
 }
 
+/** "Every copy" never reaches other components that happen to share a rule. */
+export const OWN_COPIES_ONLY =
+  `"Every copy" means copies of this component only: if a rule it uses also styles other components ` +
+  `("also styles" under "styled by"), leave that rule as it is and give this component its own rule. `;
+
 /** The prompt sentence for a stated scope. It replaces the defaults, so nothing competes with it. */
 export function statedScopeHint({ scope, words, count, variants }: StatedScope): string {
   if (scope === "every" && (count || variants)) {
@@ -136,7 +141,8 @@ export function statedScopeHint({ scope, words, count, variants }: StatedScope):
       `so change ${count ? `all ${count} of them` : "every copy in every variant"}, including any that a variant, size or class ` +
       `styles differently, whatever the kind of change: edit the shared component's styles, and wherever a variant or class ` +
       `sets the changed property differently, change it there too, so each copy shows the change. For text, change every ` +
-      `place a copy's text is written. Never replace a prop or children with a fixed value in the shared component. `
+      `place a copy's text is written. Never replace a prop or children with a fixed value in the shared component. ` +
+      OWN_COPIES_ONLY
     );
   }
   return scope === "one"
@@ -146,5 +152,6 @@ export function statedScopeHint({ scope, words, count, variants }: StatedScope):
         `pass-through prop to the component if it has none, and leave the shared component's own styles as they are. `
     : `The pinned element may be one copy of a shared component. The instruction says "${words}", ` +
         `so change every copy, whatever the kind of change: edit the shared component's styles, or for text, ` +
-        `every place a copy's text is written, and never replace a prop or children with a fixed value in the shared component. `;
+        `every place a copy's text is written, and never replace a prop or children with a fixed value in the shared component. ` +
+        OWN_COPIES_ONLY;
 }

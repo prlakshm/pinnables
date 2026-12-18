@@ -11,7 +11,7 @@ import {
   type Board,
 } from "@pinnables/shared";
 import { boardDir, pinnablesHome, writeBoard } from "@pinnables/shared/storage";
-import { statedScope, statedScopeHint } from "./scope.js";
+import { statedScope, statedScopeHint, OWN_COPIES_ONLY } from "./scope.js";
 import {
   agentConfigured,
   agentKind,
@@ -334,7 +334,8 @@ async function writeLiveArtifacts(
       `or children with a fixed value in the shared component. ` +
       `(2) margin, padding, gap, size, radius, shadow and typography mean every copy; edit the shared component's styles. ` +
       `(3) color means only this one when "colors" says the copies differ, applied where this copy ` +
-      `is written without changing a variant other copies use, and every copy when they are the same. `
+      `is written without changing a variant other copies use, and every copy when they are the same. ` +
+      OWN_COPIES_ONLY
     : "";
   const promptText =
     `${lines.join("\n")}\n\n` +
