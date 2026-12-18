@@ -236,6 +236,51 @@ test("a working row wears Working, not the original or a take key", () => {
   assert.doesNotMatch(html, /data-no="2"/);
 });
 
+/*
+ * The edit is on the page while the agent writes its closing message. The row
+ * says so, in the quiet dress, and keeps its dots: the run is not over, and
+ * Done, the key and a failure still come from its end.
+ */
+test("a working row whose edit landed wears Changed, quietly, still in motion", () => {
+  const pin = pinWith({
+    versionSeq: 1,
+    currentVersionNo: 1,
+    versions: [ver(1, null, "original")],
+    liveSends: [
+      {
+        text: "change card background to rose",
+        at: "2026-08-13T00:01:00.000Z",
+        messageId: "m-new",
+        state: "working",
+        versionNo: null,
+        edited: true,
+      },
+    ],
+  });
+  const html = renderDialog(pin);
+  assert.match(html, /<span class="pin-note__tag" data-tone="quiet">Changed<span class="pin-dots"/);
+  assert.doesNotMatch(html, /Working/);
+  assert.doesNotMatch(html, /data-msg="m-new"/);
+});
+
+test("a failed run shows Resend even when its edit had landed", () => {
+  const pin = pinWith({
+    liveSends: [
+      {
+        text: "change card background to rose",
+        at: "2026-08-13T00:01:00.000Z",
+        messageId: "m-new",
+        state: "failed",
+        versionNo: null,
+        edited: true,
+      },
+    ],
+  });
+  const html = renderDialog(pin);
+  assert.match(html, /Resend/);
+  assert.doesNotMatch(html, /Changed/);
+});
+
 test("a settled take row wears only its own numeral, never the original as well", () => {
   const pin = pinWith({
     versionSeq: 2,

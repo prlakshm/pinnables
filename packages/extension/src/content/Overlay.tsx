@@ -772,7 +772,11 @@ export function OverlayRoot({ api }: { api: OverlayApi }) {
           if (cancelled) return;
           const recorded = recordableLiveSendState(status.state);
           if (recorded) {
-            await send("agent/recordOutcome", { messageId, state: recorded });
+            await send("agent/recordOutcome", {
+              messageId,
+              state: recorded,
+              edited: status.edited,
+            });
           }
         } catch {
           /* The next tick retries; a blip must not fail the rest. */

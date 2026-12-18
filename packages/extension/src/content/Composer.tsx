@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { hasModifier, submitHintLabel } from "../lib/platform";
-import { recordableLiveSendState } from "../lib/live-send";
+import { recordableLiveSendState, STATUS_POLL_MS, statusPollMs } from "../lib/live-send";
 import { send } from "../lib/messages";
 import { ArrowUpRightIcon, LinkIcon } from "../ui/icons";
 import { WorkingDots } from "../ui/WorkingDots";
@@ -27,13 +27,13 @@ type Phase =
   | { kind: "sending" }
   /** Accepted by the service, but the agent is not confirmed running yet. */
   | { kind: "starting"; messageId: string }
-  | { kind: "working"; messageId: string }
+  /** `edited`: the change is on the page while the agent finishes. */
+  | { kind: "working"; messageId: string; edited?: boolean }
   | { kind: "done" }
   | { kind: "failed"; detail: string }
   | { kind: "staged-offline" }
   | { kind: "staged" };
 
-const STATUS_POLL_MS = 2_500;
 /** Still "starting" after this long means the run never truly began. */
 const STARTING_TIMEOUT_MS = 5 * 60_000;
 /** "Working" with no outcome after this long is treated as stuck. */
@@ -119,12 +119,12 @@ export function Composer({ count, onCommit, onRelate, autoFocus, agentPinIds, pl
 
   const poll = useCallback((messageId: string) => {
     const startedAt = Date.now();
-    const schedule = () => {
+    const schedule = (ms = STATUS_POLL_MS) => {
       const prev = pollTimers.current.get(messageId);
       if (prev !== undefined) window.clearTimeout(prev);
       pollTimers.current.set(
         messageId,
-        window.setTimeout(() => void tick(), STATUS_POLL_MS),
+        window.setTimeout(() => void tick(), ms),
       );
     };
     const stop = () => {
@@ -155,7 +155,7 @@ export function Composer({ count, onCommit, onRelate, autoFocus, agentPinIds, pl
         }
         // Queued behind an active Cursor run — keep polling; no starting timeout.
         if (status.state === "queued") {
-          schedule();
+          schedule(statusPollMs(status));
           return;
         }
         const recorded = recordableLiveSendState(status.state);
@@ -163,13 +163,17 @@ export function Composer({ count, onCommit, onRelate, autoFocus, agentPinIds, pl
           if (watched) {
             setPhase(
               status.state === "working"
-                ? { kind: "working", messageId }
+                ? { kind: "working", messageId, edited: status.edited }
                 : { kind: "starting", messageId },
             );
           }
           if (recorded)
-            void send("agent/recordOutcome", { messageId, state: recorded }).catch(() => {});
-          schedule();
+            void send("agent/recordOutcome", {
+              messageId,
+              state: recorded,
+              edited: status.edited,
+            }).catch(() => {});
+          schedule(statusPollMs(status));
           return;
         }
         if (watched) {
@@ -228,7 +232,7 @@ export function Composer({ count, onCommit, onRelate, autoFocus, agentPinIds, pl
     saving ||
     phase.kind === "sending" ||
     phase.kind === "starting" ||
-    phase.kind === "working";
+    (phase.kind === "working" && !phase.edited);
 
   // Alarms only — everything that goes right is silent here.
   const statusLine = (() => {

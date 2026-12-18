@@ -17,7 +17,7 @@ import {
   type RequestType,
   type TabArmState,
 } from "../lib/messages";
-import { advanceLiveSendState } from "../lib/live-send";
+import { advanceLiveSendState, liveSendNeedsPoll } from "../lib/live-send";
 import { installPageHelper } from "../lib/page-helper";
 import { isOnScreenPinsKey, LEGACY_PRESENCE_KEYS, onScreenPinsKey } from "../lib/presence";
 import * as store from "../lib/store";
@@ -1327,7 +1327,7 @@ const handlers: Handlers = {
     return agentMessageStatus(messageId);
   },
 
-  async "agent/recordOutcome"({ messageId, state }) {
+  async "agent/recordOutcome"({ messageId, state, edited }) {
     /*
      * The message decides which board answers, not the active pointer: a
      * board push lands its outcome on the board it froze, minutes after
@@ -1360,9 +1360,14 @@ const handlers: Handlers = {
         let liveSends = pin.liveSends.map((sent) => {
           if (sent.messageId !== messageId) return sent;
           const next = advanceLiveSendState(sent.state, state);
-          if (next === sent.state) return sent;
+          /* An edit landing is news only while the run is in flight. After
+             done or failed it would change nothing a person can see, and a
+             changed row here would reach the mint below a second time. */
+          const editLanded =
+            edited === true && sent.edited !== true && liveSendNeedsPoll(next);
+          if (next === sent.state && !editLanded) return sent;
           changed = true;
-          return { ...sent, state: next };
+          return { ...sent, state: next, ...(editLanded ? { edited: true } : {}) };
         });
         if (!changed) return pin;
         touched = true;

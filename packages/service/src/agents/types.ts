@@ -62,6 +62,12 @@ export interface AgentSendResult {
 export interface AgentStatus {
   state: AgentState;
   detail: string | null;
+  /**
+   * An edit has landed in the project while the run is still going: the page
+   * already shows it. Only Claude reports this. Other providers leave it out
+   * and their Sends show the change at done, as before.
+   */
+  edited?: boolean;
   agentId?: string;
   runId?: string;
   url?: string | null;
