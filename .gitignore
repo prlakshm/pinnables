@@ -15,3 +15,6 @@ demos/*
 .claude/
 docs/superpowers/
 skills-lock.json
+
+# Built by npm run build:npm, published from there
+npm-package/

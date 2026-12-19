@@ -1090,6 +1090,19 @@ for (const [signal, code] of [
 }
 
 /*
+ * Started by the MCP server an agent opened (packages/mcp-server/src/
+ * launcher.ts), the service lives as long as that agent does. The IPC channel
+ * closes however the MCP server ends, even when it is killed outright, so a
+ * closed agent never leaves the port taken.
+ */
+if (process.send) {
+  process.once("disconnect", () => {
+    closeWarmAgents();
+    process.exit(0);
+  });
+}
+
+/*
  * The first versions refresh happens before the port opens, so no request can
  * ever see the cache's cold-start placeholder: a git tree answers ok from the
  * first poll, and a non-git project never flashes a rail it would then take

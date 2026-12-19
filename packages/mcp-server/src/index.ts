@@ -12,6 +12,7 @@ import {
   resolveAsset,
   writeBoard,
 } from "@pinnables/shared/storage";
+import { autostartService, serviceEntryFor } from "./launcher.js";
 
 const server = new McpServer({ name: "pinnables", version: "1.0.0" });
 
@@ -164,6 +165,23 @@ server.registerTool(
     );
   },
 );
+
+/*
+ * Once the agent has introduced itself, start the local service the
+ * extension talks to, so nobody has to run it by hand. It waits for the
+ * handshake because the agent's name decides who makes the edits when setup
+ * did not.
+ */
+server.server.oninitialized = () => {
+  void autostartService({
+    clientName: server.server.getClientVersion()?.name,
+    projectDir: project,
+    serviceEntry: serviceEntryFor(import.meta.url),
+  }).catch((err) => {
+    const reason = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`pinnables: couldn't start the local service: ${reason}\n`);
+  });
+};
 
 const transport = new StdioServerTransport();
 await server.connect(transport);

@@ -519,7 +519,8 @@ export function App() {
           {!state?.serviceOnline && (
             <div className="pin-banner">
               Local service is offline. Pins are safe in the browser, but the board can&apos;t be
-              sent to your agent until it&apos;s running.
+              sent to your agent until it&apos;s running. Open your coding agent in your app&apos;s
+              folder to start it.
             </div>
           )}
           {state?.serviceOnline && !state.cursorConfigured && (
