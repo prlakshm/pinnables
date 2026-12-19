@@ -22,11 +22,28 @@ Version keys, for flipping between what the agent tried:
 
 ## Install
 
-You need [Node](https://nodejs.org) 20 or newer and Chrome. Check what you have:
+You need [Node](https://nodejs.org) 22.13 or newer, Chrome, and Claude Code, Codex or Cursor. Check your Node:
 
 ```bash
 node --version
 ```
+
+**1. Add the extension** from the Chrome Web Store.
+<!-- TODO: link the store listing once it is published. -->
+
+**2. Add Pinnables to your agent.** In your app's folder, run:
+
+```bash
+npx pinnables setup
+```
+
+It adds Pinnables to Claude Code or Codex, whichever you have. Using Cursor? Run `npx pinnables setup cursor` instead. The first run downloads the agent libraries, so it can take a minute.
+
+That's it. Open your agent in your app's folder and Pinnables starts with it. Close the agent and Pinnables stops.
+
+Everything stays on your machine. The only thing that leaves is the prompt going to whichever agent you picked.
+
+### Run from source
 
 Clone and build:
 
@@ -63,7 +80,7 @@ Check it is up from another terminal:
 curl http://127.0.0.1:4573/health
 ```
 
-Everything stays on your machine. The only thing that leaves is the prompt going to whichever agent you picked.
+The service only answers the first extension that talks to it. Switching between this build and the store one? Delete `~/.pinnables/extension.json`, then restart the service.
 
 ## How to use
 
@@ -101,7 +118,7 @@ Toolbar tools are keys. They do not fire while you are typing in the annotation 
 
 ## Connect an agent
 
-Pick with the command you start the service with. Nothing else changes.
+Setup picks for you. Running from source? Pick with the command you start the service with. Nothing else changes.
 
 **Cursor** needs an API key from [Cursor → Integrations](https://cursor.com/dashboard/integrations):
 
@@ -140,6 +157,7 @@ PINNABLES_MODEL=claude-opus-5 PINNABLES_PROJECT_DIR=/absolute/path/to/your-app n
 | `PINNABLES_MODEL`                                | Model for whichever agent is running                                   |
 | `PINNABLES_SEND_IMAGES=1`                        | Always attach screenshots. Automatic when you use the draw tool        |
 | `PINNABLES_CLAUDE_PATH` · `PINNABLES_CODEX_PATH` | Full path to the CLI, if it isn't on the service's PATH                |
+| `PINNABLES_AUTOSTART=0`                          | Your agent won't start the service, for when you run it yourself        |
 
 
 If a send fails saying the agent isn't installed, that last pair is usually why. Find the path with `which claude` or `which codex` and pass it in.
@@ -159,7 +177,7 @@ Dev only by default, since it publishes your file layout to anyone with an inspe
 
 ## Allow the agent to retreive boards
 
-Adds an MCP server with four tools, so your agent can pull a board and mark pins done instead of only receiving them. In `.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor, or `~/.codex/config.toml` for Codex:
+Adds an MCP server with four tools, so your agent can pull a board and mark pins done instead of only receiving them. `npx pinnables setup` already adds it. Running from source, add it yourself in `.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor, or `~/.codex/config.toml` for Codex:
 
 ```json
 {
@@ -171,6 +189,8 @@ Adds an MCP server with four tools, so your agent can pull a board and mark pins
   }
 }
 ```
+
+Once it's added, opening your agent in your app starts the local service too.
 
 Then ask it: *"Load Pinnables board dashboard-cards and implement it."*
 

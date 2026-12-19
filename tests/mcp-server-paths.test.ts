@@ -87,8 +87,10 @@ async function saveBoard(id: string, screenshotPath?: string): Promise<void> {
 /** An MCP client on a fresh server started in `cwd` with `env` on top. */
 async function connect(cwd: string, env: Record<string, string | undefined>): Promise<Client> {
   const base: Record<string, string> = {};
-  /* The runner's tsconfig path is relative to the repo, which `cwd` is not. */
-  for (const [key, value] of Object.entries({ ...process.env, TSX_TSCONFIG_PATH: undefined, ...env })) {
+  /* The runner's tsconfig path is relative to the repo, which `cwd` is not.
+     These tests are about paths, so the server leaves the service alone. */
+  const merged = { ...process.env, TSX_TSCONFIG_PATH: undefined, PINNABLES_AUTOSTART: "0", ...env };
+  for (const [key, value] of Object.entries(merged)) {
     if (value !== undefined) base[key] = value;
   }
   const transport = new StdioClientTransport({
