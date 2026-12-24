@@ -157,6 +157,30 @@ export default { plugins: [pinnables(), react()] };
 
 Dev only by default, since it publishes your file layout to anyone with an inspector.
 
+### Using Next.js
+
+Next.js does not run Vite plugins, so the same tagging also comes as a loader. Add it for Turbopack, webpack, or both.
+
+```js
+// next.config.js
+const loader = "@pinnables/vite-plugin/loader";
+
+module.exports = {
+  turbopack: {
+    rules: {
+      "*.tsx": { loaders: [loader] },
+      "*.jsx": { loaders: [loader] },
+    },
+  },
+  webpack(config) {
+    config.module.rules.push({ test: /\.[jt]sx$/, exclude: /node_modules/, enforce: "pre", use: [loader] });
+    return config;
+  },
+};
+```
+
+It is dev only too, and it never touches `node_modules`.
+
 ## Allow the agent to retreive boards
 
 Adds an MCP server with four tools, so your agent can pull a board and mark pins done instead of only receiving them. In `.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor, or `~/.codex/config.toml` for Codex:
