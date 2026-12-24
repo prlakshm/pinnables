@@ -210,6 +210,12 @@ export interface StyleRule {
   depth: number;
   /** Other components this rule styles too; absent when it styles only this one. */
   alsoStyles?: string[];
+  /**
+   * Not a stylesheet rule: the element is styled by utility classes (Tailwind's)
+   * written on it. `file` is then the element's own source line and `selector`
+   * the classes, so the agent edits the classes instead of looking for a rule.
+   */
+  utility?: boolean;
 }
 
 const MAX_STYLE_RULES = 8;
@@ -228,9 +234,17 @@ const MODULE_CLASS = /\._([A-Za-z0-9_-]+?)_[0-9a-z]{5}_\d+(?![\w-])/g;
  * instead of finding it from the source a turn later. Only Vite's development
  * sheets name their file; generated sheets (Tailwind's) and rules that match
  * every element would point at the wrong place, so they are left out.
+ *
+ * An element styled by a generated sheet's utility classes gets one more
+ * entry, last, saying so (see `utilityClassesOf`).
  */
 export function findStyleRules(el: Element, root: string | null): StyleRule[] {
-  if (!root) return [];
+  const found = root ? projectStyleRules(el, root) : [];
+  const utility = utilityClassesOf(el);
+  return utility ? [...found, utility] : found;
+}
+
+function projectStyleRules(el: Element, root: string): StyleRule[] {
   const base = `${root.replace(/\\/g, "/").replace(/\/+$/, "")}/`;
   const sheets: Array<{ file: string; rules: CSSStyleRule[] }> = [];
   for (const sheet of Array.from(document.styleSheets ?? [])) {
@@ -276,6 +290,101 @@ export function findStyleRules(el: Element, root: string | null): StyleRule[] {
     node = node.parentElement;
   }
   return found;
+}
+
+/** Tailwind's and UnoCSS's generated sheets set variables with these prefixes. */
+const UTILITY_SHEET = /--(?:tw|un)-/;
+const MAX_UTILITY_SCAN = 20000;
+const MAX_UTILITY_TEXT = 78;
+
+/**
+ * The utility classes written on this element, as one entry at its own source
+ * line. Tailwind's sheet is generated, so there is no rule in the project to
+ * name; the styles are the classes in `className`, and saying so keeps the
+ * agent from looking for a stylesheet that is not there.
+ *
+ * Any sheet counts, Vite's or not, because no file is read from it: only
+ * whether it defines the element's own classes. It needs the element's own
+ * stamp, since that line is where its classes are written.
+ */
+function utilityClassesOf(el: Element): StyleRule | null {
+  const stamp = el.getAttribute?.("data-pin-source");
+  const classes = Array.from(el.classList ?? []);
+  if (!stamp || classes.length === 0) return null;
+
+  const defined = new Set<string>();
+  for (const sheet of Array.from(document.styleSheets ?? [])) {
+    try {
+      const rules = utilityRulesOf(sheet.cssRules);
+      const text = (sheet.ownerNode as Element | null)?.textContent ?? "";
+      // A linked sheet has no text to look at, only its rules.
+      const generated = UTILITY_SHEET.test(text) || rules.all.some((rule) => UTILITY_SHEET.test(rule.cssText ?? ""));
+      if (!generated) continue;
+      for (const selector of rules.utilities) {
+        const written = unescapeSelector(selector);
+        for (const name of classes) {
+          if (!defined.has(name) && mentionsClass(written, name)) defined.add(name);
+        }
+      }
+    } catch {
+      // A sheet from another origin cannot be read, so it names nothing.
+    }
+  }
+  const mine = classes.filter((name) => defined.has(name));
+  if (mine.length === 0) return null;
+
+  let selector = "";
+  for (const name of mine) {
+    if (selector && selector.length + name.length + 1 > MAX_UTILITY_TEXT) {
+      selector += " …";
+      break;
+    }
+    selector += selector ? ` ${name}` : name;
+  }
+  return { file: stamp, selector, depth: 0, utility: true };
+}
+
+/**
+ * Every rule in a sheet, and the selectors that can be utilities: all of them
+ * where the sheet has no layers (Tailwind 3), and only those in the
+ * `utilities` layer where it has (Tailwind 4), so a class from `components`
+ * is not called a utility. Conditions are walked whether or not they apply
+ * now: `lg:flex` is on the element at every width.
+ */
+function utilityRulesOf(
+  list: CSSRuleList | ArrayLike<CSSRule>,
+  layer: string | null = null,
+  out: { all: CSSRule[]; utilities: string[] } = { all: [], utilities: [] },
+): { all: CSSRule[]; utilities: string[] } {
+  for (const rule of Array.from(list)) {
+    if (out.all.length >= MAX_UTILITY_SCAN) break;
+    out.all.push(rule);
+    const group = rule as CSSRule & { cssRules?: CSSRuleList; selectorText?: string; name?: string };
+    const selector = typeof group.selectorText === "string" ? group.selectorText : null;
+    if (selector !== null && (layer === null || layer === "utilities")) out.utilities.push(selector);
+    // A layer block has a name and no selector; a rule nested in a rule keeps its layer.
+    const inner = selector === null && typeof group.name === "string" && group.name ? group.name : layer;
+    if (group.cssRules) utilityRulesOf(group.cssRules, inner, out);
+  }
+  return out;
+}
+
+/** `.hover\:bg-blue-500:hover` → `.hover:bg-blue-500:hover`, as the class is written. */
+function unescapeSelector(selector: string): string {
+  return selector
+    .replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/\\(.)/g, "$1");
+}
+
+/** Whether `.name` is in the selector as a whole class, not the start of a longer one. */
+function mentionsClass(selector: string, name: string): boolean {
+  let from = selector.indexOf(`.${name}`);
+  while (from !== -1) {
+    const next = selector[from + name.length + 1];
+    if (next === undefined || !/[\w-]/.test(next)) return true;
+    from = selector.indexOf(`.${name}`, from + 1);
+  }
+  return false;
 }
 
 const MAX_ALSO_STYLES = 3;

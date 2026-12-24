@@ -239,6 +239,7 @@ export function renderPinContext(
     // Grouped by file so the agent sees which stylesheets to open with the source.
     const byFile = new Map<string, string[]>();
     for (const rule of pin.styledBy ?? []) {
+      if (rule.utility) continue;
       // A rule that other components use too is named as such, so it is not
       // edited in place for a change meant for this element alone.
       const notes = [
@@ -251,6 +252,15 @@ export function renderPinContext(
     [...byFile].forEach(([file, selectors], index) => {
       lines.push(`${index === 0 ? "styled by   " : "            "}${locate(pin, file)}   ${selectors.join(" · ")}`);
     });
+    // Tailwind and the like: the styles are classes on the element, so the
+    // place to edit is its own line, and there is no rule to go looking for.
+    const utility = (pin.styledBy ?? []).find((rule) => rule.utility);
+    if (utility) {
+      lines.push(
+        `${byFile.size === 0 ? "styled by   " : "            "}${locate(pin, utility.file, project)}   ` +
+          `utility classes in className (${utility.selector}): no stylesheet rule to edit`,
+      );
+    }
     if (copies > 1) lines.push(`copies      ${copies} elements on this page share that source line`);
     if (copies > 1) {
       const varied = pin.variedColors ?? [];
