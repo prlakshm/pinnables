@@ -29,7 +29,7 @@ let root = "";
 let home = "";
 let project = "";
 
-function board(id: string, screenshotPath = "pins/pin-1.png") {
+function board(id: string, screenshotPath = "pins/pin-1.png", fields: Record<string, unknown> = {}) {
   const now = new Date().toISOString();
   return {
     id,
@@ -72,16 +72,17 @@ function board(id: string, screenshotPath = "pins/pin-1.png") {
         kind: "element",
         drawings: [],
         liveSends: [],
+        ...fields,
       },
     ],
     relationships: [],
   };
 }
 
-async function saveBoard(id: string, screenshotPath?: string): Promise<void> {
+async function saveBoard(id: string, screenshotPath?: string, fields?: Record<string, unknown>): Promise<void> {
   const dir = join(home, "boards", id);
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, "board.json"), JSON.stringify(board(id, screenshotPath)), "utf8");
+  await writeFile(join(dir, "board.json"), JSON.stringify(board(id, screenshotPath, fields)), "utf8");
 }
 
 /** An MCP client on a fresh server started in `cwd` with `env` on top. */
@@ -124,6 +125,16 @@ before(async () => {
   await saveBoard("board-mcp");
   await saveBoard("board-absolute-shot", "/etc/hosts");
   await saveBoard("board-climbing-shot", "../board-mcp/pins/pin-1.png");
+  /* A plain HTML page: no stamp, no component, and a file the address leads to. */
+  await mkdir(join(project, "public", "about"), { recursive: true });
+  await writeFile(join(project, "public", "about", "index.html"), "<h1 class=\"title\">Hello</h1>", "utf8");
+  await saveBoard("board-plain-page", undefined, {
+    url: "http://localhost:8000/about/",
+    route: "/about/",
+    sourceFile: null,
+    componentName: null,
+    projectRoot: null,
+  });
 });
 
 after(async () => {
@@ -159,6 +170,22 @@ test("get_board and get_pin_context put paths under PINNABLES_PROJECT_DIR, not w
     assert.equal(context.isError, false, context.text);
     assert.ok(context.text.includes(`${project}/src/Title.tsx:1`), context.text);
     assert.equal(context.text.includes(ELSEWHERE), false);
+  } finally {
+    await client.close();
+  }
+});
+
+test("a pin on a plain HTML page is given the page's file in the project", async () => {
+  const client = await connect(root, { PINNABLES_HOME: home, PINNABLES_PROJECT_DIR: project });
+  try {
+    const file = join(project, "public", "about", "index.html");
+    const manifest = await call(client, "get_board", { boardId: "board-plain-page" });
+    assert.ok(manifest.text.includes(`source \`${file}\` (plain HTML page, no line known)`), manifest.text);
+    const context = await call(client, "get_pin_context", { boardId: "board-plain-page", pinId: "pin-1" });
+    assert.ok(
+      context.text.includes(`source      ${file}   (plain HTML page: no line known, search the file for the markup below)`),
+      context.text,
+    );
   } finally {
     await client.close();
   }

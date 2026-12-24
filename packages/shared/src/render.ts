@@ -12,6 +12,8 @@ export function renderBoardManifest(
   board: Board,
   /** The folder the agent works in, when the caller knows it (see `locate`). */
   project?: string,
+  /** By pin id, the files a pin's plain HTML page could be (see `renderPinContext`). */
+  pageFiles: Record<string, readonly string[]> = {},
 ): string {
   const lines: string[] = [];
   const pins = [...board.pins].sort((a, b) => a.order - b.order);
@@ -37,7 +39,10 @@ export function renderBoardManifest(
       // area, so the screenshot is the specification and the agent has to look.
       lines.push(`region · ${describeDrawings(pin.drawings) || "no marks"} · see screenshot`);
     } else {
-      lines.push(pin.sourceFile ? `source \`${locate(pin, pin.sourceFile, project)}\`` : "source unresolved");
+      const files = pin.sourceFile ? [] : (pageFiles[pin.id] ?? []);
+      if (pin.sourceFile) lines.push(`source \`${locate(pin, pin.sourceFile, project)}\``);
+      else if (files.length === 0) lines.push("source unresolved");
+      else lines.push(`source ${files.map((file) => `\`${file}\``).join(" or ")} (plain HTML page, no line known)`);
     }
     // Exact numbers belong in pin context, but the manifest has to say they
     // exist — otherwise an agent working from the manifest alone reads a vague
@@ -175,6 +180,12 @@ export function renderPinContext(
    * rather than under a folder the page names elsewhere (see `locate`).
    */
   project?: string,
+  /**
+   * The files this pin's page could be, when it has no build stamp and is a
+   * plain HTML page. Finding them needs the filesystem, so a caller with a
+   * disk passes them in (see `page-files.ts`).
+   */
+  pageFiles: readonly string[] = [],
 ): string {
   const lines: string[] = [];
 
@@ -199,7 +210,16 @@ export function renderPinContext(
         "closest thing here to a target.",
     );
   } else {
-    lines.push(`source      ${pin.sourceFile ? locate(pin, pin.sourceFile, project) : "unresolved"}`);
+    if (pin.sourceFile || pageFiles.length === 0) {
+      lines.push(`source      ${pin.sourceFile ? locate(pin, pin.sourceFile, project) : "unresolved"}`);
+    } else {
+      // No stamp means no line, but the markup is in this pin and in that file.
+      const note =
+        pageFiles.length === 1
+          ? "(plain HTML page: no line known, search the file for the markup below)"
+          : "(plain HTML page, one of these: no line known, search for the markup below)";
+      lines.push(`source      ${pageFiles.join(" · ")}   ${note}`);
+    }
     // Innermost first. When `source` is a wrapper's line, the component the user
     // means is one of these, and each comes with the file to open for it.
     const components = pin.components ?? [];

@@ -12,6 +12,7 @@ import {
   resolveAsset,
   writeBoard,
 } from "@pinnables/shared/storage";
+import { pageFilesFor, pageFilesOnBoard } from "@pinnables/shared/page-files";
 
 const server = new McpServer({ name: "pinnables", version: "1.0.0" });
 
@@ -94,7 +95,7 @@ server.registerTool(
   async ({ boardId }) => {
     const board = await readBoard(boardId);
     if (!board) return failure(`No board with id "${boardId}". Call list_boards to see what exists.`);
-    return text(renderBoardManifest(board, project));
+    return text(renderBoardManifest(board, project, pageFilesOnBoard(board, project)));
   },
 );
 
@@ -123,7 +124,7 @@ server.registerTool(
     // Absolute, so the agent can open it with its own file tools rather than
     // us inlining base64 into the tool result.
     return text(
-      renderPinContext(board, pin, resolveAsset(board.id, pin.screenshotPath), project),
+      renderPinContext(board, pin, resolveAsset(board.id, pin.screenshotPath), project, pageFilesFor(pin, project)),
     );
   },
 );
