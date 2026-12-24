@@ -11,6 +11,7 @@ import {
   type Board,
 } from "@pinnables/shared";
 import { boardDir, pinnablesHome, writeBoard } from "@pinnables/shared/storage";
+import { pageFilesFor, pageFilesOnBoard } from "@pinnables/shared/page-files";
 import { statedScope, statedScopeHint, OWN_COPIES_ONLY } from "./scope.js";
 import {
   agentConfigured,
@@ -170,12 +171,12 @@ async function materialize(board: Board, screenshots: Record<string, string>) {
   await mkdir(join(dir, "pins"), { recursive: true });
 
   await writeBoard(board);
-  await writeFile(join(dir, "brief.md"), `${renderBoardManifest(board, projectDir())}\n`, "utf8");
+  await writeFile(join(dir, "brief.md"), `${renderBoardManifest(board, projectDir(), pageFilesOnBoard(board, projectDir()))}\n`, "utf8");
 
   for (const pin of board.pins) {
     await writeFile(
       join(dir, "pins", `${pin.id}.json`),
-      `${renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`), projectDir())}\n`,
+      `${renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`), projectDir(), pageFilesFor(pin, projectDir()))}\n`,
       "utf8",
     );
     const image = screenshots[pin.id] ? decodeDataUrl(screenshots[pin.id]) : null;
@@ -269,7 +270,9 @@ function buildLiveMarkdown(
     // Screenshots are also attached as Cursor prompt images when using the API;
     // the path line still helps local CLI agents that can open files.
     void image;
-    lines.push(renderPinContext(board, pin, image ? shotPath : pin.screenshotPath, projectDir()));
+    // A plain HTML page has no stamp; its file is found from its address.
+    const shot = image ? shotPath : pin.screenshotPath;
+    lines.push(renderPinContext(board, pin, shot, projectDir(), pageFilesFor(pin, projectDir())));
     lines.push("");
   }
   const messagePath = join(dir, "message.md");
@@ -767,11 +770,14 @@ async function pushBoard(body: PushBoardBody): Promise<{
     return { messageId: "", boardDir: dir, pointer, transport: "clipboard" };
   }
 
-  const brief = renderBoardManifest(board, projectDir());
+  const brief = renderBoardManifest(board, projectDir(), pageFilesOnBoard(board, projectDir()));
   const pinBlocks = board.pins
     .slice()
     .sort((a, b) => a.order - b.order)
-    .map((pin) => renderPinContext(board, pin, join(dir, "pins", `${pin.id}.png`), projectDir()))
+    .map((pin) => {
+      const shot = join(dir, "pins", `${pin.id}.png`);
+      return renderPinContext(board, pin, shot, projectDir(), pageFilesFor(pin, projectDir()));
+    })
     .join("\n\n");
 
   const promptText =
