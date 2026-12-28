@@ -254,6 +254,12 @@ export const PinSchema = z.object({
         depth: z.number().int().min(0),
         /** Other components the rule styles too, so editing it in place changes them. */
         alsoStyles: z.array(z.string()).optional(),
+        /**
+         * The element is styled by utility classes (Tailwind's) written on it:
+         * `file` is its own source line and `selector` the classes. Absent on
+         * stylesheet rules and on pins written before this existed.
+         */
+        utility: z.boolean().optional(),
       }),
     )
     .default([]),
