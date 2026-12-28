@@ -326,9 +326,9 @@ test("the page's answer carries the project's path when the plugin recorded one"
   const el = new FakeElement();
   (el as unknown as Record<string, unknown>)["__reactFiber$y"] = { type: "div", return: null };
   globals[ROOT] = "/work/app";
-  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: "/work/app", usedIn: [] });
+  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: "/work/app", usedIn: [], filledFrom: null });
   delete globals[ROOT];
-  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: null, usedIn: [] });
+  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: null, usedIn: [], filledFrom: null });
 });
 
 test("without React, without the helper's answer, the list is just empty", () => {

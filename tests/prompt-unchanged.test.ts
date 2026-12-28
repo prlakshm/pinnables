@@ -75,6 +75,7 @@ source      /work/acme/src/components/StatCard.tsx:12
 rendered by StatCard   /work/acme/src/components/StatCard.tsx:4
             Dashboard  /work/acme/src/pages/Dashboard.tsx:9
 used in     /work/acme/src/pages/Dashboard.tsx:21 · /work/acme/src/App.tsx:8   (nearest first)
+paths       recorded by the build, so they are exact: no need to search for them or confirm them
 styled by   /work/acme/src/styles/base.css   .big (also styles MiniCard) · .grid (2 up)
             /work/acme/src/components/StatCard.css   .stat-card (parent)
 copies      3 elements on this page share that source line

@@ -106,10 +106,10 @@ test("a pin takes the page's used-in when React answered, and the DOM's when it 
   const main = new FakeElement("src/App.jsx:21");
   const header = new FakeElement("src/components/PageHeader.jsx:5", main);
   const el = new FakeElement("src/components/Button.jsx:5", header);
-  assert.deepEqual(usedInFor(el as unknown as Element, { components: [], root: null, usedIn: ["src/pages/Orders.jsx:15"] }), [
+  assert.deepEqual(usedInFor(el as unknown as Element, { components: [], root: null, usedIn: ["src/pages/Orders.jsx:15"], filledFrom: null }), [
     "src/pages/Orders.jsx:15",
   ]);
-  assert.deepEqual(usedInFor(el as unknown as Element, { components: [], root: null, usedIn: [] }), [
+  assert.deepEqual(usedInFor(el as unknown as Element, { components: [], root: null, usedIn: [], filledFrom: null }), [
     "src/components/PageHeader.jsx:5",
     "src/App.jsx:21",
   ]);

@@ -111,7 +111,12 @@ const MAX_COMPONENTS = 6;
 export interface ComponentFrame {
   name: string;
   source: string;
+  /** The function this component is defined inside (`createCard`), when it is. */
+  within?: string;
 }
+
+/** A function's name and nothing else: the page wrote it, and a pin goes into a prompt. */
+const IDENTIFIER = /^[A-Za-z_$][\w$]{0,79}$/;
 
 export interface PageAnswer {
   /** Innermost first, each with the file it is defined in. */
@@ -120,6 +125,8 @@ export interface PageAnswer {
   root: string | null;
   /** The lines that wrote this element's components and ancestors, nearest first, one per file. */
   usedIn: string[];
+  /** The line that wrote this element's contents, when another file did. */
+  filledFrom: string | null;
 }
 
 /**
@@ -135,14 +142,14 @@ export interface PageAnswer {
  * changes.
  */
 export function askPage(el: Element): PageAnswer {
-  const none: PageAnswer = { components: [], root: null, usedIn: [] };
+  const none: PageAnswer = { components: [], root: null, usedIn: [], filledFrom: null };
   try {
     el.removeAttribute(COMPONENTS_ATTR);
     el.dispatchEvent(new CustomEvent(COMPONENTS_REQUEST));
     const raw = el.getAttribute(COMPONENTS_ATTR);
     el.removeAttribute(COMPONENTS_ATTR);
     if (!raw) return none;
-    const parsed = JSON.parse(raw) as { components?: unknown; root?: unknown; usedIn?: unknown } | null;
+    const parsed = JSON.parse(raw) as { components?: unknown; root?: unknown; usedIn?: unknown; filledFrom?: unknown } | null;
     if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.components)) return none;
     const components = parsed.components
       .filter(
@@ -153,13 +160,19 @@ export function askPage(el: Element): PageAnswer {
           typeof (frame as ComponentFrame).source === "string",
       )
       .slice(0, MAX_COMPONENTS)
-      .map((frame) => ({ name: frame.name.slice(0, 80), source: frame.source.slice(0, 240) }));
+      .map((frame) => ({
+        name: frame.name.slice(0, 80),
+        source: frame.source.slice(0, 240),
+        ...(typeof frame.within === "string" && IDENTIFIER.test(frame.within) ? { within: frame.within } : {}),
+      }));
     const root = typeof parsed.root === "string" && parsed.root.length > 0 ? parsed.root.slice(0, 1024) : null;
     const usedIn = (Array.isArray(parsed.usedIn) ? parsed.usedIn : [])
       .filter((line): line is string => typeof line === "string" && line.length > 0)
       .slice(0, MAX_USED_IN)
       .map((line) => line.slice(0, 240));
-    return { components, root, usedIn };
+    const filledFrom =
+      typeof parsed.filledFrom === "string" && parsed.filledFrom.length > 0 ? parsed.filledFrom.slice(0, 240) : null;
+    return { components, root, usedIn, filledFrom };
   } catch {
     return none;
   }
@@ -471,8 +484,25 @@ export function findVariedColors(copies: Element[]): string[] {
   });
 }
 
-export function findComponentName(el: Element): string | null {
-  const stamped = el.closest("[data-pin-component]")?.getAttribute("data-pin-component");
+/**
+ * The component this element is written in.
+ *
+ * The plugin stamps the name beside the line. An element with a line and no
+ * name used to take the nearest name above it, and that is its parent's: a
+ * button was called by its layout's name, beside a line in the button's own
+ * file. A name is only worth having when it is from the file the line is in:
+ * the element's own, a parent's stamped in that file, or the component of
+ * that file that React says rendered it. Failing those, none.
+ */
+export function findComponentName(el: Element, components: ComponentFrame[] = []): string | null {
+  const named = el.closest("[data-pin-component]");
+  const stamped = named?.getAttribute("data-pin-component");
+  const placed = el.closest("[data-pin-source]");
+  if (stamped && placed) {
+    const file = fileOf(placed.getAttribute("data-pin-source"));
+    if (named === placed || fileOf(named?.getAttribute("data-pin-source")) === file) return stamped;
+    return components.find((frame) => fileOf(frame.source) === file)?.name || null;
+  }
   if (stamped) return stamped;
 
   let fiber = findFiber(el);
@@ -752,11 +782,12 @@ export function measureElement(el: Element): CapturedElement {
     classList: Array.from(el.classList),
     elementText: truncate(el.textContent ?? "", 120),
     elementLabel: describeElement(el),
-    componentName: findComponentName(el),
+    componentName: findComponentName(el, page.components),
     sourceFile: findSourceFile(el),
     components: page.components,
     projectRoot: page.root,
     usedIn: usedInFor(el, page),
+    filledFrom: page.filledFrom,
     styledBy: findStyleRules(el, page.root),
     sourceCount: copies.length,
     variedColors: findVariedColors(copies),

@@ -96,10 +96,10 @@ function helperSource(projectRoot: string | undefined): string {
     ? `var r = Symbol.for("${ROOT_KEY}"); if (!globalThis[r]) globalThis[r] = ${JSON.stringify(projectRoot)}; `
     : "";
   return (
-    `function ${TAG_HELPER}(c, s, n) { try { ${recordRoot}` +
+    `function ${TAG_HELPER}(c, s, n, w) { try { ${recordRoot}` +
     `if (typeof c === "function" || (typeof c === "object" && c !== null && "$$typeof" in c)) { ` +
     `var k = Symbol.for("${TAGS_KEY}"); var m = globalThis[k] || (globalThis[k] = new WeakMap()); ` +
-    `if (!m.has(c)) m.set(c, { source: s, name: n }); } } catch (_) {} }`
+    `if (!m.has(c)) m.set(c, w ? { source: s, name: n, within: w } : { source: s, name: n }); } } catch (_) {} }`
   );
 }
 
@@ -182,8 +182,9 @@ export function stamp(code: string, relativePath: string, projectRoot?: string):
           text:
             names
               .map(
-                ({ name, line }) =>
-                  `;${TAG_HELPER}(${name}, ${JSON.stringify(`${relativePath}:${line}`)}, ${JSON.stringify(name)})`,
+                ({ name, line, within }) =>
+                  `;${TAG_HELPER}(${name}, ${JSON.stringify(`${relativePath}:${line}`)}, ${JSON.stringify(name)}` +
+                  `${within ? `, ${JSON.stringify(within)}` : ""})`,
               )
               .join("") + ";",
         });
@@ -254,17 +255,21 @@ function isInStatementList(node: ts.Node): boolean {
  * template (`styled.button\`...\``). An identifier or property access on the
  * right is an alias for a component defined elsewhere and is left alone.
  */
-function definedComponents(node: ts.Node, source: ts.SourceFile): Array<{ name: string; line: number }> {
+function definedComponents(
+  node: ts.Node,
+  source: ts.SourceFile,
+): Array<{ name: string; line: number; within: string | null }> {
   const lineOf = (n: ts.Node) => source.getLineAndCharacterOfPosition(n.getStart(source)).line + 1;
+  const within = definedInside(node, source);
 
   if ((ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) && node.name) {
     if ((ts.isFunctionDeclaration(node) && !node.body) || isAmbient(node)) return [];
     const name = node.name.getText(source);
-    return isComponentName(name) ? [{ name, line: lineOf(node.name) }] : [];
+    return isComponentName(name) ? [{ name, line: lineOf(node.name), within }] : [];
   }
 
   if (ts.isVariableStatement(node) && !isAmbient(node)) {
-    const found: Array<{ name: string; line: number }> = [];
+    const found: Array<{ name: string; line: number; within: string | null }> = [];
     for (const declaration of node.declarationList.declarations) {
       if (!ts.isIdentifier(declaration.name) || !declaration.initializer) continue;
       const name = declaration.name.getText(source);
@@ -279,13 +284,33 @@ function definedComponents(node: ts.Node, source: ts.SourceFile): Array<{ name: 
         ts.isCallExpression(value) ||
         ts.isTaggedTemplateExpression(value)
       ) {
-        found.push({ name, line: lineOf(declaration.name) });
+        found.push({ name, line: lineOf(declaration.name), within });
       }
     }
     return found;
   }
 
   return [];
+}
+
+/**
+ * The named function a definition sits inside, or null at the top of a file.
+ *
+ * `createCard()` hands back a component called `Card`; a higher-order
+ * `withTracking()` hands back `WithTracking`. The inner name is the one React
+ * knows, and the outer one is the one people say and search for, so the tag
+ * keeps both.
+ */
+function definedInside(node: ts.Node, source: ts.SourceFile): string | null {
+  for (let current = node.parent; current; current = current.parent) {
+    if (ts.isFunctionDeclaration(current) && current.name) return current.name.getText(source);
+    if (ts.isArrowFunction(current) || ts.isFunctionExpression(current)) {
+      const name =
+        ts.isFunctionExpression(current) && current.name ? current.name.getText(source) : assignedName(current, source);
+      if (name) return name;
+    }
+  }
+  return null;
 }
 
 /** `(x)`, `x as T`, `x satisfies T`, `x!` — the value underneath. */
@@ -354,15 +379,14 @@ function enclosingComponent(node: ts.Node, source: ts.SourceFile): string | null
     }
 
     // `const Card = () => …` and `const Card = function () {…}` both land here,
-    // where the name lives on the declaration rather than the function.
-    if (
-      (ts.isArrowFunction(current) || ts.isFunctionExpression(current)) &&
-      current.parent &&
-      ts.isVariableDeclaration(current.parent) &&
-      ts.isIdentifier(current.parent.name)
-    ) {
-      const name = current.parent.name.getText(source);
-      if (isComponentName(name)) return name;
+    // where the name lives on the declaration rather than the function. So does
+    // `const Card = forwardRef(() => …)`: without it the element gets a line
+    // and no name, and a pin borrows the name of whatever is around it.
+    if (ts.isArrowFunction(current) || ts.isFunctionExpression(current)) {
+      // `memo(function Card() {…})` says its own name.
+      const own = ts.isFunctionExpression(current) && current.name ? current.name.getText(source) : null;
+      const name = own && isComponentName(own) ? own : assignedName(current, source);
+      if (name && isComponentName(name)) return name;
     }
 
     if (ts.isClassDeclaration(current) && current.name) {
@@ -371,6 +395,38 @@ function enclosingComponent(node: ts.Node, source: ts.SourceFile): string | null
     }
 
     current = current.parent;
+  }
+  return null;
+}
+
+/**
+ * The variable a function ends up in: `const Card = () => …` directly, or
+ * through the calls that wrap it, `const Card = memo(forwardRef(() => …))`.
+ * A hook is not a wrapper: `useMemo(() => <p />)` hands back an element, and
+ * that element belongs to the component the hook is called in. Neither is a
+ * loop: `rows.map((row) => <tr />)` hands back a list.
+ */
+const NOT_A_WRAPPER =
+  /(^|\.)(use[A-Z0-9]\w*|map|flatMap|filter|forEach|reduce|reduceRight|find|findLast|some|every|sort|toSorted|from|then|catch|finally)$/;
+
+function assignedName(fn: ts.Node, source: ts.SourceFile): string | null {
+  let value = fn;
+  while (value.parent) {
+    const parent = value.parent;
+    if (ts.isVariableDeclaration(parent)) {
+      return parent.initializer === value && ts.isIdentifier(parent.name) ? parent.name.getText(source) : null;
+    }
+    const wraps =
+      ts.isParenthesizedExpression(parent) ||
+      ts.isAsExpression(parent) ||
+      ts.isSatisfiesExpression(parent) ||
+      ts.isNonNullExpression(parent) ||
+      ts.isTypeAssertionExpression(parent) ||
+      (ts.isCallExpression(parent) &&
+        parent.arguments.some((argument) => argument === value) &&
+        !NOT_A_WRAPPER.test(parent.expression.getText(source)));
+    if (!wraps) return null;
+    value = parent;
   }
   return null;
 }

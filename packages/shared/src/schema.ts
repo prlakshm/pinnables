@@ -234,12 +234,18 @@ export const PinSchema = z.object({
    */
   usedIn: z.array(z.string()).default([]),
   /**
+   * When the source line only wraps contents written in another file, the line
+   * that wrote them. Null when the element writes its own, without React or the
+   * build plugin, and on pins written before this existed.
+   */
+  filledFrom: z.string().nullable().default(null),
+  /**
    * The React components that rendered this element, innermost first, each
    * with the file and line it is defined in. When the source line is inside a
    * wrapper, the component the user means is one of these. Empty for pages
    * without React or the build plugin, and on pins written before this existed.
    */
-  components: z.array(z.object({ name: z.string(), source: z.string() })).default([]),
+  components: z.array(z.object({ name: z.string(), source: z.string(), within: z.string().optional() })).default([]),
   /**
    * Stylesheet rules that style this element (depth 0) and the two elements
    * above it, nearest first, each with the file it is written in. A style
