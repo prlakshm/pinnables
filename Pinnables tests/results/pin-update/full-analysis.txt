@@ -1,0 +1,48 @@
+== CLAUDE opus-5-5, all | cases 230
+  alone    right 212/230 (92%) | typical 11.00s | median raw 9.30s | steps 2.55 | zero-step 0 | usd/run 0.0931 | total $21.42 | errors 0
+  old pin  right 226/230 (98%) | typical 7.17s | median raw 6.18s | steps 1.43 | zero-step 0 | usd/run 0.0846 | total $19.45 | errors 0
+  new pin  right 227/230 (99%) | typical 4.94s | median raw 4.22s | steps 0.24 | zero-step 194 | usd/run 0.0729 | total $16.77 | errors 0
+  new vs alone: ratio 0.449 (0.403-0.501) = 55% less (50 to 60) | faster on 204/230 | gained 18 lost 3 p=0.0015
+    gained ['factory-avg-session', 'factory-conversion-rate', 'factory-cpu-card', 'factory-details-tab', 'factory-disk-card', 'factory-memory-card', 'factory-priority-badge', 'factory-revenue-widget', 'factory-settings-tab', 'factory-success-alert', 'factory-total-sales', 'factory-url-field', 'factory-users-widget', 'generic-data-card', 'generic-text-area', 'generic-text-input', 'generic-token-chip', 'plain-inline-card'] 
+    lost ['factory-throughput-card', 'radix-accordion-content', 'radix-tabs-panel-content']
+  new vs old: ratio 0.689 (0.643-0.736) = 31% less (26 to 36) | faster on 174/230 | gained 2 lost 1 p=1.0000
+    gained ['factory-avg-session', 'factory-total-sales'] 
+    lost ['factory-throughput-card']
+  old vs alone: ratio 0.652 (0.590-0.716) = 35% less (28 to 41) | faster on 170/230 | gained 16 lost 2 p=0.0013
+ the 170 not run before today:
+  new vs alone: ratio 0.464 (0.406-0.530) = 54% less (47 to 59) | faster on 149/170 | gained 15 lost 3 p=0.0075
+  new vs old: ratio 0.691 (0.636-0.747) = 31% less (25 to 36) | faster on 128/170 | gained 2 lost 1 p=1.0000
+== SPEED CHECK alone today vs Dec 24 | cases 60
+  today    right 58/60 (97%) | typical 10.21s | median raw 9.44s | steps 2.52 | zero-step 0 | usd/run 0.0873 | total $5.24 | errors 0
+  Dec 24   right 57/60 (95%) | typical 10.41s | median raw 9.30s | steps 2.78 | zero-step 0 | usd/run 0.0995 | total $5.97 | errors 0
+  today vs Dec 24: ratio 0.981 (0.851-1.123) = 2% less (-12 to 15) | faster on 27/60 | gained 2 lost 1 p=1.0000
+    gained ['factory-revenue-widget', 'factory-success-alert'] 
+    lost ['factory-search-field']
+  new vs alone, both today: ratio 0.415 (0.352-0.478) = 58% less (52 to 65) | faster on 57/60 | gained 2 lost 0 p=0.5000
+  new vs alone after dividing out the check: 54% less
+  new pin wrong: factory-throughput-card | want lib/create-card.tsx | got app/client-benchmarks.tsx | alone True old True | pin src lib/create-card.tsx:11 | filled None
+  new pin wrong: radix-accordion-content | want components/radix/radix-accordion.tsx | got app/client-benchmarks.tsx | alone True old False | pin src app/client-benchmarks.tsx:779 | filled None
+  new pin wrong: radix-tabs-panel-content | want components/radix/radix-tabs.tsx | got app/client-benchmarks.tsx | alone True old False | pin src app/client-benchmarks.tsx:849 | filled None
+  filled from on 11 cases: right alone 11 old 11 new 11
+== CODEX sol high, unseen, one session | cases 170
+  alone    right 167/170 (98%) | typical 5.29s | median raw 5.00s | steps 3.61 | zero-step 0 | usd/run 0.0406 | total $6.90 | errors 0
+  new pin  right 165/170 (97%) | typical 2.04s | median raw 1.65s | steps 0.23 | zero-step 160 | usd/run 0.0313 | total $5.33 | errors 0
+  new vs alone: ratio 0.386 (0.338-0.446) = 61% less (55 to 66) | faster on 160/170 | gained 3 lost 5 p=0.7266
+    gained ['factory-url-field', 'generic-data-card', 'generic-path-crumb'] 
+    lost ['projected-action-bar', 'radix-accordion-content', 'radix-tabs-panel-content', 'tunnel-sidebar-actions', 'tunnel-sidebar-status']
+== CODEX sol high, all | cases 230
+  alone    right 227/230 (99%) | typical 5.22s | median raw 5.01s | steps 3.60 | zero-step 0 | usd/run 0.0406 | total $9.34 | errors 0
+  new pin  right 224/230 (97%) | typical 2.01s | median raw 1.64s | steps 0.21 | zero-step 216 | usd/run 0.0313 | total $7.21 | errors 0
+  new vs alone: ratio 0.386 (0.348-0.431) = 61% less (57 to 65) | faster on 216/230 | gained 3 lost 6 p=0.5078
+    gained ['factory-url-field', 'generic-data-card', 'generic-path-crumb'] 
+    lost ['projected-action-bar', 'radix-accordion-content', 'radix-tabs-panel-content', 'shadcn-tooltip-button', 'tunnel-sidebar-actions', 'tunnel-sidebar-status']
+  rate-limited 0 | timeouts 0 | retried 0 | no file named 0
+  wrong alone factory-url-field | want lib/create-field.tsx | got app/client-benchmarks.tsx | pin src lib/create-field.tsx:15 | None
+  wrong alone generic-data-card | want components/data-display/metric-overview.tsx | got components/data-display/stat-card.tsx | pin src components/data-display/metric-overview.tsx:12 | None
+  wrong alone generic-path-crumb | want components/navigation/path-trail.tsx | got components/navigation/breadcrumb.tsx | pin src components/navigation/path-trail.tsx:12 | None
+  wrong new pin projected-action-bar | want components/projected/projected-action-bar.tsx | got lib/content-projection.tsx | pin src lib/content-projection.tsx:43 | None
+  wrong new pin radix-accordion-content | want components/radix/radix-accordion.tsx | got app/client-benchmarks.tsx | pin src app/client-benchmarks.tsx:779 | None
+  wrong new pin radix-tabs-panel-content | want components/radix/radix-tabs.tsx | got app/client-benchmarks.tsx | pin src app/client-benchmarks.tsx:849 | None
+  wrong new pin shadcn-tooltip-button | want components/shadcn/shadcn-data-display.tsx | got components/ui/button.tsx | pin src components/ui/button.tsx:48 | None
+  wrong new pin tunnel-sidebar-actions | want components/tunnel/tunnel-sidebar.tsx | got components/tunnel/tunnel-provider.tsx | pin src components/tunnel/tunnel-provider.tsx:38 | None
+  wrong new pin tunnel-sidebar-status | want components/tunnel/tunnel-sidebar.tsx | got components/tunnel/tunnel-provider.tsx | pin src components/tunnel/tunnel-provider.tsx:38 | None

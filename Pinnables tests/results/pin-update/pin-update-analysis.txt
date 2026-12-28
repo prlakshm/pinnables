@@ -1,0 +1,18 @@
+===== CODEX gpt-6.2-sol | cases 60 | rate-limited 0 | models {None}
+alone    right 60/60 | typical 5.04s | median raw 5.09s | steps 3.55 | zero-step runs 0 | usd/run 0.0407 | total $2.44
+old pin  right 59/60 | typical 3.51s | median raw 3.28s | steps 1.62 | zero-step runs 1 | usd/run 0.0361 | total $2.16
+new pin  right 59/60 | typical 1.94s | median raw 1.63s | steps 0.15 | zero-step runs 56 | usd/run 0.0313 | total $1.88
+new vs alone    time ratio 0.385 (0.333-0.459) = 62% less (54 to 67) | faster on 56 of 60 | right only new 0, only alone 1, p=1.000
+new vs old pin  time ratio 0.553 (0.507-0.611) = 45% less (39 to 49) | faster on 53 of 60 | right only new 0, only old pin 0, p=1.000
+  wrong: shadcn-tooltip-button | want components/shadcn/shadcn-data-display.tsx | [('old pin', 'components/ui/button.tsx'), ('new pin', 'components/ui/button.tsx')]
+  filled from fired on 4 | right with it: old 4 new 4
+===== CLAUDE CODE opus-5-5 | cases 60 | rate-limited 0 | models {'claude-opus-5-5'}
+alone    right 57/60 | typical 10.41s | median raw 9.30s | steps 2.78 | zero-step runs 0 | usd/run 0.0995 | total $5.97
+old pin  right 60/60 | typical 6.20s | median raw 5.69s | steps 1.25 | zero-step runs 0 | usd/run 0.0858 | total $5.15
+new pin  right 60/60 | typical 4.24s | median raw 3.69s | steps 0.15 | zero-step runs 54 | usd/run 0.0862 | total $5.17
+new vs alone    time ratio 0.407 (0.341-0.478) = 59% less (52 to 66) | faster on 55 of 60 | right only new 3, only alone 0, p=0.250
+new vs old pin  time ratio 0.684 (0.610-0.768) = 32% less (23 to 39) | faster on 46 of 60 | right only new 0, only old pin 0, p=1.000
+  wrong: factory-revenue-widget | want lib/create-widget.tsx | [('alone', 'app/client-benchmarks.tsx')]
+  wrong: factory-success-alert | want lib/create-alert.tsx | [('alone', 'app/client-benchmarks.tsx')]
+  wrong: generic-token-chip | want components/atoms/removable-token.tsx | [('alone', 'components/mixed/inline-tag.tsx')]
+  filled from fired on 4 | right with it: old 4 new 4

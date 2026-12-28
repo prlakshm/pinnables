@@ -1,0 +1,27 @@
+{
+ "factory-latency-card:pinnables-new": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 1808.1185830000002,
+  "commands": 0,
+  "usage": {
+   "input_tokens": 15109,
+   "cached_input_tokens": 0,
+   "cache_write_input_tokens": 15106,
+   "output_tokens": 39,
+   "reasoning_output_tokens": 0
+  },
+  "model": null,
+  "err": null,
+  "infra": false,
+  "timedOut": false,
+  "rateLimited": false,
+  "cmdLog": [],
+  "retried": false,
+  "usd": 0.030608,
+  "correct": true,
+  "expected": "lib/create-card.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:49:07.559Z"
+ }
+}

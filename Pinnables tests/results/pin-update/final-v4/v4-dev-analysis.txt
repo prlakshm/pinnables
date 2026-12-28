@@ -1,0 +1,130 @@
+runs recorded: 120 | with an error text: 0
+
+model              pins     question  arm  runs right  runs-with-steps  steps  median-s  typical-s
+claude-haiku-5-5   factory  orig     v3     16    16         14         14      7.37      7.32
+claude-haiku-5-5   factory  orig     v4     16    16         14         14      6.50      6.54
+claude-haiku-5-5   title    orig     v3      4     4          3          4      9.27      9.57
+claude-haiku-5-5   title    orig     v4      4     4          3          3      8.04      8.56
+claude-opus-5-5    factory  neutral  v3     16     4         16         41     10.90     62.13
+claude-opus-5-5    factory  neutral  v4     16     8         14         34      9.92     32.70
+claude-opus-5-5    factory  orig     v3     16    15          6          7      5.38      6.03
+claude-opus-5-5    factory  orig     v4     16    16          1          1      5.21      5.37
+claude-opus-5-5    title    orig     v3      4     4          4          4      7.08      7.41
+claude-opus-5-5    title    orig     v4      4     4          0          0      4.01      4.24
+claude-opus-5-5    title    para     v3      4     4          2          2      5.87      5.45
+claude-opus-5-5    title    para     v4      4     4          0          0      3.23      3.26
+
+Rules
+ 1. no arm of the fourth has more wrong answers than the third: PASS
+ 2. Opus, factory pins, benchmark question: steps in 6 -> 1 runs; at most half: PASS
+ 3. Opus, factory pins, neutral question: steps in 16 -> 14 runs; at most the third plus 1: PASS
+ 4. Opus, title pins: steps in 6 -> 0 runs; at most half: PASS
+
+Time, fourth over third, pairs run side by side (below 1 = less time; interval resamples pins)
+  Opus, factory, benchmark question        0.890  (0.565 to 1.297)  pairs 16
+  Opus, factory, neutral question          0.526  (0.286 to 1.107)  pairs 16
+  Opus, title pins, both questions         0.585  (0.571 to 0.598)  pairs 8
+  Opus, all changed pins, all questions    0.663  (0.503 to 0.934)  pairs 40
+  Haiku, all changed pins                  0.894  (0.848 to 0.942)  pairs 20
+
+Runs with steps (what the agent did)
+  haiku- v3 orig     factory-delete-action        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-error-count          ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-error-count          ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-latency-card         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-overview-tab         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-overview-tab         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-role-badge           ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-role-badge           ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-status-badge         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-status-badge         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-uptime-card          ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-uptime-card          ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-version-badge        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     factory-version-badge        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     hoc-licensed-premium-badge   ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     polymorphic-card             ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v3 orig     polymorphic-card             ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"\\bas\\?:|ComponentPropsWithRef|PolymorphicProps|forwardRe
+  haiku- v4 orig     factory-delete-action        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-error-count          ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-error-count          ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-latency-card         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-overview-tab         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-overview-tab         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-role-badge           ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-role-badge           ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-status-badge         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-status-badge         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-uptime-card          ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-uptime-card          ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-version-badge        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     factory-version-badge        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     hoc-licensed-premium-badge   ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     hoc-licensed-premium-badge   ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  haiku- v4 orig     polymorphic-card             ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 neutral  factory-delete-action        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createAction\\(","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 neutral  factory-delete-action        WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createAction\\(|Delete","output_mode":"content"}
+  opus-5 v3 neutral  factory-error-count          ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createDisplay|Error Count","output_mode":"content"}
+  opus-5 v3 neutral  factory-error-count          WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createDisplay|Error Count","output_mode":"content"}
+  opus-5 v3 neutral  factory-latency-card         WRONG Grep {"pattern":"Latency|createCard","output_mode":"content"}
+  opus-5 v3 neutral  factory-latency-card         WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"Latency|createCard","output_mode":"content"}
+  opus-5 v3 neutral  factory-overview-tab         WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"b-t86vcd|createTab\\(","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 neutral  factory-overview-tab         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createTab|Overview","output_mode":"content"}
+  opus-5 v3 neutral  factory-role-badge           WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge|RoleBadge","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 neutral  factory-role-badge           WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge|RoleBadge","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 neutral  factory-status-badge         WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 neutral  factory-status-badge         WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge|b-1vj2ey4","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 neutral  factory-uptime-card          WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"Uptime","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 neutral  factory-uptime-card          WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createCard|Uptime","output_mode":"content"}
+  opus-5 v3 neutral  factory-version-badge        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge|v2\\.1","output_mode":"content"}
+  opus-5 v3 neutral  factory-version-badge        WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge|v2\\.1","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 orig     factory-delete-action        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createAction\\(","output_mode":"content"}
+  opus-5 v3 orig     factory-latency-card         ok    Grep {"pattern":"createCard\\(|Latency","output_mode":"content"}
+  opus-5 v3 orig     factory-latency-card         WRONG Grep {"pattern":"createCard\\(|Latency","output_mode":"content"}
+  opus-5 v3 orig     factory-role-badge           ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 orig     factory-uptime-card          ok    Grep {"pattern":"Uptime|createCard","output_mode":"content"}
+  opus-5 v3 orig     factory-uptime-card          ok    Grep {"pattern":"createCard\\(","output_mode":"content"}
+  opus-5 v3 orig     hoc-licensed-premium-badge   ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 orig     hoc-licensed-premium-badge   ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 orig     polymorphic-card             ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 orig     polymorphic-card             ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 para     polymorphic-card             ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v3 para     polymorphic-card             ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v4 neutral  factory-delete-action        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createAction\\(","output_mode":"content"}
+  opus-5 v4 neutral  factory-delete-action        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createAction\\(","output_mode":"content"}
+  opus-5 v4 neutral  factory-error-count          WRONG Grep {"pattern":"createDisplay|Error Count","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v4 neutral  factory-error-count          WRONG Grep {"pattern":"createDisplay|Error Count","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v4 neutral  factory-latency-card         WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createCard\\(|Latency","output_mode":"content"}
+  opus-5 v4 neutral  factory-latency-card         WRONG Grep {"pattern":"createCard|Latency","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v4 neutral  factory-overview-tab         ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createTab\\(|b-t86vcd|Overview","path":"/private/tmp/claud
+  opus-5 v4 neutral  factory-role-badge           ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge|RoleBadge","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v4 neutral  factory-role-badge           WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge","output_mode":"content"} ; Grep {"pattern":"b-jqa9wy|RoleBadge","output_mode":"content","-A":3}
+  opus-5 v4 neutral  factory-status-badge         WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v4 neutral  factory-uptime-card          WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createCard\\(|Uptime","output_mode":"content"}
+  opus-5 v4 neutral  factory-uptime-card          WRONG Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createCard|Uptime","output_mode":"content"}
+  opus-5 v4 neutral  factory-version-badge        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge|VersionBadge","output_mode":"content"} ; Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app
+  opus-5 v4 neutral  factory-version-badge        ok    Read {"file_path":"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app ; Grep {"pattern":"createBadge|v2\\.1","output_mode":"content"}
+  opus-5 v4 orig     factory-latency-card         ok    Grep {"pattern":"createCard\\(|Latency","output_mode":"content"}
+
+Wrong answers
+  claude-opus-5-5 v4 neutral factory-uptime-card said app/client-benchmarks.tsx expected lib/create-card.tsx
+  claude-opus-5-5 v3 neutral factory-uptime-card said app/client-benchmarks.tsx expected lib/create-card.tsx
+  claude-opus-5-5 v3 neutral factory-role-badge said app/client-benchmarks.tsx expected lib/create-badge.tsx
+  claude-opus-5-5 v4 neutral factory-status-badge said app/client-benchmarks.tsx expected lib/create-badge.tsx
+  claude-opus-5-5 v3 neutral factory-status-badge said app/client-benchmarks.tsx expected lib/create-badge.tsx
+  claude-opus-5-5 v3 neutral factory-latency-card said app/client-benchmarks.tsx expected lib/create-card.tsx
+  claude-opus-5-5 v4 neutral factory-latency-card said app/client-benchmarks.tsx expected lib/create-card.tsx
+  claude-opus-5-5 v3 neutral factory-overview-tab said app/client-benchmarks.tsx expected lib/create-tab.tsx
+  claude-opus-5-5 v4 neutral factory-error-count said app/client-benchmarks.tsx expected lib/create-display.tsx
+  claude-opus-5-5 v3 neutral factory-uptime-card said app/client-benchmarks.tsx expected lib/create-card.tsx
+  claude-opus-5-5 v4 neutral factory-uptime-card said app/client-benchmarks.tsx expected lib/create-card.tsx
+  claude-opus-5-5 v3 neutral factory-version-badge said app/client-benchmarks.tsx expected lib/create-badge.tsx
+  claude-opus-5-5 v3 neutral factory-role-badge said app/client-benchmarks.tsx expected lib/create-badge.tsx
+  claude-opus-5-5 v4 neutral factory-role-badge said app/client-benchmarks.tsx expected lib/create-badge.tsx
+  claude-opus-5-5 v3 neutral factory-status-badge said app/client-benchmarks.tsx expected lib/create-badge.tsx
+  claude-opus-5-5 v3 neutral factory-latency-card said app/client-benchmarks.tsx expected lib/create-card.tsx
+  claude-opus-5-5 v4 neutral factory-latency-card said app/client-benchmarks.tsx expected lib/create-card.tsx
+  claude-opus-5-5 v3 neutral factory-error-count said app/client-benchmarks.tsx expected lib/create-display.tsx
+  claude-opus-5-5 v4 neutral factory-error-count said app/client-benchmarks.tsx expected lib/create-display.tsx
+  claude-opus-5-5 v3 neutral factory-delete-action said app/client-benchmarks.tsx expected lib/create-action.tsx
+  claude-opus-5-5 v3 orig factory-latency-card said app/client-benchmarks.tsx expected lib/create-card.tsx

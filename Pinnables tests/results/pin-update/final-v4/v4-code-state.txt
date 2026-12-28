@@ -1,0 +1,14 @@
+branch: feat/filled-from
+HEAD: 7072729887fc111afee843deb986dba3465f0ff7
+state: uncommitted work on top of HEAD, saved beside this file as v4-worktree.patch (tracked files) and the two new test files
+date: 2026-12-28
+
+sha256 of the files the fourth version is made of
+eadfcdf3addd54fe5f22a5053fd52e72bc98633cf6a4e3749c83a22bd81b5bc0  packages/vite-plugin/src/index.ts
+f83ef378f66a0bf64435aa2bcc2b9de6ec8b4c6b6e963792e3fe253dd2d55427  packages/extension/src/lib/capture.ts
+2ce1c7688076c2ee1844c857a3074ac36d721d7388f00da2e9673141beabb35f  packages/extension/src/lib/page-helper.ts
+b1b3ebbe205d3fd509aeed778154af323a71e2ea372bf921a06c3e7ecf91c529  packages/extension/src/lib/messages.ts
+7633b20a396d0bc3ffc6af76bfbd73cd88eb88255b8bd764818a35538520dd9e  packages/shared/src/render.ts
+af18cae1ade500c349574f460abee785df11b911492ac63a713135b0481b3e79  packages/shared/src/schema.ts
+f7b453ea61531196a9c903505ae933787706b0adf43ee2bb8aa81d185837e7d9  tests/named-in-its-own-file.test.ts
+535412a55ae62667234d322d77b5539772e89279929478447a42d65d47058a08  tests/filled-from.test.ts

@@ -1,0 +1,2137 @@
+{
+ "tunnel-sidebar-status|v3|orig|claude-haiku-5-5|2": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 7892.97775,
+  "tools": [
+   "Read"
+  ],
+  "cost": 0.00298639,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 8252,
+   "cache_read_input_tokens": 91419,
+   "output_tokens": 842,
+   "output_tokens_details": {
+    "thinking_tokens": 271
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8252,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 128,
+     "cache_read_input_tokens": 33325,
+     "cache_creation_input_tokens": 421,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 421
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-status",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:25.984Z"
+ },
+ "tunnel-sidebar-actions|v2|orig|claude-haiku-5-5|2": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 8717.802208000001,
+  "tools": [],
+  "cost": 0.00290373,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 8307,
+   "cache_read_input_tokens": 58173,
+   "output_tokens": 1320,
+   "output_tokens_details": {
+    "thinking_tokens": 805
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8307,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 238,
+     "cache_read_input_tokens": 32679,
+     "cache_creation_input_tokens": 1122,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1122
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-actions",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:26.810Z"
+ },
+ "tunnel-sidebar-header|v3|orig|claude-haiku-5-5|2": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 8870.536125,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.00354126,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 9761,
+   "cache_read_input_tokens": 92676,
+   "output_tokens": 1323,
+   "output_tokens_details": {
+    "thinking_tokens": 557
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9761,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 246,
+     "cache_read_input_tokens": 34606,
+     "cache_creation_input_tokens": 649,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 649
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-header",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:26.962Z"
+ },
+ "tunnel-sidebar-status|v2|orig|claude-haiku-5-5|2": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 10142.359958,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.0035533400000000003,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 9410,
+   "cache_read_input_tokens": 92254,
+   "output_tokens": 1496,
+   "output_tokens_details": {
+    "thinking_tokens": 665
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9410,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 128,
+     "cache_read_input_tokens": 34192,
+     "cache_creation_input_tokens": 712,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 712
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-status",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:28.232Z"
+ },
+ "adapter-deployment-status|v2|orig|claude-haiku-5-5|1": {
+  "filePath": "components/adapter-wrapped/deployment-status.tsx",
+  "componentName": null,
+  "ms": 10643.404584,
+  "tools": [],
+  "cost": 0.0030510700000000003,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 8481,
+   "cache_read_input_tokens": 58177,
+   "output_tokens": 1545,
+   "output_tokens_details": {
+    "thinking_tokens": 1139
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8481,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 293,
+     "cache_read_input_tokens": 32683,
+     "cache_creation_input_tokens": 1292,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1292
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-deployment-status",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/adapter-wrapped/deployment-status.tsx",
+  "finishedAt": "2026-12-28T18:44:28.727Z"
+ },
+ "tunnel-sidebar-header|v2|orig|claude-haiku-5-5|2": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 11350.348209,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.00371469,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 9989,
+   "cache_read_input_tokens": 92609,
+   "output_tokens": 1580,
+   "output_tokens_details": {
+    "thinking_tokens": 703
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9989,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 247,
+     "cache_read_input_tokens": 34567,
+     "cache_creation_input_tokens": 916,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 916
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-header",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:29.442Z"
+ },
+ "shadcn-profile-card|v3|orig|claude-haiku-5-5|2": {
+  "filePath": "/private/tmp/claude-501/s/322370021228/scratchpad/rb/app-src/components/shadcn/shadcn-profile-card.tsx",
+  "componentName": null,
+  "ms": 5921.641750000001,
+  "tools": [],
+  "cost": 0.00256806,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 8103,
+   "cache_read_input_tokens": 58486,
+   "output_tokens": 724,
+   "output_tokens_details": {
+    "thinking_tokens": 339
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8103,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 159,
+     "cache_read_input_tokens": 32992,
+     "cache_creation_input_tokens": 605,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 605
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "shadcn-profile-card",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/shadcn/shadcn-profile-card.tsx",
+  "finishedAt": "2026-12-28T18:44:32.884Z"
+ },
+ "tunnel-sidebar-actions|v3|orig|claude-haiku-5-5|2": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 8099.829167,
+  "tools": [],
+  "cost": 0.00282912,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 8300,
+   "cache_read_input_tokens": 58202,
+   "output_tokens": 1173,
+   "output_tokens_details": {
+    "thinking_tokens": 606
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8300,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 127,
+     "cache_read_input_tokens": 32708,
+     "cache_creation_input_tokens": 1086,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1086
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-actions",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:34.085Z"
+ },
+ "shadcn-profile-card|v2|orig|claude-haiku-5-5|2": {
+  "filePath": "components/shadcn/shadcn-profile-card.tsx",
+  "componentName": null,
+  "ms": 7763.167292,
+  "tools": [],
+  "cost": 0.00253764,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 8060,
+   "cache_read_input_tokens": 58454,
+   "output_tokens": 681,
+   "output_tokens_details": {
+    "thinking_tokens": 332
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8060,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 127,
+     "cache_read_input_tokens": 32960,
+     "cache_creation_input_tokens": 594,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 594
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "shadcn-profile-card",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/shadcn/shadcn-profile-card.tsx",
+  "finishedAt": "2026-12-28T18:44:34.574Z"
+ },
+ "projected-stats-row|v2|orig|claude-haiku-5-5|2": {
+  "filePath": "lib/content-projection.tsx",
+  "componentName": null,
+  "ms": 6818.461375000001,
+  "tools": [],
+  "cost": 0.00257513,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 7889,
+   "cache_read_input_tokens": 58123,
+   "output_tokens": 831,
+   "output_tokens_details": {
+    "thinking_tokens": 476
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7889,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 117,
+     "cache_read_input_tokens": 32629,
+     "cache_creation_input_tokens": 754,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 754
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-stats-row",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": false,
+  "expected": "components/projected/projected-stats-row.tsx",
+  "finishedAt": "2026-12-28T18:44:35.052Z"
+ },
+ "projected-breadcrumb|v2|orig|claude-haiku-5-5|2": {
+  "filePath": "lib/content-projection.tsx",
+  "componentName": null,
+  "ms": 7336.352583,
+  "tools": [
+   "Read"
+  ],
+  "cost": 0.0030200400000000003,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 8165,
+   "cache_read_input_tokens": 91524,
+   "output_tokens": 942,
+   "output_tokens_details": {
+    "thinking_tokens": 447
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8165,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 210,
+     "cache_read_input_tokens": 33377,
+     "cache_creation_input_tokens": 282,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 282
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-breadcrumb",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": false,
+  "expected": "components/projected/projected-breadcrumb.tsx",
+  "finishedAt": "2026-12-28T18:44:36.779Z"
+ },
+ "projected-stats-row|v3|orig|claude-haiku-5-5|2": {
+  "filePath": "components/projected/projected-stats-row.tsx",
+  "componentName": null,
+  "ms": 8666.224750000001,
+  "tools": [
+   "Read"
+  ],
+  "cost": 0.0031897199999999996,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 8628,
+   "cache_read_input_tokens": 91782,
+   "output_tokens": 1091,
+   "output_tokens_details": {
+    "thinking_tokens": 515
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8628,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 210,
+     "cache_read_input_tokens": 33628,
+     "cache_creation_input_tokens": 494,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 494
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-stats-row",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/projected/projected-stats-row.tsx",
+  "finishedAt": "2026-12-28T18:44:37.394Z"
+ },
+ "projected-breadcrumb|v3|orig|claude-haiku-5-5|2": {
+  "filePath": "components/projected/projected-breadcrumb.tsx",
+  "componentName": null,
+  "ms": 8840.568082999998,
+  "tools": [
+   "Read"
+  ],
+  "cost": 0.0032169499999999997,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 8790,
+   "cache_read_input_tokens": 91815,
+   "output_tokens": 1080,
+   "output_tokens_details": {
+    "thinking_tokens": 485
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8790,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 127,
+     "cache_read_input_tokens": 33638,
+     "cache_creation_input_tokens": 646,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 646
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-breadcrumb",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/projected/projected-breadcrumb.tsx",
+  "finishedAt": "2026-12-28T18:44:41.726Z"
+ },
+ "projected-action-bar|v2|orig|claude-haiku-5-5|2": {
+  "filePath": "lib/content-projection.tsx",
+  "componentName": null,
+  "ms": 8316.449209,
+  "tools": [
+   "Read"
+  ],
+  "cost": 0.0031018400000000002,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 8287,
+   "cache_read_input_tokens": 91464,
+   "output_tokens": 1058,
+   "output_tokens_details": {
+    "thinking_tokens": 461
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8287,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 182,
+     "cache_read_input_tokens": 33339,
+     "cache_creation_input_tokens": 442,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 442
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-action-bar",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": false,
+  "expected": "components/projected/projected-action-bar.tsx",
+  "finishedAt": "2026-12-28T18:44:42.402Z"
+ },
+ "adapter-team-member-row|v2|orig|claude-haiku-5-5|2": {
+  "filePath": "lib/render-adapter.tsx",
+  "componentName": null,
+  "ms": 7720.774000000001,
+  "tools": [
+   "Read"
+  ],
+  "cost": 0.0031399600000000002,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 8415,
+   "cache_read_input_tokens": 91566,
+   "output_tokens": 1081,
+   "output_tokens_details": {
+    "thinking_tokens": 667
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8415,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 250,
+     "cache_read_input_tokens": 33443,
+     "cache_creation_input_tokens": 466,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 466
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-team-member-row",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": false,
+  "expected": "components/adapter-wrapped/team-member-row.tsx",
+  "finishedAt": "2026-12-28T18:44:42.773Z"
+ },
+ "projected-action-bar|v3|orig|claude-haiku-5-5|2": {
+  "filePath": "components/projected/projected-action-bar.tsx",
+  "componentName": null,
+  "ms": 9533.914625000001,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.0035353600000000004,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 9539,
+   "cache_read_input_tokens": 92476,
+   "output_tokens": 1404,
+   "output_tokens_details": {
+    "thinking_tokens": 576
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9539,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 224,
+     "cache_read_input_tokens": 34326,
+     "cache_creation_input_tokens": 707,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 707
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-action-bar",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/projected/projected-action-bar.tsx",
+  "finishedAt": "2026-12-28T18:44:44.108Z"
+ },
+ "adapter-incident-banner|v2|orig|claude-haiku-5-5|2": {
+  "filePath": "lib/render-adapter.tsx",
+  "componentName": null,
+  "ms": 8871.14975,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.00335916,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 9042,
+   "cache_read_input_tokens": 92096,
+   "output_tokens": 1258,
+   "output_tokens_details": {
+    "thinking_tokens": 607
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9042,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 243,
+     "cache_read_input_tokens": 33936,
+     "cache_creation_input_tokens": 600,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 600
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-incident-banner",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": false,
+  "expected": "components/adapter-wrapped/incident-banner.tsx",
+  "finishedAt": "2026-12-28T18:44:46.266Z"
+ },
+ "adapter-team-member-row|v3|orig|claude-haiku-5-5|2": {
+  "filePath": "components/adapter-wrapped/team-member-row.tsx",
+  "componentName": null,
+  "ms": 11213.014667,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.0035040799999999997,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 9452,
+   "cache_read_input_tokens": 92338,
+   "output_tokens": 1379,
+   "output_tokens_details": {
+    "thinking_tokens": 642
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9452,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 125,
+     "cache_read_input_tokens": 34189,
+     "cache_creation_input_tokens": 757,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 757
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-team-member-row",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/adapter-wrapped/team-member-row.tsx",
+  "finishedAt": "2026-12-28T18:44:47.993Z"
+ },
+ "adapter-deployment-status|v2|orig|claude-haiku-5-5|2": {
+  "filePath": "components/adapter-wrapped/deployment-status.tsx",
+  "componentName": null,
+  "ms": 7161.717084,
+  "tools": [],
+  "cost": 0.00237334,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 6160,
+   "cache_read_input_tokens": 60124,
+   "output_tokens": 1079,
+   "output_tokens_details": {
+    "thinking_tokens": 665
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6160,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 193,
+     "cache_read_input_tokens": 32679,
+     "cache_creation_input_tokens": 926,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 926
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-deployment-status",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/adapter-wrapped/deployment-status.tsx",
+  "finishedAt": "2026-12-28T18:44:49.564Z"
+ },
+ "adapter-incident-banner|v3|orig|claude-haiku-5-5|2": {
+  "filePath": "components/adapter-wrapped/incident-banner.tsx",
+  "componentName": null,
+  "ms": 9494.687459,
+  "tools": [],
+  "cost": 0.00285904,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 8251,
+   "cache_read_input_tokens": 58174,
+   "output_tokens": 1253,
+   "output_tokens_details": {
+    "thinking_tokens": 749
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8251,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 228,
+     "cache_read_input_tokens": 32680,
+     "cache_creation_input_tokens": 1065,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1065
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-incident-banner",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/adapter-wrapped/incident-banner.tsx",
+  "finishedAt": "2026-12-28T18:44:51.222Z"
+ },
+ "adapter-deployment-status|v3|orig|claude-haiku-5-5|2": {
+  "filePath": "components/adapter-wrapped/deployment-status.tsx",
+  "componentName": null,
+  "ms": 9941.846916000002,
+  "tools": [],
+  "cost": 0.0027588100000000004,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 8136,
+   "cache_read_input_tokens": 58201,
+   "output_tokens": 1098,
+   "output_tokens_details": {
+    "thinking_tokens": 646
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8136,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 215,
+     "cache_read_input_tokens": 32707,
+     "cache_creation_input_tokens": 923,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 923
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-deployment-status",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 2,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/adapter-wrapped/deployment-status.tsx",
+  "finishedAt": "2026-12-28T18:44:52.715Z"
+ },
+ "tunnel-sidebar-status|v3|orig|claude-haiku-5-5|1": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 9665.716083000003,
+  "tools": [
+   "Read"
+  ],
+  "cost": 0.0029460800000000002,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 6657,
+   "cache_read_input_tokens": 93338,
+   "output_tokens": 1361,
+   "output_tokens_details": {
+    "thinking_tokens": 731
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6657,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 290,
+     "cache_read_input_tokens": 33374,
+     "cache_creation_input_tokens": 648,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 648
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-status",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:53.774Z"
+ },
+ "tunnel-sidebar-status|v2|orig|claude-haiku-5-5|1": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 8065.069749999999,
+  "tools": [],
+  "cost": 0.0023621700000000002,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 6193,
+   "cache_read_input_tokens": 59897,
+   "output_tokens": 1048,
+   "output_tokens_details": {
+    "thinking_tokens": 380
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6193,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 128,
+     "cache_read_input_tokens": 32565,
+     "cache_creation_input_tokens": 960,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 960
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-status",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:54.332Z"
+ },
+ "tunnel-sidebar-header|v3|orig|claude-haiku-5-5|1": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 10403.509375000001,
+  "tools": [],
+  "cost": 0.00267875,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 6597,
+   "cache_read_input_tokens": 59925,
+   "output_tokens": 1519,
+   "output_tokens_details": {
+    "thinking_tokens": 925
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6597,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 201,
+     "cache_read_input_tokens": 32582,
+     "cache_creation_input_tokens": 1358,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1358
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-header",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:58.397Z"
+ },
+ "tunnel-sidebar-actions|v3|orig|claude-haiku-5-5|1": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 8345.962833000005,
+  "tools": [
+   "Read"
+  ],
+  "cost": 0.00298414,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 7327,
+   "cache_read_input_tokens": 94494,
+   "output_tokens": 1146,
+   "output_tokens_details": {
+    "thinking_tokens": 569
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7327,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 127,
+     "cache_read_input_tokens": 34302,
+     "cache_creation_input_tokens": 500,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 500
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-actions",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:59.568Z"
+ },
+ "tunnel-sidebar-header|v2|orig|claude-haiku-5-5|1": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 10159.113959000002,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.00336824,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 8251,
+   "cache_read_input_tokens": 94674,
+   "output_tokens": 1541,
+   "output_tokens_details": {
+    "thinking_tokens": 708
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8251,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 128,
+     "cache_read_input_tokens": 34818,
+     "cache_creation_input_tokens": 743,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 743
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-header",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:44:59.724Z"
+ },
+ "tunnel-sidebar-actions|v2|orig|claude-haiku-5-5|1": {
+  "filePath": "components/tunnel/tunnel-sidebar.tsx",
+  "componentName": null,
+  "ms": 8743.690959,
+  "tools": [
+   "Grep"
+  ],
+  "cost": 0.0030718700000000004,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 7177,
+   "cache_read_input_tokens": 94167,
+   "output_tokens": 1388,
+   "output_tokens_details": {
+    "thinking_tokens": 701
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7177,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 127,
+     "cache_read_input_tokens": 34045,
+     "cache_creation_input_tokens": 576,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 576
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "tunnel-sidebar-actions",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/tunnel/tunnel-sidebar.tsx",
+  "finishedAt": "2026-12-28T18:45:01.460Z"
+ },
+ "shadcn-profile-card|v3|orig|claude-haiku-5-5|1": {
+  "filePath": "components/shadcn/shadcn-profile-card.tsx",
+  "componentName": null,
+  "ms": 8235.164749999996,
+  "tools": [
+   "Read"
+  ],
+  "cost": 0.0029492800000000003,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 7167,
+   "cache_read_input_tokens": 94958,
+   "output_tokens": 1131,
+   "output_tokens_details": {
+    "thinking_tokens": 511
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7167,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 127,
+     "cache_read_input_tokens": 34203,
+     "cache_creation_input_tokens": 724,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 724
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "shadcn-profile-card",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/shadcn/shadcn-profile-card.tsx",
+  "finishedAt": "2026-12-28T18:45:02.010Z"
+ },
+ "shadcn-profile-card|v2|orig|claude-haiku-5-5|1": {
+  "filePath": "components/shadcn/shadcn-profile-card.tsx",
+  "componentName": null,
+  "ms": 11560.527083,
+  "tools": [],
+  "cost": 0.00271476,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 6559,
+   "cache_read_input_tokens": 60686,
+   "output_tokens": 1591,
+   "output_tokens_details": {
+    "thinking_tokens": 1127
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6559,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 308,
+     "cache_read_input_tokens": 32961,
+     "cache_creation_input_tokens": 1323,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1323
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "shadcn-profile-card",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/shadcn/shadcn-profile-card.tsx",
+  "finishedAt": "2026-12-28T18:45:05.893Z"
+ },
+ "projected-stats-row|v3|orig|claude-haiku-5-5|1": {
+  "filePath": "components/projected/projected-stats-row.tsx",
+  "componentName": null,
+  "ms": 8630.484709000004,
+  "tools": [],
+  "cost": 0.00241026,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 6177,
+   "cache_read_input_tokens": 60076,
+   "output_tokens": 1147,
+   "output_tokens_details": {
+    "thinking_tokens": 819
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6177,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 244,
+     "cache_read_input_tokens": 32655,
+     "cache_creation_input_tokens": 943,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 943
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-stats-row",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/projected/projected-stats-row.tsx",
+  "finishedAt": "2026-12-28T18:45:07.029Z"
+ },
+ "projected-stats-row|v2|orig|claude-haiku-5-5|1": {
+  "filePath": "lib/content-projection.tsx",
+  "componentName": null,
+  "ms": 7974.001250000001,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.0027641099999999997,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 7136,
+   "cache_read_input_tokens": 94161,
+   "output_tokens": 789,
+   "output_tokens_details": {
+    "thinking_tokens": 242
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7136,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 117,
+     "cache_read_input_tokens": 34137,
+     "cache_creation_input_tokens": 392,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 392
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-stats-row",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": false,
+  "expected": "components/projected/projected-stats-row.tsx",
+  "finishedAt": "2026-12-28T18:45:07.543Z"
+ },
+ "projected-breadcrumb|v2|orig|claude-haiku-5-5|1": {
+  "filePath": "lib/content-projection.tsx",
+  "componentName": null,
+  "ms": 8159.087957999996,
+  "tools": [],
+  "cost": 0.00243094,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 6226,
+   "cache_read_input_tokens": 60064,
+   "output_tokens": 1169,
+   "output_tokens_details": {
+    "thinking_tokens": 810
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6226,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 217,
+     "cache_read_input_tokens": 32649,
+     "cache_creation_input_tokens": 992,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 992
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-breadcrumb",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": false,
+  "expected": "components/projected/projected-breadcrumb.tsx",
+  "finishedAt": "2026-12-28T18:45:09.620Z"
+ },
+ "projected-breadcrumb|v3|orig|claude-haiku-5-5|1": {
+  "filePath": "components/projected/projected-breadcrumb.tsx",
+  "componentName": null,
+  "ms": 9961.669709000002,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.00324713,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 7861,
+   "cache_read_input_tokens": 94563,
+   "output_tokens": 1457,
+   "output_tokens_details": {
+    "thinking_tokens": 689
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7861,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 127,
+     "cache_read_input_tokens": 34431,
+     "cache_creation_input_tokens": 877,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 877
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-breadcrumb",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/projected/projected-breadcrumb.tsx",
+  "finishedAt": "2026-12-28T18:45:09.687Z"
+ },
+ "projected-action-bar|v3|orig|claude-haiku-5-5|1": {
+  "filePath": "components/projected/projected-action-bar.tsx",
+  "componentName": null,
+  "ms": 9773.734582999998,
+  "tools": [],
+  "cost": 0.0023520200000000002,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 6181,
+   "cache_read_input_tokens": 60072,
+   "output_tokens": 1029,
+   "output_tokens_details": {
+    "thinking_tokens": 595
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6181,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 122,
+     "cache_read_input_tokens": 32653,
+     "cache_creation_input_tokens": 947,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 947
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-action-bar",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/projected/projected-action-bar.tsx",
+  "finishedAt": "2026-12-28T18:45:11.785Z"
+ },
+ "projected-action-bar|v2|orig|claude-haiku-5-5|1": {
+  "filePath": "lib/content-projection.tsx",
+  "componentName": null,
+  "ms": 7908.139457999998,
+  "tools": [],
+  "cost": 0.00231934,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 6080,
+   "cache_read_input_tokens": 60024,
+   "output_tokens": 1005,
+   "output_tokens_details": {
+    "thinking_tokens": 656
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6080,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 203,
+     "cache_read_input_tokens": 32631,
+     "cache_creation_input_tokens": 842,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 842
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "projected-action-bar",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": false,
+  "expected": "components/projected/projected-action-bar.tsx",
+  "finishedAt": "2026-12-28T18:45:13.802Z"
+ },
+ "adapter-team-member-row|v2|orig|claude-haiku-5-5|1": {
+  "filePath": "lib/render-adapter.tsx",
+  "componentName": null,
+  "ms": 8192.932291999998,
+  "tools": [
+   "Read"
+  ],
+  "cost": 0.0027667200000000003,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 6593,
+   "cache_read_input_tokens": 93582,
+   "output_tokens": 1023,
+   "output_tokens_details": {
+    "thinking_tokens": 511
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6593,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 116,
+     "cache_read_input_tokens": 33555,
+     "cache_creation_input_tokens": 433,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 433
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-team-member-row",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": false,
+  "expected": "components/adapter-wrapped/team-member-row.tsx",
+  "finishedAt": "2026-12-28T18:45:15.737Z"
+ },
+ "adapter-incident-banner|v2|orig|claude-haiku-5-5|1": {
+  "filePath": "lib/render-adapter.tsx",
+  "componentName": null,
+  "ms": 8246.617250000003,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.0029364600000000005,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 7118,
+   "cache_read_input_tokens": 94056,
+   "output_tokens": 1143,
+   "output_tokens_details": {
+    "thinking_tokens": 491
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7118,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 116,
+     "cache_read_input_tokens": 33972,
+     "cache_creation_input_tokens": 570,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 570
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-incident-banner",
+  "arm": "v2",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": false,
+  "expected": "components/adapter-wrapped/incident-banner.tsx",
+  "finishedAt": "2026-12-28T18:45:17.934Z"
+ },
+ "adapter-team-member-row|v3|orig|claude-haiku-5-5|1": {
+  "filePath": "components/adapter-wrapped/team-member-row.tsx",
+  "componentName": null,
+  "ms": 11246.912499999999,
+  "tools": [
+   "Read",
+   "Read"
+  ],
+  "cost": 0.0031658700000000003,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 7414,
+   "cache_read_input_tokens": 94277,
+   "output_tokens": 1479,
+   "output_tokens_details": {
+    "thinking_tokens": 880
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7414,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 338,
+     "cache_read_input_tokens": 34199,
+     "cache_creation_input_tokens": 636,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 636
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-team-member-row",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/adapter-wrapped/team-member-row.tsx",
+  "finishedAt": "2026-12-28T18:45:18.277Z"
+ },
+ "adapter-deployment-status|v3|orig|claude-haiku-5-5|1": {
+  "filePath": "components/adapter-wrapped/deployment-status.tsx",
+  "componentName": null,
+  "ms": 7632.536374999996,
+  "tools": [],
+  "cost": 0.00219979,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 5962,
+   "cache_read_input_tokens": 60179,
+   "output_tokens": 810,
+   "output_tokens_details": {
+    "thinking_tokens": 440
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5962,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 125,
+     "cache_read_input_tokens": 32708,
+     "cache_creation_input_tokens": 725,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 725
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-deployment-status",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/adapter-wrapped/deployment-status.tsx",
+  "finishedAt": "2026-12-28T18:45:19.418Z"
+ },
+ "adapter-incident-banner|v3|orig|claude-haiku-5-5|1": {
+  "filePath": "components/adapter-wrapped/incident-banner.tsx",
+  "componentName": null,
+  "ms": 10329.322291999997,
+  "tools": [],
+  "cost": 0.0027265699999999998,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 6633,
+   "cache_read_input_tokens": 60137,
+   "output_tokens": 1596,
+   "output_tokens_details": {
+    "thinking_tokens": 1040
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6633,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 4,
+     "output_tokens": 244,
+     "cache_read_input_tokens": 32689,
+     "cache_creation_input_tokens": 1392,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1392
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-haiku-5-5",
+  "err": null,
+  "infra": false,
+  "testId": "adapter-incident-banner",
+  "arm": "v3",
+  "q": "orig",
+  "rep": 1,
+  "group": "changed-clean",
+  "correct": true,
+  "expected": "components/adapter-wrapped/incident-banner.tsx",
+  "finishedAt": "2026-12-28T18:45:19.950Z"
+ }
+}

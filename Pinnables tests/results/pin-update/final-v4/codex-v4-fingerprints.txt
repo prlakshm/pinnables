@@ -1,0 +1,34 @@
+Fingerprints taken before the Codex run of the fourth version (2026-12-28 17:25:20 EST). sha256.
+9ba6968e8a1347c1b8eaf9d8d2d7d1651bf3ef8a8728a81ffcdde56f088a4f9a  PIN-UPDATE-PROTOCOL.md
+e37c4b44db50806e0c1091106d34d7e5437cbb2c03f90cfc3b35122712d36565  analyze-codex-v4.py
+b793d974332031f0bbecfb3e7a81bdece2ba8383c9f7b0ff41672db769b50817  final-codex.ts
+03a1a780ba3c16e21db37bad198af37cadc917dbdce8584c1a23c5385f7c2e96  preflight-codex-v4.ts
+747cc4759a8267a97b4f8ab973e494aa6897723e89571a60408f7e1d28f8b500  pins-v4.json
+0c67dcbcd77149d8f2bf941807ee7d79cc75e7ca196eaf9576500a1cf097777c  pins-main.json
+92b837641cbb8d4c21607cac566bf8de88a3e915a1afd5d13f0397b9035a655b  slices.json
+e9a0654f910ef1af601c86ff14429336d73ed0749e661f0edbd321cab37a149e  v4-codex-prompts.json
+ac6d3fc6be044d52adf1c12c24326c5c39aa488ce80632ede2df7fa23c7a364b  v4-codex-prompt-classes.json
+59b84fc3a5a4137d37bc8436fffd2e665003b35401046cf5c681680eaae02a71  codex-gpt-6.2-sol-high.json
+d047553179afed5b42631f3dd48ef8797f389a021ea1bc23595b73fea67c3e0d  full-codex-gpt-6.2-sol-high.json
+731d7176205a1fead8760eec147728511a1285b7a1685db36edc4e74e31ca7f8  final-codex-gpt-6.2-sol-high.json
+7633b20a396d0bc3ffc6af76bfbd73cd88eb88255b8bd764818a35538520dd9e  render.ts
+codex: codex-cli 0.180.0
+
+Second set, after the change of plan and before the run (2026-12-28 17:40:03 EST). sha256.
+38f6406a1f039b376a4663802912899a1569322b0b024e48dd2e7b0fa7dd742c  PIN-UPDATE-PROTOCOL.md
+7fb22ec6f3ad069bb086026c521e04d5cd2b667a5cd8360f88fa4e8cd2f2b7ce  analyze-codex-v4.py
+b793d974332031f0bbecfb3e7a81bdece2ba8383c9f7b0ff41672db769b50817  final-codex.ts
+af5346ab8f0b6b2eb5c0632a981b614894d377704369822cae7fc030ae4e6fdd  v4-codex-run-cases.json
+74626c5be85d077775f0080396afbf2e46a333a16d094e87859b4a2277ce8b33  v4-codex-run-prompts.json
+747cc4759a8267a97b4f8ab973e494aa6897723e89571a60408f7e1d28f8b500  pins-v4.json
+7633b20a396d0bc3ffc6af76bfbd73cd88eb88255b8bd764818a35538520dd9e  render.ts
+
+Third set, after the run (2026-12-28 17:53:32 EST). sha256.
+d6f525eaef8c768dc90e7548941e000ed29c44826770f8e78d57fbdcdf98dd0c  PIN-UPDATE-PROTOCOL.md
+4aef4d4dcd97533bd9698e5cfd8a8bbeff61190b4b3e122c7fc461ffce9bb262  v4-codex-gpt-6.2-sol-high.json
+c3b96fd5577d1ea084338955c32a7910a4c493b053295883ea0064f050cff91d  v4-codex-run.log
+ada3c59322c3ff88eada4b0d588f04f99d6e36ef5c8f912e98cfca75e2c68c95  v4-codex-analysis.txt
+7df125eac8b990945f4e0166257308a4ea123c4a72b1448fbd97dc64e42072fb  v4-codex-crosscheck.txt
+7fb22ec6f3ad069bb086026c521e04d5cd2b667a5cd8360f88fa4e8cd2f2b7ce  analyze-codex-v4.py
+3b4d609aebe0e5a9b660b995ee1fb83c374d82b63509de6f870f0b5d072e352e  crosscheck-codex-v4.py
+66e3c6ee851cfa32420c80f46e991e4dcfe5d32bd9ef5080ec74336a4d2ebc0f  smoke-v4-codex.json
