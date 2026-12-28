@@ -1,0 +1,30 @@
+Site coverage branch (feat/any-site, local only, not pushed): what was checked, 2026-12-24
+
+No agent runs. These are capture checks: does Pinnables name the right place on kinds of site it did not cover.
+
+1. Next.js (webpack / Turbopack loader)
+   React Bench's app (Next.js 16, Turbopack), set up exactly as the README section says, through the package
+   name "@pinnables/vite-plugin/loader". 2,539 elements stamped, the same count as the hand-made loader used
+   for the benchmark. All 330 cases captured again: 324 captured, 306 name the right file as source, 324 as
+   source or "used in". Identical to main. (One case, "shapeshifter", changes shape on a timer and named a
+   different line of the same file.)
+
+2. Tailwind
+   On main, 0 of 324 pins on this app had a "styled by" line. On the branch, all 10 Tailwind cases (13 pins
+   in all) get one line: the element's own source line and its utility classes, "no stylesheet rule to edit".
+   Tests fail without the change (9 of 10) and pass with it.
+
+3. Plain HTML pages
+   Against the portfolio's folder: /pinnables/ -> public/pinnables/index.html, /origami-motion/ ->
+   public/origami-motion/index.html. An address that climbs out of the project, or a page not on this Mac,
+   finds nothing. Files are only checked for existence, never read.
+
+Whole suite on the branch: 457 tests pass, type check, lint and build pass. The pinned-words test shows a
+stamped pin with Vite stylesheets sends the same words as before.
+
+Not covered
+- CSS Modules, plain CSS and styled-components on Next.js still get no "styled by" line (311 of 324 pins on
+  this app). Only Vite's dev stylesheets name their file.
+- Vue, Svelte and other non-React frameworks: no source line.
+- Whether the Tailwind line saves time or keeps edits clean: not measured. It needs paid agent runs.
+- Plain HTML pages get the file but no line number.

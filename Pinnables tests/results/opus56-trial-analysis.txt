@@ -1,0 +1,19 @@
+React Bench on Claude Opus 5.6: 10-case trial, 2026-12-24
+Plan written before any run: test plans/OPUS56-TRIAL-PROTOCOL.md
+Raw runs, the 10 case ids, pins for all 330 cases and the harness: results/opus56-trial/
+
+Setup: React Bench main (dd05c49), Pinnables main (d240850), claude-opus-5-6 through Claude Code 2.1.323,
+React Bench's prompt, tools, 120 s limit and one retry. One try per case and arm, 4 at a time.
+Cases: 10 of the 230 never-run cases, evenly spaced. One of them (inline-list-first-item) is a case
+Pinnables cannot capture, so its Pinnables run had no pin text, as in the Dec 15 run.
+
+                     right    typical time   tool calls   turns   list price per run
+Claude Code alone    10/10    9.1 s          2.6          4.6     $0.111
+with Pinnables       10/10    8.1 s          1.5          3.5     $0.103
+
+Paired time ratio (Pinnables / alone): 0.89, 95% range 0.78 to 1.02 (bootstrap over 10 cases).
+Pinnables was quicker in 7 of 10 cases. Ten cases cannot settle whether there is a difference.
+Not comparable in seconds with the Dec 15 Sonnet 4.6 run (different Claude Code version).
+
+Estimate for all 230 cases x 2 arms on Opus 5.6: about $49 at list prices, about 20 minutes at 4 at a time.
+Pins for all 330 cases are already captured (324 captured, the same 6 misses as Dec 15).

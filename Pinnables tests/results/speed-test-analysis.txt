@@ -1,0 +1,30 @@
+runs: 312 | not graded right/wrong: 0 []
+
+right runs by group (3 tries per request)
+  variants/counted buttons   opus5 36/36 | opus5-warm 36/36 | opus5-low 36/36 | haiku55 35/36 | router 35/36
+  counted cards              opus5 12/12 | opus5-warm 12/12 | opus5-low 12/12 | haiku55 12/12 | router 12/12
+  every                      opus5 18/18 | opus5-warm 18/18 | opus5-low 18/18 | haiku55 18/18 | router 18/18
+  one                        opus5 12/12 | opus5-warm 12/12 | opus5-low 12/12 | haiku55 12/12 | router 12/12
+  all 26                     opus5 78/78 | opus5-warm 78/78 | opus5-low 78/78 | haiku55 77/78 | router 77/78
+  light requests only       opus5 48 | opus5-warm 48 | opus5-low 48 | haiku55 47 | router 47
+
+runs with changes nobody asked for: opus5 3 | opus5-warm 2 | opus5-low 6 | haiku55 0 | router 0
+  requests with a wrong run, opus5: 
+  requests with a wrong run, opus5-warm: 
+  requests with a wrong run, opus5-low: 
+  requests with a wrong run, haiku55: W8(1)
+  requests with a wrong run, router: W8(1)
+
+speed: typical seconds (geometric mean of per-request means) and ratio to opus5 with 95% range
+  whole run all 26   opus5 18.5s | opus5-warm 17.5s x0.95 [0.91-0.98] faster | opus5-low 12.9s x0.70 [0.66-0.74] faster | haiku55 8.3s x0.45 [0.41-0.48] faster | router 11.9s x0.64 [0.55-0.75] faster
+  whole run light 16 opus5 17.2s | opus5-warm 16.5s x0.96 [0.91-1.01] can't tell | opus5-low 12.6s x0.73 [0.69-0.78] faster | haiku55 8.4s x0.49 [0.44-0.53] faster | router 8.4s x0.49 [0.44-0.53] faster
+  last edit all 26   opus5 13.8s | opus5-warm 12.9s x0.93 [0.89-0.98] faster | opus5-low 10.1s x0.73 [0.69-0.77] faster | haiku55 5.3s x0.39 [0.35-0.43] faster | router 8.2s x0.59 [0.49-0.71] faster
+  last edit light 16 opus5 12.7s | opus5-warm 12.2s x0.96 [0.91-1.01] can't tell | opus5-low 9.6s x0.76 [0.71-0.82] faster | haiku55 5.4s x0.43 [0.37-0.48] faster | router 5.4s x0.43 [0.37-0.48] faster
+
+per arm: median whole run, median gap last edit -> result, warm-up hidden, output tokens, turns
+  opus5        17.7s | gap  4.5s | warm  0.0s | first reply  1.7s | out tokens   1194 | turns   6 | models ['claude-opus-5']
+  opus5-warm   17.5s | gap  4.2s | warm  0.5s | first reply  1.3s | out tokens   1206 | turns   6 | models ['claude-opus-5']
+  opus5-low    12.2s | gap  2.7s | warm  0.0s | first reply  2.3s | out tokens    762 | turns   5 | models ['claude-opus-5']
+  haiku55       8.2s | gap  2.8s | warm  0.0s | first reply  1.4s | out tokens   1172 | turns   5 | models ['claude-haiku-5-5']
+
+estimated API cost per run (mean, list prices): opus5 $0.0716 | opus5-warm $0.0701 | opus5-low $0.0538 | haiku55 $0.0012 | router $0.0315

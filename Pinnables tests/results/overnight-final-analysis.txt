@@ -1,0 +1,27 @@
+files: ['heldX-graded.json'] | runs: 288 | requests: 24 (in every arm: 24) | arms: ['o5-V8', 'h55-V8', 'o5-V10-nothink', 'sm-V8']
+
+arm                right   clean no finish | typical s | last edit s | first edit s | cost/run | turns | out tok | reads
+o5-V8             72/72   72/72          0 |     13.6 |         9.6 |          8.9 | $0.0546 |     5 |     762 |  2.75
+h55-V8            69/72   69/72          0 |      8.1 |         5.3 |          5.2 | $0.0013 |     5 |    1088 |  2.47
+o5-V10-nothink    71/72   71/72          0 |     12.6 |         7.9 |          7.2 | $0.0522 |     4 |     678 |  2.17
+sm-V8             72/72   71/72          0 |      7.3 |         4.3 |          4.0 | $0.0165 |     4 |     670 |  2.26
+
+time ratio to o5-V8 (geometric mean over requests, paired bootstrap 95% range; below 1 = faster)
+  h55-V8           whole x0.59 [0.55-0.64] faster | last edit x0.55 [0.50-0.61] faster | cost x0.02 | clean runs -3 vs o5-V8
+  o5-V10-nothink   whole x0.93 [0.88-0.97] faster | last edit x0.82 [0.77-0.88] faster | cost x0.96 | clean runs -1 vs o5-V8
+  sm-V8            whole x0.54 [0.49-0.58] faster | last edit x0.45 [0.40-0.49] faster | cost x0.30 | clean runs -1 vs o5-V8
+
+clean runs by kind of edit
+  kind                      o5-V8         h55-V8 o5-V10-nothink          sm-V8
+  bigger (2)             6/6            6/6            6/6            6/6     
+  colour (2)             6/6            6/6            6/6            6/6     
+  interaction (5)       15/15          15/15          15/15          15/15    
+  layout (5)            15/15          12/15          14/15          15/15    
+  type (3)               9/9            9/9            9/9            8/9     
+  wording (7)           21/21          21/21          21/21          21/21    
+
+requests with a run that is not clean (w = wrong, + = unasked change, x = did not finish)
+  o5-V8            -
+  h55-V8           X11:ww X14:w
+  o5-V10-nothink   X14:w
+  sm-V8            X9:+

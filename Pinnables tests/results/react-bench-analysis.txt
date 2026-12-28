@@ -1,0 +1,68 @@
+
+== all 330 (headline): 330 cases
+  pinnables       right 314/330 (95%, 92-97%)  speed  17.7s (16.7-18.7)  median  16.9s  turns 5.7  calls 2.8 (ToolSearch 1.7)
+  react-grab      right 311/330 (94%, 91-96%)  speed  20.7s (19.6-21.9)  median  17.1s  turns 7.2  calls 4.3 (ToolSearch 2.1)
+  react-grab-0127 right 306/330 (93%, 89-95%)  speed  21.9s (20.7-23.2)  median  18.3s  turns 6.6  calls 3.7 (ToolSearch 2.0)
+  cursor-browser  right 299/330 (91%, 87-93%)  speed  27.9s (26.4-29.6)  median  25.0s  turns 10.3  calls 7.3 (ToolSearch 2.6)
+  agentation      right 308/330 (93%, 90-96%)  speed  23.7s (22.4-25.1)  median  22.1s  turns 9.3  calls 6.3 (ToolSearch 2.5)
+  no-tool         right 271/330 (82%, 78-86%)  speed  30.6s (28.4-33.1)  median  23.5s  turns 9.9  calls 6.9 (ToolSearch 2.4)
+  Pinnables vs react-grab      typical case +14.6% less time (95% +10 to +19%) -> faster; faster on 208, slower on 113 (sign p=0.000); right only with Pinnables 10, only with react-grab 7 (McNemar p=0.629)
+  Pinnables vs react-grab-0127 typical case +19.4% less time (95% +15 to +24%) -> faster; faster on 221, slower on 101 (sign p=0.000); right only with Pinnables 16, only with react-grab-0127 8 (McNemar p=0.152)
+  Pinnables vs cursor-browser  typical case +36.7% less time (95% +33 to +40%) -> faster; faster on 288, slower on 34 (sign p=0.000); right only with Pinnables 23, only with cursor-browser 8 (McNemar p=0.011)
+  Pinnables vs agentation      typical case +25.4% less time (95% +21 to +29%) -> faster; faster on 267, slower on 54 (sign p=0.000); right only with Pinnables 13, only with agentation 7 (McNemar p=0.263)
+  Pinnables vs no-tool         typical case +42.4% less time (95% +38 to +47%) -> faster; faster on 283, slower on 38 (sign p=0.000); right only with Pinnables 50, only with no-tool 7 (McNemar p=0.000)
+
+== 230 never run before (clean): 230 cases
+  pinnables       right 219/230 (95%, 92-97%)  speed  18.0s (16.8-19.3)  median  17.2s  turns 5.8  calls 2.9 (ToolSearch 1.7)
+  react-grab      right 218/230 (95%, 91-97%)  speed  20.6s (19.3-22.1)  median  17.0s  turns 7.3  calls 4.3 (ToolSearch 2.1)
+  react-grab-0127 right 213/230 (93%, 88-95%)  speed  22.2s (20.8-23.8)  median  18.3s  turns 6.7  calls 3.7 (ToolSearch 2.0)
+  cursor-browser  right 205/230 (89%, 84-93%)  speed  28.4s (26.5-30.7)  median  24.7s  turns 10.2  calls 7.3 (ToolSearch 2.6)
+  agentation      right 211/230 (92%, 87-95%)  speed  24.4s (22.7-26.2)  median  22.4s  turns 9.3  calls 6.3 (ToolSearch 2.5)
+  no-tool         right 187/230 (81%, 76-86%)  speed  31.0s (28.3-34.1)  median  23.6s  turns 9.9  calls 7.0 (ToolSearch 2.4)
+  Pinnables vs react-grab      typical case +12.8% less time (95% +7 to +18%) -> faster; faster on 140, slower on 85 (sign p=0.000); right only with Pinnables 7, only with react-grab 6 (McNemar p=1.000)
+  Pinnables vs react-grab-0127 typical case +18.8% less time (95% +12 to +25%) -> faster; faster on 150, slower on 76 (sign p=0.000); right only with Pinnables 13, only with react-grab-0127 7 (McNemar p=0.263)
+  Pinnables vs cursor-browser  typical case +36.7% less time (95% +32 to +41%) -> faster; faster on 199, slower on 25 (sign p=0.000); right only with Pinnables 19, only with cursor-browser 5 (McNemar p=0.007)
+  Pinnables vs agentation      typical case +26.1% less time (95% +21 to +31%) -> faster; faster on 183, slower on 41 (sign p=0.000); right only with Pinnables 13, only with agentation 5 (McNemar p=0.096)
+  Pinnables vs no-tool         typical case +41.9% less time (95% +36 to +47%) -> faster; faster on 195, slower on 29 (sign p=0.000); right only with Pinnables 37, only with no-tool 5 (McNemar p=0.000)
+
+== 50 tuned on: 50 cases
+  pinnables       right  47/50 (94%, 84-98%)  speed  17.4s (15.0-20.8)  median  16.7s  turns 5.5  calls 2.6 (ToolSearch 1.7)
+  react-grab      right  45/50 (90%, 79-96%)  speed  22.1s (18.7-26.7)  median  17.1s  turns 7.3  calls 4.4 (ToolSearch 2.0)
+  react-grab-0127 right  46/50 (92%, 81-97%)  speed  22.1s (19.3-26.0)  median  18.8s  turns 6.6  calls 3.6 (ToolSearch 2.0)
+  cursor-browser  right  47/50 (94%, 84-98%)  speed  27.3s (24.3-31.1)  median  26.1s  turns 10.5  calls 7.6 (ToolSearch 2.7)
+  agentation      right  48/50 (96%, 87-99%)  speed  23.2s (20.7-26.5)  median  21.9s  turns 9.4  calls 6.4 (ToolSearch 2.5)
+  no-tool         right  39/50 (78%, 65-87%)  speed  32.4s (26.5-40.2)  median  23.3s  turns 9.6  calls 6.6 (ToolSearch 2.4)
+  Pinnables vs react-grab      typical case +21.0% less time (95% +11 to +31%) -> faster; faster on 32, slower on 15 (sign p=0.019); right only with Pinnables 2, only with react-grab 0 (McNemar p=0.500)
+  Pinnables vs react-grab-0127 typical case +21.3% less time (95% +12 to +30%) -> faster; faster on 36, slower on 11 (sign p=0.000); right only with Pinnables 1, only with react-grab-0127 0 (McNemar p=1.000)
+  Pinnables vs cursor-browser  typical case +36.1% less time (95% +25 to +45%) -> faster; faster on 45, slower on 4 (sign p=0.000); right only with Pinnables 2, only with cursor-browser 2 (McNemar p=1.000)
+  Pinnables vs agentation      typical case +24.9% less time (95% +16 to +31%) -> faster; faster on 43, slower on 5 (sign p=0.000); right only with Pinnables 0, only with agentation 1 (McNemar p=1.000)
+  Pinnables vs no-tool         typical case +46.1% less time (95% +33 to +57%) -> faster; faster on 43, slower on 5 (sign p=0.000); right only with Pinnables 9, only with no-tool 1 (McNemar p=0.021)
+
+== 50 fresh (run before, never tuned on): 50 cases
+  pinnables       right  48/50 (96%, 87-99%)  speed  16.4s (14.6-19.1)  median  16.6s  turns 5.4  calls 2.4 (ToolSearch 1.7)
+  react-grab      right  48/50 (96%, 87-99%)  speed  19.5s (17.5-22.3)  median  17.6s  turns 6.9  calls 4.0 (ToolSearch 2.0)
+  react-grab-0127 right  47/50 (94%, 84-98%)  speed  20.6s (18.3-23.8)  median  18.2s  turns 6.5  calls 3.6 (ToolSearch 2.0)
+  cursor-browser  right  47/50 (94%, 84-98%)  speed  26.2s (23.2-30.0)  median  25.0s  turns 10.3  calls 7.4 (ToolSearch 2.6)
+  agentation      right  49/50 (98%, 90-100%)  speed  21.2s (19.3-23.7)  median  20.7s  turns 9.2  calls 6.2 (ToolSearch 2.5)
+  no-tool         right  45/50 (90%, 79-96%)  speed  27.5s (23.6-32.6)  median  23.7s  turns 10.0  calls 7.1 (ToolSearch 2.5)
+  Pinnables vs react-grab      typical case +15.8% less time (95% +5 to +25%) -> faster; faster on 36, slower on 13 (sign p=0.001); right only with Pinnables 1, only with react-grab 1 (McNemar p=1.000)
+  Pinnables vs react-grab-0127 typical case +20.2% less time (95% +9 to +30%) -> faster; faster on 35, slower on 14 (sign p=0.004); right only with Pinnables 2, only with react-grab-0127 1 (McNemar p=1.000)
+  Pinnables vs cursor-browser  typical case +37.2% less time (95% +28 to +45%) -> faster; faster on 44, slower on 5 (sign p=0.000); right only with Pinnables 2, only with cursor-browser 1 (McNemar p=1.000)
+  Pinnables vs agentation      typical case +22.6% less time (95% +14 to +30%) -> faster; faster on 41, slower on 8 (sign p=0.000); right only with Pinnables 0, only with agentation 1 (McNemar p=1.000)
+  Pinnables vs no-tool         typical case +40.3% less time (95% +29 to +50%) -> faster; faster on 45, slower on 4 (sign p=0.000); right only with Pinnables 4, only with no-tool 1 (McNemar p=0.375)
+
+== Time by both of React Bench's formulas (README: wrong = 120 s; website page: right answers only)
+  all 330
+    pinnables        right 314/330  README  17.7s | website  16.0s
+    react-grab       right 311/330  README  20.7s | website  18.6s
+    react-grab-0127  right 306/330  README  21.9s | website  19.2s
+    agentation       right 308/330  README  23.7s | website  21.1s
+    cursor-browser   right 299/330  README  27.9s | website  24.0s
+    no-tool          right 271/330  README  30.6s | website  22.8s
+  230 never run before
+    pinnables        right 219/230  README  18.0s | website  16.4s
+    react-grab       right 218/230  README  20.6s | website  18.7s
+    react-grab-0127  right 213/230  README  22.2s | website  19.4s
+    agentation       right 211/230  README  24.4s | website  21.1s
+    cursor-browser   right 205/230  README  28.4s | website  23.8s
+    no-tool          right 187/230  README  31.0s | website  22.7s

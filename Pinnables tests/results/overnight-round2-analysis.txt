@@ -1,0 +1,40 @@
+files ['r2U-graded.json', 'r2W-graded.json'] | requests in every arm: 50 | arms: 12
+
+arm                 right    clean | typical s | last edit s | cost/run | turns | out tok | reads
+o5-V10           100/100   97/100  |     16.0 |        11.6 | $0.0654 |     5 |    1042 |  2.96
+o5-V8            100/100   96/100  |     17.7 |        13.1 | $0.0693 |     6 |    1096 |  3.13
+o5-V8-nothink    100/100   95/100  |     16.1 |        10.5 | $0.0615 |     5 |     980 |  2.73
+o5-V9            100/100   97/100  |     17.4 |        12.7 | $0.0683 |     5 |    1065 |  2.96
+sl-V10           100/100   95/100  |      7.2 |         3.8 | $0.0154 |     4 |     638 |  1.36
+sl-V10-G         100/100   93/100  |      7.1 |         4.2 | $0.0151 |     4 |     574 |  1.49
+sl-V8             98/100   95/100  |      8.0 |         4.6 | $0.0166 |     4 |     762 |  1.62
+sl-V9             98/100   96/100  |      7.9 |         4.6 | $0.0168 |     4 |     721 |  1.62
+sm-V10           100/100   95/100  |      7.3 |         4.0 | $0.0160 |     4 |     644 |  1.52
+sm-V10-G         100/100   93/100  |      7.5 |         4.4 | $0.0159 |     4 |     580 |  1.82
+sm-V8            100/100   98/100  |      8.2 |         4.9 | $0.0172 |     5 |     780 |  1.73
+sm-V9            100/100   97/100  |      8.0 |         4.8 | $0.0174 |     4 |     750 |  1.73
+
+change vs control (paired bootstrap 95% range; keep = clean drops by at most 1 AND whole-time range entirely below 1)
+  o5-V9           vs o5-V8   whole x0.98 [0.94-1.03] | last edit x0.97 [0.92-1.02] | cost x0.98 | clean +1 | drop
+  sl-V9           vs sl-V8   whole x0.99 [0.96-1.02] | last edit x1.00 [0.96-1.03] | cost x1.01 | clean +1 | drop
+  sm-V9           vs sm-V8   whole x0.98 [0.96-1.00] | last edit x0.97 [0.94-1.00] | cost x1.01 | clean -1 | drop
+  o5-V10          vs o5-V8   whole x0.90 [0.85-0.96] | last edit x0.89 [0.83-0.95] | cost x0.94 | clean +1 | KEEP
+  sl-V10          vs sl-V8   whole x0.90 [0.86-0.94] | last edit x0.83 [0.78-0.90] | cost x0.93 | clean +0 | KEEP
+  sm-V10          vs sm-V8   whole x0.89 [0.85-0.92] | last edit x0.81 [0.77-0.85] | cost x0.93 | clean -3 | drop
+  o5-V8-nothink   vs o5-V8   whole x0.91 [0.86-0.96] | last edit x0.80 [0.75-0.86] | cost x0.89 | clean -1 | KEEP
+  sl-V10-G        vs sl-V10  whole x1.00 [0.97-1.03] | last edit x1.09 [1.04-1.13] | cost x0.98 | clean -2 | drop
+  sm-V10-G        vs sm-V10  whole x1.03 [0.99-1.06] | last edit x1.11 [1.06-1.15] | cost x0.99 | clean -2 | drop
+
+requests with a run that is not clean (w = wrong, + = unasked change, x = did not finish)
+  o5-V10           U22:+ U9:+ W19:+
+  o5-V8            U22:++ W19:++
+  o5-V8-nothink    W17:+ W18:+ W19:++ W4:+
+  o5-V9            U22:+ W19:++
+  sl-V10           U15:++ U9:++ W4:+
+  sl-V10-G         U15:++ U9:++ W10:+ W12:+ W17:+
+  sl-V8            U14:ww U15:+ U9:++
+  sl-V9            U14:ww U9:++
+  sm-V10           U15:++ U9:++ W4:+
+  sm-V10-G         U15:++ U9:++ W10:+ W17:++
+  sm-V8            U15:+ W4:+
+  sm-V9            U9:++ W17:+

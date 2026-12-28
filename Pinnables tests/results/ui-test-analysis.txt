@@ -1,0 +1,59 @@
+runs: 144 | not finished: 0
+
+by kind: right / right with nothing unasked (3 tries per request)
+  wording      (21 runs) opus5 21/21 | haiku55 20/20
+  type         ( 9 runs) opus5 9/9 | haiku55 9/8
+  layout       (15 runs) opus5 15/15 | haiku55 12/12
+  colour       ( 6 runs) opus5 6/6 | haiku55 6/6
+  interaction  (15 runs) opus5 15/15 | haiku55 15/15
+  bigger       ( 6 runs) opus5 6/6 | haiku55 6/6
+  all          (72 runs) opus5 72/72 | haiku55 68/67
+
+per request (R right, w wrong, x not finished, + unasked change):
+  U1   wording     opus5: RRR  haiku55: RRR
+  U2   wording     opus5: RRR  haiku55: RRR
+  U3   wording     opus5: RRR  haiku55: RRR
+  U4   wording     opus5: RRR  haiku55: RRR
+  U5   wording     opus5: RRR  haiku55: RRw
+  U6   wording     opus5: RRR  haiku55: RRR
+  U7   wording     opus5: RRR  haiku55: RRR
+  U8   type        opus5: RRR  haiku55: RRR
+  U9   type        opus5: RRR  haiku55: RRR
+  U10  type        opus5: RRR  haiku55: RR+R
+  U11  layout      opus5: RRR  haiku55: RwR
+  U12  layout      opus5: RRR  haiku55: RRR
+  U13  layout      opus5: RRR  haiku55: wwR
+  U14  layout      opus5: RRR  haiku55: RRR
+  U15  layout      opus5: RRR  haiku55: RRR
+  U16  colour      opus5: RRR  haiku55: RRR
+  U17  colour      opus5: RRR  haiku55: RRR
+  U18  interaction opus5: RRR  haiku55: RRR
+  U19  interaction opus5: RRR  haiku55: RRR
+  U20  interaction opus5: RRR  haiku55: RRR
+  U21  interaction opus5: RRR  haiku55: RRR
+  U22  interaction opus5: RRR  haiku55: RRR
+  U23  bigger      opus5: RRR  haiku55: RRR
+  U24  bigger      opus5: RRR  haiku55: RRR
+
+unasked changes:
+  U10:haiku55:3    ['/dashboard DIV "Active users" fontSize', '/dashboard DIV "Revenue" fontSize', '/dashboard DIV "Open issues" fontSize', '/dashboard DIV "Deployments" fontSize']
+
+speed (typical seconds = geometric mean of per-request means; ratio haiku/opus with 95% range)
+  whole run  opus5  16.9s | haiku55  10.0s | x0.60 [0.52-0.67] faster
+  last edit  opus5  12.3s | haiku55   6.9s | x0.56 [0.48-0.65] faster
+    wording      opus5  11.6s haiku55   8.3s x0.71
+    type         opus5  19.4s haiku55  11.4s x0.59
+    layout       opus5  21.7s haiku55  11.0s x0.51
+    colour       opus5  15.1s haiku55  12.6s x0.83
+    interaction  opus5  16.0s haiku55   9.6s x0.60
+    bigger       opus5  33.8s haiku55  11.5s x0.34
+
+estimated API cost per run (list prices): opus5 $0.0676 | haiku55 $0.0015
+median turns: opus5 5.0 | haiku55 4.0 | median output tokens: opus5 928.5 | haiku55 1352.5
+
+pass rules (UI-PROTOCOL.md)
+  1. right with nothing unasked: haiku 67 vs opus 72 (needs >= 68): fail
+  2. no kind 3+ behind: {'wording': 1, 'type': 1, 'layout': 3, 'colour': 0, 'interaction': 0, 'bigger': 0} fail
+  3. faster: x0.60 [0.52-0.67] pass
+  => Haiku as default: FAIL
+  stricter earlier rule (no fewer right, no more unasked): fail
