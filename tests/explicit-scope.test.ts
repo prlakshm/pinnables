@@ -91,3 +91,50 @@ test("every copy means this component's copies, not other components sharing a r
   assert.match(every, /also styles/);
   assert.doesNotMatch(statedScopeHint({ scope: "one", words: "only this card" }), /also styles/);
 });
+
+test("an instruction that keeps the change to this page is read as this page's copies", () => {
+  const cases: [string, string][] = [
+    ["make the big numbers in these four tiles 30px, just on this page", "just on this page"],
+    ["only on this page: padding 20px", "only on this page"],
+    ["make the titles bold on this page only", "on this page only"],
+    ["bigger gap here only", "here only"],
+    ["make the tiles blue, not on the other pages", "not on the other pages"],
+    ["leave the other pages alone and make these cards taller", "leave the other pages"],
+    ["make the tiles taller, the other pages should stay the same", "the other pages should stay the same"],
+    ["round the corners on this screen only", "on this screen only"],
+  ];
+  for (const [text, words] of cases) {
+    assert.deepEqual(statedScope(text, ["KpiTile", "StatCard"]), { scope: "page", words }, text);
+  }
+  // A page part, or a page component, is not a page scope.
+  assert.notEqual(statedScope("only this page header: padding 12px", ["PageHeader"])?.scope, "page");
+  assert.notEqual(statedScope("make the page title 32px", ["PageHeader"])?.scope, "page");
+});
+
+test("a page scope keeps the component's own styles as they are", () => {
+  const page = statedScopeHint({ scope: "page", words: "just on this page" });
+  assert.match(page, /says "just on this page", so change the copies on this page and no others/);
+  assert.match(page, /other pages/);
+  assert.match(page, /leave the shared component's own styles as they are/);
+  assert.match(page, /"used in"/);
+  assert.doesNotMatch(page, /edit the shared component's styles/);
+});
+
+test("close variations of a page scope are read as this page's copies too", () => {
+  const cases: [string, string][] = [
+    ["make the numbers bigger, just this page", "just this page"],
+    ["round the corners, this page only", "this page only"],
+    ["make the labels uppercase only on the orders page", "only on the orders page"],
+    ["keep it to this page: padding 16px", "keep it to this page"],
+    ["make the buttons taller but don't change the other pages", "don't change the other pages"],
+    ["make these cards blue, everywhere else should stay the same", "everywhere else should stay the same"],
+    ["bold titles, leave everywhere else as it is", "everywhere else as it is"],
+    ["tighter rows in this view only", "in this view only"],
+  ];
+  for (const [text, words] of cases) {
+    assert.deepEqual(statedScope(text, ["KpiTile", "StatCard"]), { scope: "page", words }, text);
+  }
+  for (const text of ["change it here and everywhere else", "just this page title: 32px", "only this page's header: padding 12px"]) {
+    assert.notEqual(statedScope(text, ["PageHeader"])?.scope, "page", text);
+  }
+});
