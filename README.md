@@ -2,6 +2,10 @@
 
 **Annotate local web apps and tell your coding agent what to change. All in your browser. No switching tabs.**
 
+[![A title on a page is clicked, and the request "Make this bigger" goes to the code. A line hunts through a wall of files, then pulls straight to the one right file, marked with a pin](demos/public/00-from-page-to-code.gif)](https://github.com/prlakshm/pinnables/raw/main/demos/public/00-from-page-to-code.mp4)
+
+Without a pin, the agent hunts through files. With one, it goes straight to the right line.
+
 Click a component on your own site, describe the change, and Cursor, Claude Code, or Codex changes it. Edits land in your local source files, and your dev server hot-reloads so you watch it happen.
 
 What makes it different: you can pin components **across different pages** and describe how they relate. "These three cards should match" is one instruction. "Make this match that" is another.
