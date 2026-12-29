@@ -32,24 +32,8 @@ You need [Node](https://nodejs.org) 22.13 or newer, Chrome, and Claude Code, Cod
 node --version
 ```
 
-**1. Add the extension** from the Chrome Web Store.
-<!-- TODO: link the store listing once it is published. -->
-
-**2. Add Pinnables to your agent.** In your app's folder, run:
-
-```bash
-npx pinnables setup
-```
-
-It adds Pinnables to Claude Code or Codex, whichever you have. Using Cursor? Run `npx pinnables setup cursor` instead. The first run downloads the agent libraries, so it can take a minute.
-
-That's it. Open your agent in your app's folder and Pinnables starts with it. Close the agent and Pinnables stops.
-
-Everything stays on your machine. The only thing that leaves is the prompt going to whichever agent you picked.
-
-### Run from source
-
-Clone and build:
+<!-- Once the Chrome Web Store listing is live, step 1 becomes a link to it. -->
+**1. Add the Chrome extension.** Build it from this repo:
 
 ```bash
 git clone https://github.com/prlakshm/pinnables.git
@@ -58,14 +42,30 @@ npm install
 npm run build
 ```
 
-Load the extension into Chrome:
+Then load it into Chrome:
 
 1. Go to `chrome://extensions`
 2. Turn on **Developer mode** (toggle, top right)
 3. Click **Load unpacked**
 4. Select the `packages/extension/dist` folder inside the repo
 
-Add the [Vite plugin](#help-agents-know-which-file-a-component-lives-in) to the app you want to edit, so the agent gets the exact file.
+**2. Add Pinnables to your agent.** In your app's folder, not the Pinnables one, run:
+
+```bash
+npx pinnables setup
+```
+
+It adds Pinnables to Claude Code or Codex, whichever you have. Using Cursor? Run `npx pinnables setup cursor` instead. The first run downloads the agent libraries, so it can take a minute.
+
+**3. Help it find the exact file.** If your app uses React with Vite or Next.js, add the [file plugin](#help-agents-know-which-file-a-component-lives-in). Without it, the agent has to guess.
+
+That's it. Open your agent in your app's folder and Pinnables starts with it. Close the agent and Pinnables stops.
+
+Everything stays on your machine. The only thing that leaves is the prompt going to whichever agent you picked.
+
+### Run from source
+
+Working on Pinnables itself? Build it and load the extension as in step 1, but skip `npx pinnables setup` and start the service by hand.
 
 Start the local service, pointed at the app you want to edit. Use the absolute path to that app, not to Pinnables:
 
@@ -86,7 +86,7 @@ Check it is up from another terminal:
 curl http://127.0.0.1:4573/health
 ```
 
-The service only answers the first extension that talks to it. Switching between this build and the store one? Delete `~/.pinnables/extension.json`, then restart the service.
+The service only answers the first extension that talks to it. Loaded the extension from a different folder? Delete `~/.pinnables/extension.json`, then restart the service.
 
 ## How to use
 
