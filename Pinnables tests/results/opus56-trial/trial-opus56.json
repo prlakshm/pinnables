@@ -1,0 +1,1062 @@
+{
+ "config-empty-illustration:no-tool": {
+  "filePath": "lib/empty-state-config.tsx",
+  "componentName": "EmptyIllustration",
+  "ms": 9240.631208,
+  "tools": [
+   "Grep"
+  ],
+  "turns": 3,
+  "cost": 0.2618138,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 31335,
+   "cache_read_input_tokens": 31189,
+   "output_tokens": 244,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 31335,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 118,
+     "cache_read_input_tokens": 31189,
+     "cache_creation_input_tokens": 146,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 146
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/empty-state-config.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:04.675Z"
+ },
+ "adapter-deployment-status:pinnables": {
+  "filePath": "components/adapter-wrapped/deployment-status.tsx",
+  "componentName": "DeploymentStatus",
+  "ms": 9351.547291,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0637346,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 7016,
+   "cache_read_input_tokens": 25493,
+   "output_tokens": 125,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7016,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 125,
+     "cache_read_input_tokens": 25493,
+     "cache_creation_input_tokens": 7016,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 7016
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/adapter-wrapped/deployment-status.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-24T14:38:04.781Z"
+ },
+ "config-empty-illustration:pinnables": {
+  "filePath": "lib/empty-state-config.tsx",
+  "componentName": "EmptyIllustration",
+  "ms": 10210.484291,
+  "tools": [
+   "Grep"
+  ],
+  "turns": 3,
+  "cost": 0.270539,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 32513,
+   "cache_read_input_tokens": 32295,
+   "output_tokens": 198,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 32513,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 118,
+     "cache_read_input_tokens": 32295,
+     "cache_creation_input_tokens": 218,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 218
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/empty-state-config.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-24T14:38:05.642Z"
+ },
+ "adapter-deployment-status:no-tool": {
+  "filePath": "components/adapter-wrapped/deployment-status.tsx",
+  "componentName": "DeploymentStatus",
+  "ms": 11090.925459,
+  "tools": [
+   "Grep",
+   "Grep"
+  ],
+  "turns": 4,
+  "cost": 0.073629,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 6927,
+   "cache_read_input_tokens": 56685,
+   "output_tokens": 343,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6927,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 125,
+     "cache_read_input_tokens": 31192,
+     "cache_creation_input_tokens": 1228,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1228
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/adapter-wrapped/deployment-status.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:06.509Z"
+ },
+ "deep-nested-deployment-secret:no-tool": {
+  "filePath": "components/features/deployments/config/environments/secrets/entries/deployment-env-secret.tsx",
+  "componentName": "DeploymentEnvSecret",
+  "ms": 8550.762041000002,
+  "tools": [
+   "Grep",
+   "Glob"
+  ],
+  "turns": 4,
+  "cost": 0.0671992,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 6277,
+   "cache_read_input_tokens": 56736,
+   "output_tokens": 281,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6277,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 140,
+     "cache_read_input_tokens": 31243,
+     "cache_creation_input_tokens": 527,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 527
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/features/deployments/config/environments/secrets/entries/deployment-env-secret.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:13.226Z"
+ },
+ "deep-nested-deployment-secret:pinnables": {
+  "filePath": "components/features/deployments/config/environments/secrets/entries/deployment-env-secret.tsx",
+  "componentName": "DeploymentEnvSecret",
+  "ms": 8543.842583,
+  "tools": [
+   "Grep"
+  ],
+  "turns": 3,
+  "cost": 0.073911,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7225,
+   "cache_read_input_tokens": 57975,
+   "output_tokens": 225,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7225,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 140,
+     "cache_read_input_tokens": 32482,
+     "cache_creation_input_tokens": 236,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 236
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/features/deployments/config/environments/secrets/entries/deployment-env-secret.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-24T14:38:13.327Z"
+ },
+ "dynamic-sidebar-layout:pinnables": {
+  "filePath": "components/generated/layout-registry.tsx",
+  "componentName": "Sidebar",
+  "ms": 9751.397667000001,
+  "tools": [
+   "Read",
+   "Grep"
+  ],
+  "turns": 4,
+  "cost": 0.08566199999999999,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 8289,
+   "cache_read_input_tokens": 57770,
+   "output_tokens": 389,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8289,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 116,
+     "cache_read_input_tokens": 32277,
+     "cache_creation_input_tokens": 1505,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1505
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/generated/layout-registry.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-24T14:38:15.401Z"
+ },
+ "dynamic-sidebar-layout:no-tool": {
+  "filePath": "components/generated/layout-registry.tsx",
+  "componentName": "Sidebar",
+  "ms": 11712.563166,
+  "tools": [
+   "Grep",
+   "Glob",
+   "Read",
+   "Grep",
+   "Read"
+  ],
+  "turns": 7,
+  "cost": 0.10795539999999999,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 9481,
+   "cache_read_input_tokens": 88717,
+   "output_tokens": 717,
+   "output_tokens_details": {
+    "thinking_tokens": 67
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9481,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 184,
+     "cache_read_input_tokens": 32040,
+     "cache_creation_input_tokens": 2934,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2934
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/generated/layout-registry.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:18.223Z"
+ },
+ "factory-url-field:pinnables": {
+  "filePath": "lib/create-field.tsx",
+  "componentName": "Field",
+  "ms": 8231.238041,
+  "tools": [
+   "Grep",
+   "Read"
+  ],
+  "turns": 4,
+  "cost": 0.08078679999999999,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7807,
+   "cache_read_input_tokens": 57874,
+   "output_tokens": 337,
+   "output_tokens_details": {
+    "thinking_tokens": 59
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7807,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 109,
+     "cache_read_input_tokens": 32381,
+     "cache_creation_input_tokens": 919,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 919
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-field.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-24T14:38:21.560Z"
+ },
+ "generic-sidebar-link:pinnables": {
+  "filePath": "components/navigation/drawer-entry.tsx",
+  "componentName": "DrawerEntry",
+  "ms": 8090.056333,
+  "tools": [
+   "Grep",
+   "Read"
+  ],
+  "turns": 4,
+  "cost": 0.0785626,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7536,
+   "cache_read_input_tokens": 57793,
+   "output_tokens": 335,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7536,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 120,
+     "cache_read_input_tokens": 32300,
+     "cache_creation_input_tokens": 729,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 729
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/navigation/drawer-entry.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-24T14:38:23.518Z"
+ },
+ "factory-url-field:no-tool": {
+  "filePath": "lib/create-field.tsx",
+  "componentName": "createField",
+  "ms": 11534.944916,
+  "tools": [
+   "Grep",
+   "Read",
+   "Grep"
+  ],
+  "turns": 5,
+  "cost": 0.0881604,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 7191,
+   "cache_read_input_tokens": 88142,
+   "output_tokens": 649,
+   "output_tokens_details": {
+    "thinking_tokens": 210
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7191,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 221,
+     "cache_read_input_tokens": 31475,
+     "cache_creation_input_tokens": 1209,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1209
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-field.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:24.762Z"
+ },
+ "inline-list-first-item:pinnables": {
+  "filePath": "components/mixed/inline-list.tsx",
+  "componentName": "InlineList",
+  "ms": 6257.442625,
+  "tools": [
+   "Grep",
+   "Glob"
+  ],
+  "turns": 4,
+  "cost": 0.1266822,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 13602,
+   "cache_read_input_tokens": 57151,
+   "output_tokens": 321,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13602,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 115,
+     "cache_read_input_tokens": 31166,
+     "cache_creation_input_tokens": 8421,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 8421
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/mixed/inline-list.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:29.776Z"
+ },
+ "generic-sidebar-link:no-tool": {
+  "filePath": "components/navigation/drawer-entry.tsx",
+  "componentName": "DrawerEntry",
+  "ms": 11817.138000000003,
+  "tools": [
+   "Bash",
+   "Grep",
+   "Bash"
+  ],
+  "turns": 5,
+  "cost": 0.10422719999999999,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 9046,
+   "cache_read_input_tokens": 88376,
+   "output_tokens": 708,
+   "output_tokens_details": {
+    "thinking_tokens": 38
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9046,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 120,
+     "cache_read_input_tokens": 31694,
+     "cache_creation_input_tokens": 2845,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2845
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/navigation/drawer-entry.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:30.041Z"
+ },
+ "polymorphic-input:pinnables": {
+  "filePath": "components/polymorphic/polymorphic-input.tsx",
+  "componentName": "PolymorphicInput",
+  "ms": 5732.952042000001,
+  "tools": [
+   "Read",
+   "Grep"
+  ],
+  "turns": 4,
+  "cost": 0.08333380000000001,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 8122,
+   "cache_read_input_tokens": 57809,
+   "output_tokens": 339,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 8122,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 124,
+     "cache_read_input_tokens": 32316,
+     "cache_creation_input_tokens": 1299,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1299
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/polymorphic/polymorphic-input.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-24T14:38:30.508Z"
+ },
+ "inline-list-first-item:no-tool": {
+  "filePath": "components/mixed/inline-list.tsx",
+  "componentName": "InlineList",
+  "ms": 9380.483792000003,
+  "tools": [
+   "Grep",
+   "Grep",
+   "Read",
+   "Read"
+  ],
+  "turns": 6,
+  "cost": 0.15397940000000002,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 15268,
+   "cache_read_input_tokens": 95957,
+   "output_tokens": 631,
+   "output_tokens_details": {
+    "thinking_tokens": 23
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 15268,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 115,
+     "cache_read_input_tokens": 39302,
+     "cache_creation_input_tokens": 1459,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1459
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/mixed/inline-list.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:30.942Z"
+ },
+ "sibling-away-indicator:no-tool": {
+  "filePath": "components/feedback/status-indicators.tsx",
+  "componentName": "AwayIndicator",
+  "ms": 6024.854208000004,
+  "tools": [
+   "Grep",
+   "Glob"
+  ],
+  "turns": 4,
+  "cost": 0.0646222,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 6024,
+   "cache_read_input_tokens": 56671,
+   "output_tokens": 254,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6024,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 119,
+     "cache_read_input_tokens": 31178,
+     "cache_creation_input_tokens": 339,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 339
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/feedback/status-indicators.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:36.067Z"
+ },
+ "polymorphic-input:no-tool": {
+  "filePath": "components/polymorphic/polymorphic-input.tsx",
+  "componentName": "PolymorphicInput",
+  "ms": 6849.038582999994,
+  "tools": [
+   "Grep",
+   "Grep"
+  ],
+  "turns": 4,
+  "cost": 0.0925282,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 9117,
+   "cache_read_input_tokens": 56681,
+   "output_tokens": 412,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9117,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 124,
+     "cache_read_input_tokens": 31188,
+     "cache_creation_input_tokens": 3422,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3422
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/polymorphic/polymorphic-input.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:36.626Z"
+ },
+ "sibling-away-indicator:pinnables": {
+  "filePath": "components/feedback/status-indicators.tsx",
+  "componentName": "AwayIndicator",
+  "ms": 7724.6001250000045,
+  "tools": [
+   "Grep"
+  ],
+  "turns": 3,
+  "cost": 0.07420560000000001,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 7109,
+   "cache_read_input_tokens": 57788,
+   "output_tokens": 288,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 7109,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 119,
+     "cache_read_input_tokens": 32295,
+     "cache_creation_input_tokens": 307,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 307
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/feedback/status-indicators.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-24T14:38:38.234Z"
+ },
+ "tracked-styled-card:pinnables": {
+  "filePath": "components/styled/styled-card.tsx",
+  "componentName": "StyledCard",
+  "ms": 8028.228124999994,
+  "tools": [
+   "Read",
+   "Grep"
+  ],
+  "turns": 4,
+  "cost": 0.0920116,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 9109,
+   "cache_read_input_tokens": 58018,
+   "output_tokens": 376,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9109,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 115,
+     "cache_read_input_tokens": 32525,
+     "cache_creation_input_tokens": 2077,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2077
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/styled/styled-card.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-24T14:38:38.971Z"
+ },
+ "tracked-styled-card:no-tool": {
+  "filePath": "components/styled/styled-card.tsx",
+  "componentName": "StyledCard",
+  "ms": 6868.738999999994,
+  "tools": [
+   "Grep",
+   "Grep"
+  ],
+  "turns": 4,
+  "cost": 0.096613,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 9828,
+   "cache_read_input_tokens": 56665,
+   "output_tokens": 332,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 9828,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 115,
+     "cache_read_input_tokens": 31172,
+     "cache_creation_input_tokens": 4149,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4149
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-6",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/styled/styled-card.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-24T14:38:42.937Z"
+ }
+}

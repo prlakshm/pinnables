@@ -1,0 +1,37 @@
+React Bench on Claude Opus 5.5: all 230 never-run cases, 2026-12-24
+Plan and predictions written before any run: test plans/OPUS55-FULL-PROTOCOL.md
+Raw runs, case list, pins, runner, log and analysis script: results/opus55-full/
+
+Setup: React Bench main (dd05c49), Pinnables main (d240850, today's pin text), claude-opus-5-5 through Claude Code
+2.1.323 at its default effort, React Bench's prompt, tools, 120 s limit and one retry. One try per case and arm,
+6 at a time, cases shuffled (seed 20261224), arm order rotated. 460 runs, none lost, no timeouts.
+
+                     right             typical time (wrong = 120 s)   median   tool calls   turns   list price/run
+Claude Code alone    212/230 (92%)     11.0 s (9.9-12.2)              9.3 s    2.6          4.6     $0.093
+with Pinnables       226/230 (98%)      7.2 s (6.7-7.7)               6.2 s    1.4          3.4     $0.085
+
+Time, paired by case: 35% less with Pinnables, 95% range 28 to 41% (ratio 0.652, 0.589-0.716). Range entirely
+below 1, so by the rule written first: less time.
+Right files, paired: 16 cases right only with Pinnables, 2 right only alone. McNemar exact p = 0.0013, so by the
+rule written first: more right files.
+Where both arms were right (210 cases): 8.9 s alone, 6.7 s with Pinnables, 25% less (21 to 30%).
+
+Predictions against results
+1. "Both arms at 95% or more": wrong. Claude Code alone was 92%. Pinnables was not lower: right.
+2. "5 to 20% less time": wrong. It was 35% less.
+3. "Fewer tool calls, about 1.5 against 2.5": right (1.4 against 2.6).
+
+Where Pinnables was wrong (4): two factory components (the pin named the right file, lib/create-display.tsx, and
+the agent still answered app/client-benchmarks.tsx), and two Radix panels whose content the pin places in
+app/client-benchmarks.tsx while React Bench expects the wrapper file.
+Where Claude Code alone was wrong (18): 13 are factory-made components answered as app/client-benchmarks.tsx.
+The 6 cases Pinnables cannot capture ran with no pin text; both arms got all 6 right.
+
+Notes
+- Total list price $40.87. Runs went through the signed-in Claude plan.
+- During roughly runs 40 to 250 a test suite was running on the same Mac (my mistake). Cases and arms are
+  interleaved, so it adds noise to both arms alike rather than favouring one.
+- Not comparable in seconds with the Dec 15 Sonnet 4.6 run (different Claude Code version). The percentages are:
+  Sonnet 4.6, Dec 14 pin text: 81% -> 95% right, 42% less time (36 to 47%).
+  Opus 5.5, today's pin text:  92% -> 98% right, 35% less time (28 to 41%).
+- The 10-case Opus 5.6 trial earlier today showed 11% (range -2 to 22%). Ten cases were too few; it is not used.

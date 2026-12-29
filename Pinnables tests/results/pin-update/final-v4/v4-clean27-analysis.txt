@@ -1,0 +1,48 @@
+recorded: run 1 27 of 27 | run 2 27 of 27 | model {'claude-opus-5-5'}
+
+factory  on file   right 37 of 40 | runs with steps 23 | steps 34 | typical  8.40 s | typical when right  6.77 s | no-step right typical  4.88 s
+         fourth    right 40 of 40 | runs with steps  8 | steps 10 | typical  6.29 s | typical when right  6.29 s | no-step right typical  5.90 s
+title    on file   right 14 of 14 | runs with steps 14 | steps 14 | typical  7.31 s | typical when right  7.31 s | no-step right typical   nan s
+         fourth    right 14 of 14 | runs with steps  0 | steps  0 | typical  4.83 s | typical when right  4.83 s | no-step right typical  4.83 s
+all 27   on file   right 51 of 54 | runs with steps 37 | steps 48 | typical  8.10 s | typical when right  6.92 s | no-step right typical  4.88 s
+         fourth    right 54 of 54 | runs with steps  8 | steps 10 | typical  5.87 s | typical when right  5.87 s | no-step right typical  5.55 s
+
+pins with fewer step-runs than on file 18, more 2, same 7 | exact two-sided p = 0.0004 | steps in both runs before and in neither now: 13; the reverse: 0
+
+pin                          steps on file [v2, v3] -> fourth [run 1, run 2]     right before -> now
+  composed-metric-row          [1, 1] -> [0, 0]     yy -> yy
+  factory-avg-session          [1, 3] -> [1, 1]     yN -> yy   <--  
+  factory-conversion-rate      [1, 2] -> [0, 0]     yy -> yy
+  factory-cpu-card             [2, 0] -> [0, 0]     yy -> yy
+  factory-details-tab          [1, 0] -> [0, 0]     yy -> yy
+  factory-disk-card            [2, 1] -> [0, 1]     yN -> yy   <--  
+  factory-history-tab          [0, 0] -> [0, 0]     yy -> yy
+  factory-info-alert           [0, 0] -> [0, 0]     yy -> yy
+  factory-logs-tab             [0, 0] -> [0, 0]     yy -> yy
+  factory-memory-card          [0, 1] -> [0, 1]     yy -> yy
+  factory-notes-field          [3, 1] -> [0, 0]     yy -> yy
+  factory-priority-badge       [0, 0] -> [0, 2]     yy -> yy
+  factory-revenue-widget       [2, 1] -> [0, 2]     yy -> yy
+  factory-search-field         [0, 0] -> [0, 0]     yy -> yy
+  factory-settings-tab         [0, 0] -> [0, 0]     yy -> yy
+  factory-success-alert        [0, 0] -> [0, 1]     yy -> yy
+  factory-throughput-card      [1, 1] -> [0, 0]     Ny -> yy   <--  
+  factory-total-sales          [1, 1] -> [0, 0]     yy -> yy
+  factory-url-field            [1, 3] -> [0, 0]     yy -> yy
+  factory-users-widget         [1, 1] -> [0, 1]     yy -> yy
+  factory-warning-alert        [1, 2] -> [0, 0]     yy -> yy
+  hoc-analytics-tracked-form   [1, 1] -> [0, 0]     yy -> yy
+  polymorphic-button           [1, 1] -> [0, 0]     yy -> yy
+  polymorphic-input            [1, 1] -> [0, 0]     yy -> yy
+  polymorphic-list             [1, 1] -> [0, 0]     yy -> yy
+  russian-doll-button          [1, 1] -> [0, 0]     yy -> yy
+  suspense-lazy-content        [1, 1] -> [0, 0]     yy -> yy
+
+The 230 put together (Claude Code alone: 212 right, typical 11.00 s)
+  third version, as run:        right 226, typical 5.03 s, no-step 193, 54% less time than alone
+  fourth, 203 on file + run 1: right 228, typical 4.79 s, no-step 210, 56% less time than alone (52 to 61)
+  fourth, 203 on file + run 2: right 228, typical 4.83 s, no-step 204, 56% less time than alone (51 to 61)
+  fourth, both runs averaged on the 27: typical 4.81 s, 56% less time than alone
+
+wrong in the fourth version: []
+usd counted: 3.31

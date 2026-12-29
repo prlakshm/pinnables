@@ -1,0 +1,634 @@
+diff --git a/packages/extension/src/background/index.ts b/packages/extension/src/background/index.ts
+index f6c7c41..fe76df4 100644
+--- a/packages/extension/src/background/index.ts
++++ b/packages/extension/src/background/index.ts
+@@ -663,6 +663,7 @@ const handlers: Handlers = {
+           components: element.components ?? [],
+           projectRoot: element.projectRoot ?? existing.projectRoot ?? null,
+           usedIn: element.usedIn,
++          filledFrom: element.filledFrom ?? null,
+           styledBy: element.styledBy ?? [],
+           sourceCount: element.sourceCount,
+           variedColors: element.variedColors,
+@@ -734,6 +735,7 @@ const handlers: Handlers = {
+         components: element.components ?? [],
+         projectRoot: element.projectRoot ?? null,
+         usedIn: element.usedIn,
++        filledFrom: element.filledFrom ?? null,
+         styledBy: element.styledBy ?? [],
+         sourceCount: element.sourceCount,
+         variedColors: element.variedColors,
+@@ -883,6 +885,7 @@ const handlers: Handlers = {
+         components: [],
+         projectRoot: null,
+         usedIn: [],
++        filledFrom: null,
+         styledBy: [],
+         sourceCount: 1,
+         variedColors: [],
+diff --git a/packages/extension/src/lib/capture.ts b/packages/extension/src/lib/capture.ts
+index 513c149..42c53e4 100644
+--- a/packages/extension/src/lib/capture.ts
++++ b/packages/extension/src/lib/capture.ts
+@@ -111,8 +111,13 @@ const MAX_COMPONENTS = 6;
+ export interface ComponentFrame {
+   name: string;
+   source: string;
++  /** The function this component is defined inside (`createCard`), when it is. */
++  within?: string;
+ }
+ 
++/** A function's name and nothing else: the page wrote it, and a pin goes into a prompt. */
++const IDENTIFIER = /^[A-Za-z_$][\w$]{0,79}$/;
++
+ export interface PageAnswer {
+   /** Innermost first, each with the file it is defined in. */
+   components: ComponentFrame[];
+@@ -120,6 +125,8 @@ export interface PageAnswer {
+   root: string | null;
+   /** The lines that wrote this element's components and ancestors, nearest first, one per file. */
+   usedIn: string[];
++  /** The line that wrote this element's contents, when another file did. */
++  filledFrom: string | null;
+ }
+ 
+ /**
+@@ -135,14 +142,14 @@ export interface PageAnswer {
+  * changes.
+  */
+ export function askPage(el: Element): PageAnswer {
+-  const none: PageAnswer = { components: [], root: null, usedIn: [] };
++  const none: PageAnswer = { components: [], root: null, usedIn: [], filledFrom: null };
+   try {
+     el.removeAttribute(COMPONENTS_ATTR);
+     el.dispatchEvent(new CustomEvent(COMPONENTS_REQUEST));
+     const raw = el.getAttribute(COMPONENTS_ATTR);
+     el.removeAttribute(COMPONENTS_ATTR);
+     if (!raw) return none;
+-    const parsed = JSON.parse(raw) as { components?: unknown; root?: unknown; usedIn?: unknown } | null;
++    const parsed = JSON.parse(raw) as { components?: unknown; root?: unknown; usedIn?: unknown; filledFrom?: unknown } | null;
+     if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.components)) return none;
+     const components = parsed.components
+       .filter(
+@@ -153,13 +160,19 @@ export function askPage(el: Element): PageAnswer {
+           typeof (frame as ComponentFrame).source === "string",
+       )
+       .slice(0, MAX_COMPONENTS)
+-      .map((frame) => ({ name: frame.name.slice(0, 80), source: frame.source.slice(0, 240) }));
++      .map((frame) => ({
++        name: frame.name.slice(0, 80),
++        source: frame.source.slice(0, 240),
++        ...(typeof frame.within === "string" && IDENTIFIER.test(frame.within) ? { within: frame.within } : {}),
++      }));
+     const root = typeof parsed.root === "string" && parsed.root.length > 0 ? parsed.root.slice(0, 1024) : null;
+     const usedIn = (Array.isArray(parsed.usedIn) ? parsed.usedIn : [])
+       .filter((line): line is string => typeof line === "string" && line.length > 0)
+       .slice(0, MAX_USED_IN)
+       .map((line) => line.slice(0, 240));
+-    return { components, root, usedIn };
++    const filledFrom =
++      typeof parsed.filledFrom === "string" && parsed.filledFrom.length > 0 ? parsed.filledFrom.slice(0, 240) : null;
++    return { components, root, usedIn, filledFrom };
+   } catch {
+     return none;
+   }
+@@ -471,8 +484,25 @@ export function findVariedColors(copies: Element[]): string[] {
+   });
+ }
+ 
+-export function findComponentName(el: Element): string | null {
+-  const stamped = el.closest("[data-pin-component]")?.getAttribute("data-pin-component");
++/**
++ * The component this element is written in.
++ *
++ * The plugin stamps the name beside the line. An element with a line and no
++ * name used to take the nearest name above it, and that is its parent's: a
++ * button was called by its layout's name, beside a line in the button's own
++ * file. A name is only worth having when it is from the file the line is in:
++ * the element's own, a parent's stamped in that file, or the component of
++ * that file that React says rendered it. Failing those, none.
++ */
++export function findComponentName(el: Element, components: ComponentFrame[] = []): string | null {
++  const named = el.closest("[data-pin-component]");
++  const stamped = named?.getAttribute("data-pin-component");
++  const placed = el.closest("[data-pin-source]");
++  if (stamped && placed) {
++    const file = fileOf(placed.getAttribute("data-pin-source"));
++    if (named === placed || fileOf(named?.getAttribute("data-pin-source")) === file) return stamped;
++    return components.find((frame) => fileOf(frame.source) === file)?.name || null;
++  }
+   if (stamped) return stamped;
+ 
+   let fiber = findFiber(el);
+@@ -752,11 +782,12 @@ export function measureElement(el: Element): CapturedElement {
+     classList: Array.from(el.classList),
+     elementText: truncate(el.textContent ?? "", 120),
+     elementLabel: describeElement(el),
+-    componentName: findComponentName(el),
++    componentName: findComponentName(el, page.components),
+     sourceFile: findSourceFile(el),
+     components: page.components,
+     projectRoot: page.root,
+     usedIn: usedInFor(el, page),
++    filledFrom: page.filledFrom,
+     styledBy: findStyleRules(el, page.root),
+     sourceCount: copies.length,
+     variedColors: findVariedColors(copies),
+diff --git a/packages/extension/src/lib/messages.ts b/packages/extension/src/lib/messages.ts
+index ef2349f..3c793b5 100644
+--- a/packages/extension/src/lib/messages.ts
++++ b/packages/extension/src/lib/messages.ts
+@@ -31,12 +31,13 @@ export interface CapturedElement {
+   componentName: string | null;
+   sourceFile: string | null;
+   /** See `PinSchema`. Innermost first; empty without the page helper. */
+-  components: Array<{ name: string; source: string }>;
++  components: Array<{ name: string; source: string; within?: string }>;
+   /** The project's absolute path, when the build plugin recorded one. */
+   projectRoot: string | null;
+   /** See `PinSchema` for what these tell the agent. */
+   styledBy: Array<{ file: string; selector: string; depth: number; alsoStyles?: string[]; utility?: boolean }>;
+   usedIn: string[];
++  filledFrom: string | null;
+   sourceCount: number;
+   variedColors: string[];
+   computedStyles: Record<string, string>;
+diff --git a/packages/extension/src/lib/page-helper.ts b/packages/extension/src/lib/page-helper.ts
+index 83fc71a..08d1fbb 100644
+--- a/packages/extension/src/lib/page-helper.ts
++++ b/packages/extension/src/lib/page-helper.ts
+@@ -8,11 +8,12 @@
+  * that div with its own file, and nothing in the DOM says who the caller was.
+  *
+  * So the worker injects this function into the page world
+- * (`chrome.scripting.executeScript` with `world: "MAIN"`), where it answers a
+- * two questions: which components, each with the file it is defined in,
+- * rendered this element, and which lines wrote it and its ancestors, so the
++ * (`chrome.scripting.executeScript` with `world: "MAIN"`), where it answers
++ * three questions: which components, each with the file it is defined in,
++ * rendered this element; which lines wrote it and its ancestors, so the
+  * agent can open the file where this copy is used, even when that file
+- * draws no DOM of its own around it. The question
++ * draws no DOM of its own around it; and, when the element only wraps what
++ * another file wrote, which line wrote that. The question
+  * arrives as a DOM event and the answer goes back as an attribute, because the
+  * DOM is the one thing both worlds share. `askPage` in capture.ts asks, reads
+  * and removes it in one task.
+@@ -33,7 +34,8 @@ export function installPageHelper(): void {
+   flagged.__pinnablesPageHelper = true;
+ 
+   type Fiber = { return?: Fiber | null; type?: unknown; elementType?: unknown; memoizedProps?: unknown };
+-  type Tag = { source?: unknown; name?: unknown };
++  type Tag = { source?: unknown; name?: unknown; within?: unknown };
++  type Found = { name: string; source: string; within?: string };
+   type Tags = WeakMap<object, Tag>;
+ 
+   const fiberOf = (el: Element): Fiber | null => {
+@@ -54,22 +56,69 @@ export function installPageHelper(): void {
+   // Contexts sit in the tree like components but render nothing of their own.
+   const NOT_COMPONENTS = new Set([Symbol.for("react.context"), Symbol.for("react.provider"), Symbol.for("react.consumer")]);
+ 
+-  const tagOf = (tags: Tags, candidate: unknown): { name: string; source: string } | null => {
++  const tagOf = (tags: Tags, candidate: unknown): Found | null => {
+     if (!candidate || (typeof candidate !== "function" && typeof candidate !== "object")) return null;
+     if (NOT_COMPONENTS.has((candidate as { $$typeof?: symbol }).$$typeof as symbol)) return null;
+     const tag = tags.get(candidate as object);
+     if (!tag || typeof tag.source !== "string") return null;
+-    return { name: typeof tag.name === "string" ? tag.name : "", source: tag.source };
++    const found: Found = { name: typeof tag.name === "string" ? tag.name : "", source: tag.source };
++    // The function a component is defined inside, when the plugin saw one.
++    if (typeof tag.within === "string") found.within = tag.within;
++    return found;
+   };
+ 
+   const fileOf = (source: string | undefined): string | undefined => source?.replace(/:\d+$/, "");
+ 
++  const propsOf = (value: unknown): Record<string, unknown> | null => {
++    const props = value && typeof value === "object" ? (value as { props?: unknown; memoizedProps?: unknown }) : null;
++    const held = props?.memoizedProps ?? props?.props;
++    return held && typeof held === "object" ? (held as Record<string, unknown>) : null;
++  };
++  const isText = (value: unknown): boolean => (typeof value === "string" && value.trim() !== "") || typeof value === "number";
++
++  // The lines that wrote the elements in `content`. JSX stamps each one, so an
++  // element handed in by a caller still carries the caller's line. Fragments
++  // carry none, so what is in them answers instead.
++  const writtenAt = (content: unknown, into: string[], depth = 0): string[] => {
++    if (depth > 4 || into.length > 20) return into;
++    if (Array.isArray(content)) {
++      for (const piece of content.slice(0, 20)) writtenAt(piece, into, depth + 1);
++      return into;
++    }
++    const props = propsOf(content);
++    if (!props) return into;
++    if (typeof props[SOURCE_ATTR] === "string") into.push(props[SOURCE_ATTR] as string);
++    else writtenAt(props.children, into, depth + 1);
++    return into;
++  };
++
++  // The line that wrote what is inside a wrapper, or null when the element
++  // writes any of it itself. Only a file that uses the element counts: a list
++  // rendered on the server holds its items' own insides, and those are not a
++  // caller's. Text says nothing either way, so it is left to "used in".
++  const filledFromOf = (el: Element, host: Fiber | null): string | null => {
++    const own = fileOf(el.getAttribute(SOURCE_ATTR) ?? undefined);
++    const content = propsOf(host)?.children;
++    if (!own || !content) return null;
++    // Text beside the elements in the wrapper's own list is the wrapper's.
++    if (Array.isArray(content) && content.some(isText)) return null;
++    const lines = writtenAt(content, []);
++    if (lines.length === 0 || lines.some((line) => fileOf(line) === own)) return null;
++    const file = fileOf(lines[0]);
++    let fiber = host?.return ?? null;
++    for (let hops = 0; fiber && hops < MAX_HOPS; hops += 1, fiber = fiber.return ?? null) {
++      const stamp = propsOf(fiber)?.[SOURCE_ATTR];
++      if (typeof stamp === "string" && fileOf(stamp) === file) return lines[0];
++    }
++    return null;
++  };
++
+   document.addEventListener(
+     REQUEST_EVENT,
+     (event) => {
+       const el = event.target;
+       if (!(el instanceof Element)) return;
+-      const found: Array<{ name: string; source: string }> = [];
++      const found: Found[] = [];
+       // The plugin stamps component elements as well as DOM ones, and React
+       // keeps each stamp in the props of the fiber it wrote. A component's
+       // stamp is the line that used it: `<Button>New order</Button>` in the
+@@ -79,7 +128,8 @@ export function installPageHelper(): void {
+       const seen = new Set([fileOf(el.closest(`[${SOURCE_ATTR}]`)?.getAttribute(SOURCE_ATTR) ?? undefined)]);
+       // Read on every request: modules loaded after the helper add to it.
+       const tags = (globalThis as unknown as Record<symbol, Tags | undefined>)[TAGS_KEY];
+-      let fiber = fiberOf(el);
++      const host = fiberOf(el);
++      let fiber = host;
+       for (let hops = 0; fiber && hops < MAX_HOPS && ((tags && found.length < MAX_COMPONENTS) || usedIn.length < MAX_USED_IN); hops += 1) {
+         // memo() keeps its tag on elementType; everything else has it on type.
+         const tag = tags ? (tagOf(tags, fiber.elementType) ?? tagOf(tags, fiber.type)) : null;
+@@ -96,7 +146,7 @@ export function installPageHelper(): void {
+         fiber = fiber.return ?? null;
+       }
+       const root = (globalThis as unknown as Record<symbol, unknown>)[ROOT_KEY];
+-      el.setAttribute(ANSWER_ATTR, JSON.stringify({ components: found, root: typeof root === "string" ? root : null, usedIn }));
++      el.setAttribute(ANSWER_ATTR, JSON.stringify({ components: found, root: typeof root === "string" ? root : null, usedIn, filledFrom: filledFromOf(el, host) }));
+     },
+     true,
+   );
+diff --git a/packages/shared/src/render.ts b/packages/shared/src/render.ts
+index 167ac42..77745cb 100644
+--- a/packages/shared/src/render.ts
++++ b/packages/shared/src/render.ts
+@@ -30,6 +30,7 @@ export function renderBoardManifest(
+   lines.push("", "## Pins", "");
+   for (const pin of pins) {
+     lines.push(`### ${pin.id} — ${describePin(pin)}  [${pin.status}]`);
++    const { source } = written(pin);
+     lines.push(
+       `route \`${pin.route}\` · ${pin.viewport.width}×${pin.viewport.height}` +
+         (pin.captureState && pin.captureState !== "default" ? ` · state: ${pin.captureState}` : ""),
+@@ -39,8 +40,8 @@ export function renderBoardManifest(
+       // area, so the screenshot is the specification and the agent has to look.
+       lines.push(`region · ${describeDrawings(pin.drawings) || "no marks"} · see screenshot`);
+     } else {
+-      const files = pin.sourceFile ? [] : (pageFiles[pin.id] ?? []);
+-      if (pin.sourceFile) lines.push(`source \`${locate(pin, pin.sourceFile, project)}\``);
++      const files = source ? [] : (pageFiles[pin.id] ?? []);
++      if (source) lines.push(`source \`${locate(pin, source, project)}\``);
+       else if (files.length === 0) lines.push("source unresolved");
+       else lines.push(`source ${files.map((file) => `\`${file}\``).join(" or ")} (plain HTML page, no line known)`);
+     }
+@@ -210,8 +211,21 @@ export function renderPinContext(
+         "closest thing here to a target.",
+     );
+   } else {
+-    if (pin.sourceFile || pageFiles.length === 0) {
+-      lines.push(`source      ${pin.sourceFile ? locate(pin, pin.sourceFile, project) : "unresolved"}`);
++    const { source, wrapper, component } = written(pin);
++    if (source || pageFiles.length === 0) {
++      lines.push(`source      ${source ? locate(pin, source, project) : "unresolved"}`);
++      if (wrapper) {
++        lines.push(
++          `wrapper     ${locate(pin, wrapper, project)}   ` +
++            `(${pin.componentName ? `${pin.componentName}: ` : ""}shared, and it draws only the outer tag; ` +
++            "what is inside this element is written at the source line)",
++        );
++      } else if (pin.sourceFile && pin.filledFrom) {
++        lines.push(
++          `filled from ${locate(pin, pin.filledFrom, project)}   ` +
++            "(source draws the element; what is inside it is written in this file)",
++        );
++      }
+     } else {
+       // No stamp means no line, but the markup is in this pin and in that file.
+       const note =
+@@ -227,7 +241,15 @@ export function renderPinContext(
+       const width = Math.max(...components.map((frame) => frame.name.length));
+       components.forEach((frame, index) => {
+         const label = index === 0 ? "rendered by " : "            ";
+-        lines.push(`${label}${frame.name.padEnd(width)}  ${locate(pin, frame.source, project)}`);
++        // A component made inside a function has a plain name (`Card`) and
++        // the name people use is the function's (`createCard`). Said once, on
++        // the row for the component that drew this element. A board can come
++        // from disk, so only a function's name is ever printed here.
++        const within = index === 0 && frame.within && /^[A-Za-z_$][\w$]{0,79}$/.test(frame.within) ? frame.within : null;
++        lines.push(
++          `${label}${frame.name.padEnd(width)}  ${locate(pin, frame.source, project)}` +
++            (within ? `   (defined inside ${within}())` : ""),
++        );
+       });
+     }
+     // Boards reach here from disk and from older extensions, so both may be absent.
+@@ -236,6 +258,11 @@ export function renderPinContext(
+     if (usedIn.length > 0) {
+       lines.push(`used in     ${usedIn.map((line) => locate(pin, line, project)).join(" · ")}   (nearest first)`);
+     }
++    // Said outright because agents otherwise spend a step searching for the
++    // component to confirm a line the build wrote.
++    if (pin.sourceFile) {
++      lines.push("paths       recorded by the build, so they are exact: no need to search for them or confirm them");
++    }
+     // Grouped by file so the agent sees which stylesheets to open with the source.
+     const byFile = new Map<string, string[]>();
+     for (const rule of pin.styledBy ?? []) {
+@@ -261,14 +288,16 @@ export function renderPinContext(
+           `utility classes in className (${utility.selector}): no stylesheet rule to edit`,
+       );
+     }
+-    if (copies > 1) lines.push(`copies      ${copies} elements on this page share that source line`);
++    if (copies > 1) {
++      lines.push(`copies      ${copies} elements on this page share ${wrapper ? "the wrapper's line" : "that source line"}`);
++    }
+     if (copies > 1) {
+       const varied = pin.variedColors ?? [];
+       lines.push(`colors      ${varied.length > 0 ? `copies differ in ${varied.join(", ")}` : "the same on every copy"}`);
+     }
+-    lines.push(`component   ${pin.componentName ?? "unknown"}`);
++    lines.push(`component   ${component ?? "unknown"}`);
+     // Only worth a line when the two differ — otherwise it repeats itself.
+-    if (pin.name?.trim() && pin.name.trim() !== pin.componentName) {
++    if (pin.name?.trim() && pin.name.trim() !== component) {
+       lines.push(`called      ${pin.name.trim()}   (the user's name for it)`);
+     }
+     lines.push(`selector    ${pin.selector}`);
+@@ -333,12 +362,34 @@ export function renderPinContext(
+  */
+ function describePin(pin: Pin): string {
+   if (pin.kind === "region") return pin.elementText.trim() || "marked region";
+-  const code = pin.componentName ?? pin.elementText.trim().slice(0, 40);
++  const code = written(pin).component ?? pin.elementText.trim().slice(0, 40);
+   const given = pin.name?.trim();
+   if (given && code && given !== code) return `${given} (${code})`;
+   return given || code || pin.selector;
+ }
+ 
+ function sourceSuffix(pin: Pin): string {
+-  return pin.sourceFile ? ` \`${pin.sourceFile}\`` : "";
++  const { source } = written(pin);
++  return source ? ` \`${source}\`` : "";
++}
++
++/**
++ * The line to open for a pin, and the component to call it by.
++ *
++ * Almost always the line that drew the element. The exception is a shared
++ * wrapper: `<div>{children}</div>` drawn for five different callers is the
++ * source of five elements and says which of them this is for none. What sets
++ * this one apart is what was put inside it, and the build stamped that too
++ * (`filledFrom`). So that line leads, and the wrapper is named beside it as the
++ * place to change all five. A wrapper that draws one element identifies it
++ * well enough, and stays the source.
++ */
++function written(pin: Pin): { source: string | null; wrapper: string | null; component: string | null } {
++  const shared = (pin.sourceCount ?? 1) > 1;
++  if (!pin.sourceFile || !pin.filledFrom || !shared) {
++    return { source: pin.sourceFile, wrapper: null, component: pin.componentName };
++  }
++  const file = pin.filledFrom.replace(/:\d+$/, "");
++  const author = (pin.components ?? []).find((frame) => frame.source.replace(/:\d+$/, "") === file);
++  return { source: pin.filledFrom, wrapper: pin.sourceFile, component: author?.name || pin.componentName };
+ }
+diff --git a/packages/shared/src/schema.ts b/packages/shared/src/schema.ts
+index 07ce2a4..38dd212 100644
+--- a/packages/shared/src/schema.ts
++++ b/packages/shared/src/schema.ts
+@@ -233,13 +233,19 @@ export const PinSchema = z.object({
+    * place to change one use's words. Empty on pins written before this existed.
+    */
+   usedIn: z.array(z.string()).default([]),
++  /**
++   * When the source line only wraps contents written in another file, the line
++   * that wrote them. Null when the element writes its own, without React or the
++   * build plugin, and on pins written before this existed.
++   */
++  filledFrom: z.string().nullable().default(null),
+   /**
+    * The React components that rendered this element, innermost first, each
+    * with the file and line it is defined in. When the source line is inside a
+    * wrapper, the component the user means is one of these. Empty for pages
+    * without React or the build plugin, and on pins written before this existed.
+    */
+-  components: z.array(z.object({ name: z.string(), source: z.string() })).default([]),
++  components: z.array(z.object({ name: z.string(), source: z.string(), within: z.string().optional() })).default([]),
+   /**
+    * Stylesheet rules that style this element (depth 0) and the two elements
+    * above it, nearest first, each with the file it is written in. A style
+diff --git a/packages/vite-plugin/src/index.ts b/packages/vite-plugin/src/index.ts
+index abd77d6..bcb6315 100644
+--- a/packages/vite-plugin/src/index.ts
++++ b/packages/vite-plugin/src/index.ts
+@@ -96,10 +96,10 @@ function helperSource(projectRoot: string | undefined): string {
+     ? `var r = Symbol.for("${ROOT_KEY}"); if (!globalThis[r]) globalThis[r] = ${JSON.stringify(projectRoot)}; `
+     : "";
+   return (
+-    `function ${TAG_HELPER}(c, s, n) { try { ${recordRoot}` +
++    `function ${TAG_HELPER}(c, s, n, w) { try { ${recordRoot}` +
+     `if (typeof c === "function" || (typeof c === "object" && c !== null && "$$typeof" in c)) { ` +
+     `var k = Symbol.for("${TAGS_KEY}"); var m = globalThis[k] || (globalThis[k] = new WeakMap()); ` +
+-    `if (!m.has(c)) m.set(c, { source: s, name: n }); } } catch (_) {} }`
++    `if (!m.has(c)) m.set(c, w ? { source: s, name: n, within: w } : { source: s, name: n }); } } catch (_) {} }`
+   );
+ }
+ 
+@@ -182,8 +182,9 @@ export function stamp(code: string, relativePath: string, projectRoot?: string):
+           text:
+             names
+               .map(
+-                ({ name, line }) =>
+-                  `;${TAG_HELPER}(${name}, ${JSON.stringify(`${relativePath}:${line}`)}, ${JSON.stringify(name)})`,
++                ({ name, line, within }) =>
++                  `;${TAG_HELPER}(${name}, ${JSON.stringify(`${relativePath}:${line}`)}, ${JSON.stringify(name)}` +
++                  `${within ? `, ${JSON.stringify(within)}` : ""})`,
+               )
+               .join("") + ";",
+         });
+@@ -254,17 +255,21 @@ function isInStatementList(node: ts.Node): boolean {
+  * template (`styled.button\`...\``). An identifier or property access on the
+  * right is an alias for a component defined elsewhere and is left alone.
+  */
+-function definedComponents(node: ts.Node, source: ts.SourceFile): Array<{ name: string; line: number }> {
++function definedComponents(
++  node: ts.Node,
++  source: ts.SourceFile,
++): Array<{ name: string; line: number; within: string | null }> {
+   const lineOf = (n: ts.Node) => source.getLineAndCharacterOfPosition(n.getStart(source)).line + 1;
++  const within = definedInside(node, source);
+ 
+   if ((ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) && node.name) {
+     if ((ts.isFunctionDeclaration(node) && !node.body) || isAmbient(node)) return [];
+     const name = node.name.getText(source);
+-    return isComponentName(name) ? [{ name, line: lineOf(node.name) }] : [];
++    return isComponentName(name) ? [{ name, line: lineOf(node.name), within }] : [];
+   }
+ 
+   if (ts.isVariableStatement(node) && !isAmbient(node)) {
+-    const found: Array<{ name: string; line: number }> = [];
++    const found: Array<{ name: string; line: number; within: string | null }> = [];
+     for (const declaration of node.declarationList.declarations) {
+       if (!ts.isIdentifier(declaration.name) || !declaration.initializer) continue;
+       const name = declaration.name.getText(source);
+@@ -279,7 +284,7 @@ function definedComponents(node: ts.Node, source: ts.SourceFile): Array<{ name:
+         ts.isCallExpression(value) ||
+         ts.isTaggedTemplateExpression(value)
+       ) {
+-        found.push({ name, line: lineOf(declaration.name) });
++        found.push({ name, line: lineOf(declaration.name), within });
+       }
+     }
+     return found;
+@@ -288,6 +293,26 @@ function definedComponents(node: ts.Node, source: ts.SourceFile): Array<{ name:
+   return [];
+ }
+ 
++/**
++ * The named function a definition sits inside, or null at the top of a file.
++ *
++ * `createCard()` hands back a component called `Card`; a higher-order
++ * `withTracking()` hands back `WithTracking`. The inner name is the one React
++ * knows, and the outer one is the one people say and search for, so the tag
++ * keeps both.
++ */
++function definedInside(node: ts.Node, source: ts.SourceFile): string | null {
++  for (let current = node.parent; current; current = current.parent) {
++    if (ts.isFunctionDeclaration(current) && current.name) return current.name.getText(source);
++    if (ts.isArrowFunction(current) || ts.isFunctionExpression(current)) {
++      const name =
++        ts.isFunctionExpression(current) && current.name ? current.name.getText(source) : assignedName(current, source);
++      if (name) return name;
++    }
++  }
++  return null;
++}
++
+ /** `(x)`, `x as T`, `x satisfies T`, `x!` — the value underneath. */
+ function unwrap(expression: ts.Expression): ts.Expression {
+   let current = expression;
+@@ -354,15 +379,14 @@ function enclosingComponent(node: ts.Node, source: ts.SourceFile): string | null
+     }
+ 
+     // `const Card = () => …` and `const Card = function () {…}` both land here,
+-    // where the name lives on the declaration rather than the function.
+-    if (
+-      (ts.isArrowFunction(current) || ts.isFunctionExpression(current)) &&
+-      current.parent &&
+-      ts.isVariableDeclaration(current.parent) &&
+-      ts.isIdentifier(current.parent.name)
+-    ) {
+-      const name = current.parent.name.getText(source);
+-      if (isComponentName(name)) return name;
++    // where the name lives on the declaration rather than the function. So does
++    // `const Card = forwardRef(() => …)`: without it the element gets a line
++    // and no name, and a pin borrows the name of whatever is around it.
++    if (ts.isArrowFunction(current) || ts.isFunctionExpression(current)) {
++      // `memo(function Card() {…})` says its own name.
++      const own = ts.isFunctionExpression(current) && current.name ? current.name.getText(source) : null;
++      const name = own && isComponentName(own) ? own : assignedName(current, source);
++      if (name && isComponentName(name)) return name;
+     }
+ 
+     if (ts.isClassDeclaration(current) && current.name) {
+@@ -375,6 +399,38 @@ function enclosingComponent(node: ts.Node, source: ts.SourceFile): string | null
+   return null;
+ }
+ 
++/**
++ * The variable a function ends up in: `const Card = () => …` directly, or
++ * through the calls that wrap it, `const Card = memo(forwardRef(() => …))`.
++ * A hook is not a wrapper: `useMemo(() => <p />)` hands back an element, and
++ * that element belongs to the component the hook is called in. Neither is a
++ * loop: `rows.map((row) => <tr />)` hands back a list.
++ */
++const NOT_A_WRAPPER =
++  /(^|\.)(use[A-Z0-9]\w*|map|flatMap|filter|forEach|reduce|reduceRight|find|findLast|some|every|sort|toSorted|from|then|catch|finally)$/;
++
++function assignedName(fn: ts.Node, source: ts.SourceFile): string | null {
++  let value = fn;
++  while (value.parent) {
++    const parent = value.parent;
++    if (ts.isVariableDeclaration(parent)) {
++      return parent.initializer === value && ts.isIdentifier(parent.name) ? parent.name.getText(source) : null;
++    }
++    const wraps =
++      ts.isParenthesizedExpression(parent) ||
++      ts.isAsExpression(parent) ||
++      ts.isSatisfiesExpression(parent) ||
++      ts.isNonNullExpression(parent) ||
++      ts.isTypeAssertionExpression(parent) ||
++      (ts.isCallExpression(parent) &&
++        parent.arguments.some((argument) => argument === value) &&
++        !NOT_A_WRAPPER.test(parent.expression.getText(source)));
++    if (!wraps) return null;
++    value = parent;
++  }
++  return null;
++}
++
+ function isComponentName(name: string): boolean {
+   return /^[A-Z]/.test(name);
+ }
+diff --git a/tests/prompt-unchanged.test.ts b/tests/prompt-unchanged.test.ts
+index 3bcbfec..5b61539 100644
+--- a/tests/prompt-unchanged.test.ts
++++ b/tests/prompt-unchanged.test.ts
+@@ -75,6 +75,7 @@ source      /work/acme/src/components/StatCard.tsx:12
+ rendered by StatCard   /work/acme/src/components/StatCard.tsx:4
+             Dashboard  /work/acme/src/pages/Dashboard.tsx:9
+ used in     /work/acme/src/pages/Dashboard.tsx:21 · /work/acme/src/App.tsx:8   (nearest first)
++paths       recorded by the build, so they are exact: no need to search for them or confirm them
+ styled by   /work/acme/src/styles/base.css   .big (also styles MiniCard) · .grid (2 up)
+             /work/acme/src/components/StatCard.css   .stat-card (parent)
+ copies      3 elements on this page share that source line
+diff --git a/tests/source-accuracy.test.ts b/tests/source-accuracy.test.ts
+index c468a6f..2ae417e 100644
+--- a/tests/source-accuracy.test.ts
++++ b/tests/source-accuracy.test.ts
+@@ -326,9 +326,9 @@ test("the page's answer carries the project's path when the plugin recorded one"
+   const el = new FakeElement();
+   (el as unknown as Record<string, unknown>)["__reactFiber$y"] = { type: "div", return: null };
+   globals[ROOT] = "/work/app";
+-  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: "/work/app", usedIn: [] });
++  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: "/work/app", usedIn: [], filledFrom: null });
+   delete globals[ROOT];
+-  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: null, usedIn: [] });
++  assert.deepEqual(askPage(el as unknown as Element), { components: [], root: null, usedIn: [], filledFrom: null });
+ });
+ 
+ test("without React, without the helper's answer, the list is just empty", () => {
+diff --git a/tests/used-in.test.ts b/tests/used-in.test.ts
+index 0b2ef7a..edd7622 100644
+--- a/tests/used-in.test.ts
++++ b/tests/used-in.test.ts
+@@ -106,10 +106,10 @@ test("a pin takes the page's used-in when React answered, and the DOM's when it
+   const main = new FakeElement("src/App.jsx:21");
+   const header = new FakeElement("src/components/PageHeader.jsx:5", main);
+   const el = new FakeElement("src/components/Button.jsx:5", header);
+-  assert.deepEqual(usedInFor(el as unknown as Element, { components: [], root: null, usedIn: ["src/pages/Orders.jsx:15"] }), [
++  assert.deepEqual(usedInFor(el as unknown as Element, { components: [], root: null, usedIn: ["src/pages/Orders.jsx:15"], filledFrom: null }), [
+     "src/pages/Orders.jsx:15",
+   ]);
+-  assert.deepEqual(usedInFor(el as unknown as Element, { components: [], root: null, usedIn: [] }), [
++  assert.deepEqual(usedInFor(el as unknown as Element, { components: [], root: null, usedIn: [], filledFrom: null }), [
+     "src/components/PageHeader.jsx:5",
+     "src/App.jsx:21",
+   ]);

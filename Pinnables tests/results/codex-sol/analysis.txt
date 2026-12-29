@@ -1,0 +1,9 @@
+paired cases 60 | rate-limited (left out of time) 0 | total spent $4.61
+no-tool    right 60/60 (100%, 94-100%) | typical time 5.0s | cmds 3.5 | out tokens median 245 | reasoning median 0 | usd/run 0.041 | timeouts 0 | retried 0
+pinnables  right 59/60 (98%, 91-100%) | typical time 3.5s | cmds 1.6 | out tokens median 149 | reasoning median 0 | usd/run 0.036 | timeouts 0 | retried 0
+time ratio pinnables/alone 0.696  95% range 0.619-0.805  -> 30% less time (20 to 38%)
+faster with Pinnables on 53 of 60 | slower on 7
+right only with Pinnables 0, right only alone 1, McNemar exact p=1.0000
+Pinnables wrong: [('shadcn-tooltip-button', 'components/ui/button.tsx', 'components/shadcn/shadcn-data-display.tsx')]
+alone wrong: []
+cases with no pin: ['module-table-badge']

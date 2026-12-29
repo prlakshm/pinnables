@@ -1,0 +1,50 @@
+{
+ "adapter-changelog-entry:no-tool": {
+  "filePath": "components/adapter-wrapped/changelog-entry.tsx",
+  "componentName": "ChangelogEntry",
+  "ms": 6946.861709,
+  "commands": 5,
+  "usage": {
+   "input_tokens": 45207,
+   "cached_input_tokens": 29359,
+   "cache_write_input_tokens": 15839,
+   "output_tokens": 326,
+   "reasoning_output_tokens": 0
+  },
+  "model": null,
+  "err": null,
+  "infra": false,
+  "timedOut": false,
+  "rateLimited": false,
+  "retried": false,
+  "usd": 0.040827800000000004,
+  "correct": true,
+  "expected": "components/adapter-wrapped/changelog-entry.tsx",
+  "hadHint": false,
+  "finishedAt": "2026-12-28T16:26:28.420Z"
+ },
+ "adapter-changelog-entry:pinnables": {
+  "filePath": "components/adapter-wrapped/changelog-entry.tsx",
+  "componentName": "ChangelogEntry",
+  "ms": 7375.4695,
+  "commands": 2,
+  "usage": {
+   "input_tokens": 30693,
+   "cached_input_tokens": 15099,
+   "cache_write_input_tokens": 15588,
+   "output_tokens": 182,
+   "reasoning_output_tokens": 0
+  },
+  "model": null,
+  "err": null,
+  "infra": false,
+  "timedOut": false,
+  "rateLimited": true,
+  "retried": false,
+  "usd": 0.036027800000000006,
+  "correct": true,
+  "expected": "components/adapter-wrapped/changelog-entry.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T16:26:35.799Z"
+ }
+}

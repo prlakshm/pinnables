@@ -1,0 +1,43 @@
+{
+ "development": [
+  "factory-delete-action",
+  "factory-error-count",
+  "factory-latency-card",
+  "factory-overview-tab",
+  "factory-role-badge",
+  "factory-status-badge",
+  "factory-uptime-card",
+  "factory-version-badge",
+  "hoc-licensed-premium-badge",
+  "polymorphic-card"
+ ],
+ "clean": [
+  "composed-metric-row",
+  "factory-avg-session",
+  "factory-conversion-rate",
+  "factory-cpu-card",
+  "factory-details-tab",
+  "factory-disk-card",
+  "factory-history-tab",
+  "factory-info-alert",
+  "factory-logs-tab",
+  "factory-memory-card",
+  "factory-notes-field",
+  "factory-priority-badge",
+  "factory-revenue-widget",
+  "factory-search-field",
+  "factory-settings-tab",
+  "factory-success-alert",
+  "factory-throughput-card",
+  "factory-total-sales",
+  "factory-url-field",
+  "factory-users-widget",
+  "factory-warning-alert",
+  "hoc-analytics-tracked-form",
+  "polymorphic-button",
+  "polymorphic-input",
+  "polymorphic-list",
+  "russian-doll-button",
+  "suspense-lazy-content"
+ ]
+}

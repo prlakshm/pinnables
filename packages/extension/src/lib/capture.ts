@@ -111,7 +111,12 @@ const MAX_COMPONENTS = 6;
 export interface ComponentFrame {
   name: string;
   source: string;
+  /** The function this component is defined inside (`createCard`), when it is. */
+  within?: string;
 }
+
+/** A function's name and nothing else: the page wrote it, and a pin goes into a prompt. */
+const IDENTIFIER = /^[A-Za-z_$][\w$]{0,79}$/;
 
 export interface PageAnswer {
   /** Innermost first, each with the file it is defined in. */
@@ -120,6 +125,8 @@ export interface PageAnswer {
   root: string | null;
   /** The lines that wrote this element's components and ancestors, nearest first, one per file. */
   usedIn: string[];
+  /** The line that wrote this element's contents, when another file did. */
+  filledFrom: string | null;
 }
 
 /**
@@ -135,14 +142,14 @@ export interface PageAnswer {
  * changes.
  */
 export function askPage(el: Element): PageAnswer {
-  const none: PageAnswer = { components: [], root: null, usedIn: [] };
+  const none: PageAnswer = { components: [], root: null, usedIn: [], filledFrom: null };
   try {
     el.removeAttribute(COMPONENTS_ATTR);
     el.dispatchEvent(new CustomEvent(COMPONENTS_REQUEST));
     const raw = el.getAttribute(COMPONENTS_ATTR);
     el.removeAttribute(COMPONENTS_ATTR);
     if (!raw) return none;
-    const parsed = JSON.parse(raw) as { components?: unknown; root?: unknown; usedIn?: unknown } | null;
+    const parsed = JSON.parse(raw) as { components?: unknown; root?: unknown; usedIn?: unknown; filledFrom?: unknown } | null;
     if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.components)) return none;
     const components = parsed.components
       .filter(
@@ -153,13 +160,19 @@ export function askPage(el: Element): PageAnswer {
           typeof (frame as ComponentFrame).source === "string",
       )
       .slice(0, MAX_COMPONENTS)
-      .map((frame) => ({ name: frame.name.slice(0, 80), source: frame.source.slice(0, 240) }));
+      .map((frame) => ({
+        name: frame.name.slice(0, 80),
+        source: frame.source.slice(0, 240),
+        ...(typeof frame.within === "string" && IDENTIFIER.test(frame.within) ? { within: frame.within } : {}),
+      }));
     const root = typeof parsed.root === "string" && parsed.root.length > 0 ? parsed.root.slice(0, 1024) : null;
     const usedIn = (Array.isArray(parsed.usedIn) ? parsed.usedIn : [])
       .filter((line): line is string => typeof line === "string" && line.length > 0)
       .slice(0, MAX_USED_IN)
       .map((line) => line.slice(0, 240));
-    return { components, root, usedIn };
+    const filledFrom =
+      typeof parsed.filledFrom === "string" && parsed.filledFrom.length > 0 ? parsed.filledFrom.slice(0, 240) : null;
+    return { components, root, usedIn, filledFrom };
   } catch {
     return none;
   }
@@ -210,6 +223,12 @@ export interface StyleRule {
   depth: number;
   /** Other components this rule styles too; absent when it styles only this one. */
   alsoStyles?: string[];
+  /**
+   * Not a stylesheet rule: the element is styled by utility classes (Tailwind's)
+   * written on it. `file` is then the element's own source line and `selector`
+   * the classes, so the agent edits the classes instead of looking for a rule.
+   */
+  utility?: boolean;
 }
 
 const MAX_STYLE_RULES = 8;
@@ -228,9 +247,17 @@ const MODULE_CLASS = /\._([A-Za-z0-9_-]+?)_[0-9a-z]{5}_\d+(?![\w-])/g;
  * instead of finding it from the source a turn later. Only Vite's development
  * sheets name their file; generated sheets (Tailwind's) and rules that match
  * every element would point at the wrong place, so they are left out.
+ *
+ * An element styled by a generated sheet's utility classes gets one more
+ * entry, last, saying so (see `utilityClassesOf`).
  */
 export function findStyleRules(el: Element, root: string | null): StyleRule[] {
-  if (!root) return [];
+  const found = root ? projectStyleRules(el, root) : [];
+  const utility = utilityClassesOf(el);
+  return utility ? [...found, utility] : found;
+}
+
+function projectStyleRules(el: Element, root: string): StyleRule[] {
   const base = `${root.replace(/\\/g, "/").replace(/\/+$/, "")}/`;
   const sheets: Array<{ file: string; rules: CSSStyleRule[] }> = [];
   for (const sheet of Array.from(document.styleSheets ?? [])) {
@@ -276,6 +303,101 @@ export function findStyleRules(el: Element, root: string | null): StyleRule[] {
     node = node.parentElement;
   }
   return found;
+}
+
+/** Tailwind's and UnoCSS's generated sheets set variables with these prefixes. */
+const UTILITY_SHEET = /--(?:tw|un)-/;
+const MAX_UTILITY_SCAN = 20000;
+const MAX_UTILITY_TEXT = 78;
+
+/**
+ * The utility classes written on this element, as one entry at its own source
+ * line. Tailwind's sheet is generated, so there is no rule in the project to
+ * name; the styles are the classes in `className`, and saying so keeps the
+ * agent from looking for a stylesheet that is not there.
+ *
+ * Any sheet counts, Vite's or not, because no file is read from it: only
+ * whether it defines the element's own classes. It needs the element's own
+ * stamp, since that line is where its classes are written.
+ */
+function utilityClassesOf(el: Element): StyleRule | null {
+  const stamp = el.getAttribute?.("data-pin-source");
+  const classes = Array.from(el.classList ?? []);
+  if (!stamp || classes.length === 0) return null;
+
+  const defined = new Set<string>();
+  for (const sheet of Array.from(document.styleSheets ?? [])) {
+    try {
+      const rules = utilityRulesOf(sheet.cssRules);
+      const text = (sheet.ownerNode as Element | null)?.textContent ?? "";
+      // A linked sheet has no text to look at, only its rules.
+      const generated = UTILITY_SHEET.test(text) || rules.all.some((rule) => UTILITY_SHEET.test(rule.cssText ?? ""));
+      if (!generated) continue;
+      for (const selector of rules.utilities) {
+        const written = unescapeSelector(selector);
+        for (const name of classes) {
+          if (!defined.has(name) && mentionsClass(written, name)) defined.add(name);
+        }
+      }
+    } catch {
+      // A sheet from another origin cannot be read, so it names nothing.
+    }
+  }
+  const mine = classes.filter((name) => defined.has(name));
+  if (mine.length === 0) return null;
+
+  let selector = "";
+  for (const name of mine) {
+    if (selector && selector.length + name.length + 1 > MAX_UTILITY_TEXT) {
+      selector += " …";
+      break;
+    }
+    selector += selector ? ` ${name}` : name;
+  }
+  return { file: stamp, selector, depth: 0, utility: true };
+}
+
+/**
+ * Every rule in a sheet, and the selectors that can be utilities: all of them
+ * where the sheet has no layers (Tailwind 3), and only those in the
+ * `utilities` layer where it has (Tailwind 4), so a class from `components`
+ * is not called a utility. Conditions are walked whether or not they apply
+ * now: `lg:flex` is on the element at every width.
+ */
+function utilityRulesOf(
+  list: CSSRuleList | ArrayLike<CSSRule>,
+  layer: string | null = null,
+  out: { all: CSSRule[]; utilities: string[] } = { all: [], utilities: [] },
+): { all: CSSRule[]; utilities: string[] } {
+  for (const rule of Array.from(list)) {
+    if (out.all.length >= MAX_UTILITY_SCAN) break;
+    out.all.push(rule);
+    const group = rule as CSSRule & { cssRules?: CSSRuleList; selectorText?: string; name?: string };
+    const selector = typeof group.selectorText === "string" ? group.selectorText : null;
+    if (selector !== null && (layer === null || layer === "utilities")) out.utilities.push(selector);
+    // A layer block has a name and no selector; a rule nested in a rule keeps its layer.
+    const inner = selector === null && typeof group.name === "string" && group.name ? group.name : layer;
+    if (group.cssRules) utilityRulesOf(group.cssRules, inner, out);
+  }
+  return out;
+}
+
+/** `.hover\:bg-blue-500:hover` → `.hover:bg-blue-500:hover`, as the class is written. */
+function unescapeSelector(selector: string): string {
+  return selector
+    .replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/\\(.)/g, "$1");
+}
+
+/** Whether `.name` is in the selector as a whole class, not the start of a longer one. */
+function mentionsClass(selector: string, name: string): boolean {
+  let from = selector.indexOf(`.${name}`);
+  while (from !== -1) {
+    const next = selector[from + name.length + 1];
+    if (next === undefined || !/[\w-]/.test(next)) return true;
+    from = selector.indexOf(`.${name}`, from + 1);
+  }
+  return false;
 }
 
 const MAX_ALSO_STYLES = 3;
@@ -362,8 +484,25 @@ export function findVariedColors(copies: Element[]): string[] {
   });
 }
 
-export function findComponentName(el: Element): string | null {
-  const stamped = el.closest("[data-pin-component]")?.getAttribute("data-pin-component");
+/**
+ * The component this element is written in.
+ *
+ * The plugin stamps the name beside the line. An element with a line and no
+ * name used to take the nearest name above it, and that is its parent's: a
+ * button was called by its layout's name, beside a line in the button's own
+ * file. A name is only worth having when it is from the file the line is in:
+ * the element's own, a parent's stamped in that file, or the component of
+ * that file that React says rendered it. Failing those, none.
+ */
+export function findComponentName(el: Element, components: ComponentFrame[] = []): string | null {
+  const named = el.closest("[data-pin-component]");
+  const stamped = named?.getAttribute("data-pin-component");
+  const placed = el.closest("[data-pin-source]");
+  if (stamped && placed) {
+    const file = fileOf(placed.getAttribute("data-pin-source"));
+    if (named === placed || fileOf(named?.getAttribute("data-pin-source")) === file) return stamped;
+    return components.find((frame) => fileOf(frame.source) === file)?.name || null;
+  }
   if (stamped) return stamped;
 
   let fiber = findFiber(el);
@@ -643,11 +782,12 @@ export function measureElement(el: Element): CapturedElement {
     classList: Array.from(el.classList),
     elementText: truncate(el.textContent ?? "", 120),
     elementLabel: describeElement(el),
-    componentName: findComponentName(el),
+    componentName: findComponentName(el, page.components),
     sourceFile: findSourceFile(el),
     components: page.components,
     projectRoot: page.root,
     usedIn: usedInFor(el, page),
+    filledFrom: page.filledFrom,
     styledBy: findStyleRules(el, page.root),
     sourceCount: copies.length,
     variedColors: findVariedColors(copies),

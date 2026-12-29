@@ -1,0 +1,71 @@
+SELF-TEST: the second version's results stand in for the new run. Expect 224 right, 2.01 s, 61% less.
+file __v2__ | recorded 230 of 230 | missing []
+validity: error text 0 | rate-limited 0 | timed out 0 | retried 0 | no usage 0 | no file named 0
+ran 2026-12-28T16:56:59 to 2026-12-28T17:22:08 UTC | alone on file ran 2026-12-28T16:28 to 2026-12-28T17:22
+
+== all 230 cases
+  alone        right 227/230 (98.7%) | typical 5.22s | median raw 5.01s | commands/run 3.60 | zero-command 0 | counter usd 9.34
+  second pin   right 224/230 (97.4%) | typical 2.01s | median raw 1.64s | commands/run 0.21 | zero-command 216 | counter usd 7.21
+  fourth pin   right 224/230 (97.4%) | typical 2.01s | median raw 1.64s | commands/run 0.21 | zero-command 216 | counter usd 7.21
+  HEADLINE fourth pin vs Codex alone: ratio 0.386 (0.348-0.431) = 61% less time (57 to 65) | less time on 216/230 | gained 3 lost 6, exact p=0.508
+    gained ['factory-url-field', 'generic-data-card', 'generic-path-crumb'] 
+    lost ['projected-action-bar', 'radix-accordion-content', 'radix-tabs-panel-content', 'shadcn-tooltip-button', 'tunnel-sidebar-actions', 'tunnel-sidebar-status']
+  second pin vs Codex alone (on file): ratio 0.386 (0.348-0.431) = 61% less time (57 to 65) | less time on 216/230 | gained 3 lost 6, exact p=0.508
+  fourth vs second pin: ratio 1.000 (1.000-1.000) = 0% less time (0 to 0) | less time on 0/230 | gained 0 lost 0, exact p=1.000
+    gained [] 
+    lost []
+
+== the 60 cases that also have the first pin
+  first pin    right 59/60 (98.3%) | typical 3.51s | median raw 3.28s | commands/run 1.62 | zero-command 1 | counter usd 2.16
+  fourth pin   right 59/60 (98.3%) | typical 1.94s | median raw 1.63s | commands/run 0.15 | zero-command 56 | counter usd 1.88
+  fourth vs first pin: ratio 0.553 (0.504-0.608) = 45% less time (39 to 50) | less time on 53/60 | gained 0 lost 0, exact p=1.000
+    gained [] 
+    lost []
+
+== CONTROL: 193 prompts byte-identical to the second version's (drift between the two sessions, and noise)
+  earlier run  right 190/193 (98.4%) | typical 1.90s | median raw 1.64s | commands/run 0.23 | zero-command 182 | counter usd 6.04
+  this run     right 190/193 (98.4%) | typical 1.90s | median raw 1.64s | commands/run 0.23 | zero-command 182 | counter usd 6.04
+  this run vs earlier run, same text: ratio 1.000 (1.000-1.000) = 0% less time (0 to 0) | less time on 0/193 | gained 0 lost 0, exact p=1.000
+    gained [] 
+    lost []
+    same verdict (right or wrong) in both on 193 of 193 | same file named on 193
+    raw seconds, right with no command in both: n 179, ratio 1.000
+    input tokens on those with no command in both (same prompt should cost the same): n 182, identical 182, differences seen [0]
+    for contrast, changed prompts with no command in both: n 34, identical token count on 34
+
+== pins changed by the third version | 10
+  alone        right 10/10 (100.0%) | typical 5.16s | median raw 5.13s | commands/run 4.50 | zero-command 0 | counter usd 0.42
+  second pin   right 7/10 (70.0%) | typical 6.94s | median raw 2.00s | commands/run 0.00 | zero-command 10 | counter usd 0.31
+  fourth pin   right 7/10 (70.0%) | typical 6.94s | median raw 2.00s | commands/run 0.00 | zero-command 10 | counter usd 0.31
+  fourth vs second pin: ratio 1.000 (1.000-1.000) = 0% less time (0 to 0) | less time on 0/10 | gained 0 lost 0, exact p=1.000
+    gained [] 
+    lost []
+  after dividing out the control: 1.000 (1.000-1.000) = 0% less time (0 to 0)
+
+== pins changed by the fourth version | 27
+  alone        right 26/27 (96.3%) | typical 7.73s | median raw 6.85s | commands/run 4.33 | zero-command 0 | counter usd 1.17
+  second pin   right 27/27 (100.0%) | typical 1.91s | median raw 1.55s | commands/run 0.15 | zero-command 24 | counter usd 0.85
+  fourth pin   right 27/27 (100.0%) | typical 1.91s | median raw 1.55s | commands/run 0.15 | zero-command 24 | counter usd 0.85
+  fourth vs second pin: ratio 1.000 (1.000-1.000) = 0% less time (0 to 0) | less time on 0/27 | gained 0 lost 0, exact p=1.000
+    gained [] 
+    lost []
+  after dividing out the control: 1.000 (1.000-1.000) = 0% less time (0 to 0)
+
+== headline with the drift between sessions divided out
+  fourth pin vs Codex alone, drift-adjusted: 0.386 (0.347-0.431) = 61% less time (57 to 65)
+
+== the 6 cases with no pin (the prompt is the plain question, as in the alone arm)
+  alone        right 6/6 (100.0%) | typical 5.60s | median raw 5.46s | commands/run 4.33 | zero-command 0 | counter usd 0.31
+  earlier pin run right 6/6 (100.0%) | typical 5.78s | median raw 5.77s | commands/run 4.83 | zero-command 0 | counter usd 0.28
+  this run     right 6/6 (100.0%) | typical 5.78s | median raw 5.77s | commands/run 4.83 | zero-command 0 | counter usd 0.28
+
+== wrong with the fourth pin
+   projected-action-bar | want components/projected/projected-action-bar.tsx | got lib/content-projection.tsx | commands 0 | alone right | second pin wrong | changed by the third version
+   radix-accordion-content | want components/radix/radix-accordion.tsx | got app/client-benchmarks.tsx | commands 0 | alone right | second pin wrong | same prompt as before
+   radix-tabs-panel-content | want components/radix/radix-tabs.tsx | got app/client-benchmarks.tsx | commands 0 | alone right | second pin wrong | same prompt as before
+   shadcn-tooltip-button | want components/shadcn/shadcn-data-display.tsx | got components/ui/button.tsx | commands 0 | alone right | second pin wrong | same prompt as before
+   tunnel-sidebar-actions | want components/tunnel/tunnel-sidebar.tsx | got components/tunnel/tunnel-provider.tsx | commands 0 | alone right | second pin wrong | changed by the third version
+   tunnel-sidebar-status | want components/tunnel/tunnel-sidebar.tsx | got components/tunnel/tunnel-provider.tsx | commands 0 | alone right | second pin wrong | changed by the third version
+== wrong alone: ['factory-url-field', 'generic-data-card', 'generic-path-crumb']
+== wrong with the second pin: ['projected-action-bar', 'radix-accordion-content', 'radix-tabs-panel-content', 'shadcn-tooltip-button', 'tunnel-sidebar-actions', 'tunnel-sidebar-status']
+tokens: input 3888704 cached 402669 output 15525 | counter usd 7.21

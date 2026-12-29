@@ -1,0 +1,1368 @@
+{
+ "factory-conversion-rate:pinnables-new": {
+  "filePath": "lib/create-display.tsx",
+  "componentName": "Display",
+  "ms": 4039.972458,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.050526600000000005,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5211,
+   "cache_read_input_tokens": 27253,
+   "output_tokens": 169,
+   "output_tokens_details": {
+    "thinking_tokens": 59
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5211,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 169,
+     "cache_read_input_tokens": 27253,
+     "cache_creation_input_tokens": 5211,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5211
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-display.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:10:43.209Z"
+ },
+ "composed-metric-row:pinnables-new": {
+  "filePath": "components/composed/composed-metric-row.tsx",
+  "componentName": "MetricRowInner",
+  "ms": 5550.067542,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0498392,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5214,
+   "cache_read_input_tokens": 27396,
+   "output_tokens": 132,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5214,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 132,
+     "cache_read_input_tokens": 27396,
+     "cache_creation_input_tokens": 5214,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5214
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/composed/composed-metric-row.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:10:44.715Z"
+ },
+ "factory-cpu-card:pinnables-new": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 7664.210125,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.05438659999999999,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5212,
+   "cache_read_input_tokens": 27313,
+   "output_tokens": 361,
+   "output_tokens_details": {
+    "thinking_tokens": 68
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5212,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 361,
+     "cache_read_input_tokens": 27313,
+     "cache_creation_input_tokens": 5212,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5212
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-card.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:10:46.833Z"
+ },
+ "factory-details-tab:pinnables-new": {
+  "filePath": "lib/create-tab.tsx",
+  "componentName": "Tab",
+  "ms": 3861.724625,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.050419,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5212,
+   "cache_read_input_tokens": 27175,
+   "output_tokens": 164,
+   "output_tokens_details": {
+    "thinking_tokens": 52
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5212,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 164,
+     "cache_read_input_tokens": 27175,
+     "cache_creation_input_tokens": 5212,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5212
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-tab.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:10:47.071Z"
+ },
+ "factory-avg-session:pinnables-new": {
+  "filePath": "lib/create-display.tsx",
+  "componentName": "Display",
+  "ms": 11190.992957999999,
+  "tools": [
+   "Grep"
+  ],
+  "turns": 3,
+  "cost": 0.071965,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 5596,
+   "cache_read_input_tokens": 59705,
+   "output_tokens": 762,
+   "output_tokens_details": {
+    "thinking_tokens": 335
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5596,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 568,
+     "cache_read_input_tokens": 32457,
+     "cache_creation_input_tokens": 387,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 387
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-display.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:10:50.359Z"
+ },
+ "factory-disk-card:pinnables-new": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 7633.541625,
+  "tools": [
+   "Grep"
+  ],
+  "turns": 3,
+  "cost": 0.0664024,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 5845,
+   "cache_read_input_tokens": 59832,
+   "output_tokens": 383,
+   "output_tokens_details": {
+    "thinking_tokens": 164
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5845,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 109,
+     "cache_read_input_tokens": 32521,
+     "cache_creation_input_tokens": 635,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 635
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-card.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:10:52.349Z"
+ },
+ "factory-logs-tab:pinnables-new": {
+  "filePath": "lib/create-tab.tsx",
+  "componentName": "Tab",
+  "ms": 3277.3999159999985,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.049311,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5206,
+   "cache_read_input_tokens": 27175,
+   "output_tokens": 111,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5206,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 111,
+     "cache_read_input_tokens": 27175,
+     "cache_creation_input_tokens": 5206,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5206
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-tab.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:10:53.637Z"
+ },
+ "factory-info-alert:pinnables-new": {
+  "filePath": "lib/create-alert.tsx",
+  "componentName": "Alert",
+  "ms": 7275.398584,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.054766999999999996,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5214,
+   "cache_read_input_tokens": 27235,
+   "output_tokens": 380,
+   "output_tokens_details": {
+    "thinking_tokens": 67
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5214,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 380,
+     "cache_read_input_tokens": 27235,
+     "cache_creation_input_tokens": 5214,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5214
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-alert.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:10:54.347Z"
+ },
+ "factory-history-tab:pinnables-new": {
+  "filePath": "lib/create-tab.tsx",
+  "componentName": "Tab",
+  "ms": 7605.043959,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0538266,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5213,
+   "cache_read_input_tokens": 27173,
+   "output_tokens": 334,
+   "output_tokens_details": {
+    "thinking_tokens": 51
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5213,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 334,
+     "cache_read_input_tokens": 27173,
+     "cache_creation_input_tokens": 5213,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5213
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-tab.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:10:54.439Z"
+ },
+ "factory-memory-card:pinnables-new": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 6860.967417,
+  "tools": [
+   "Grep"
+  ],
+  "turns": 3,
+  "cost": 0.06417840000000001,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 5637,
+   "cache_read_input_tokens": 59832,
+   "output_tokens": 355,
+   "output_tokens_details": {
+    "thinking_tokens": 168
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5637,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 109,
+     "cache_read_input_tokens": 32523,
+     "cache_creation_input_tokens": 423,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 423
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-card.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:10:59.211Z"
+ },
+ "factory-notes-field:pinnables-new": {
+  "filePath": "lib/create-field.tsx",
+  "componentName": "Field",
+  "ms": 7935.383584000001,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0563072,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5211,
+   "cache_read_input_tokens": 27256,
+   "output_tokens": 458,
+   "output_tokens_details": {
+    "thinking_tokens": 138
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5211,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 458,
+     "cache_read_input_tokens": 27256,
+     "cache_creation_input_tokens": 5211,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5211
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-field.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:01.573Z"
+ },
+ "factory-priority-badge:pinnables-new": {
+  "filePath": "lib/create-badge.tsx",
+  "componentName": "Badge",
+  "ms": 7716.682000000001,
+  "tools": [
+   "Read",
+   "Grep"
+  ],
+  "turns": 4,
+  "cost": 0.0677296,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 5968,
+   "cache_read_input_tokens": 59548,
+   "output_tokens": 403,
+   "output_tokens_details": {
+    "thinking_tokens": 126
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5968,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 111,
+     "cache_read_input_tokens": 32381,
+     "cache_creation_input_tokens": 754,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 754
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-badge.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:02.064Z"
+ },
+ "factory-revenue-widget:pinnables-new": {
+  "filePath": "lib/create-widget.tsx",
+  "componentName": "Widget",
+  "ms": 7709.068834,
+  "tools": [
+   "Read",
+   "Grep"
+  ],
+  "turns": 4,
+  "cost": 0.0686296,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 6057,
+   "cache_read_input_tokens": 59888,
+   "output_tokens": 409,
+   "output_tokens_details": {
+    "thinking_tokens": 132
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 6057,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 111,
+     "cache_read_input_tokens": 32550,
+     "cache_creation_input_tokens": 845,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 845
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-widget.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:02.148Z"
+ },
+ "factory-settings-tab:pinnables-new": {
+  "filePath": "lib/create-tab.tsx",
+  "componentName": "Tab",
+  "ms": 4021.9830409999995,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0507074,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5213,
+   "cache_read_input_tokens": 27177,
+   "output_tokens": 178,
+   "output_tokens_details": {
+    "thinking_tokens": 66
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5213,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 178,
+     "cache_read_input_tokens": 27177,
+     "cache_creation_input_tokens": 5213,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5213
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-tab.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:05.596Z"
+ },
+ "factory-search-field:pinnables-new": {
+  "filePath": "lib/create-field.tsx",
+  "componentName": "Field",
+  "ms": 7234.497375000003,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0542818,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5213,
+   "cache_read_input_tokens": 27249,
+   "output_tokens": 356,
+   "output_tokens_details": {
+    "thinking_tokens": 47
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5213,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 356,
+     "cache_read_input_tokens": 27249,
+     "cache_creation_input_tokens": 5213,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5213
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-field.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:06.446Z"
+ },
+ "factory-success-alert:pinnables-new": {
+  "filePath": "lib/create-alert.tsx",
+  "componentName": "Alert",
+  "ms": 7113.417125,
+  "tools": [
+   "Read"
+  ],
+  "turns": 3,
+  "cost": 0.06678,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 5856,
+   "cache_read_input_tokens": 59680,
+   "output_tokens": 399,
+   "output_tokens_details": {
+    "thinking_tokens": 197
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5856,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 111,
+     "cache_read_input_tokens": 32445,
+     "cache_creation_input_tokens": 646,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 646
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-alert.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:09.178Z"
+ },
+ "factory-throughput-card:pinnables-new": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 7350.614666999998,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0543102,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5210,
+   "cache_read_input_tokens": 27311,
+   "output_tokens": 358,
+   "output_tokens_details": {
+    "thinking_tokens": 90
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5210,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 358,
+     "cache_read_input_tokens": 27311,
+     "cache_creation_input_tokens": 5210,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5210
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-card.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:09.499Z"
+ },
+ "factory-url-field:pinnables-new": {
+  "filePath": "lib/create-field.tsx",
+  "componentName": "Field",
+  "ms": 4619.613666999998,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.049622,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5213,
+   "cache_read_input_tokens": 27250,
+   "output_tokens": 123,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5213,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 123,
+     "cache_read_input_tokens": 27250,
+     "cache_creation_input_tokens": 5213,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5213
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-field.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:11.066Z"
+ },
+ "factory-total-sales:pinnables-new": {
+  "filePath": "lib/create-display.tsx",
+  "componentName": "Display",
+  "ms": 5966.03975,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.052818000000000004,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5210,
+   "cache_read_input_tokens": 27250,
+   "output_tokens": 284,
+   "output_tokens_details": {
+    "thinking_tokens": 58
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5210,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 284,
+     "cache_read_input_tokens": 27250,
+     "cache_creation_input_tokens": 5210,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5210
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-display.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:11.563Z"
+ },
+ "polymorphic-button:pinnables-new": {
+  "filePath": "components/polymorphic/polymorphic-button.tsx",
+  "componentName": "PolymorphicButtonInner",
+  "ms": 3476.4139590000013,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.049708,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5213,
+   "cache_read_input_tokens": 27280,
+   "output_tokens": 127,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5213,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 127,
+     "cache_read_input_tokens": 27280,
+     "cache_creation_input_tokens": 5213,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5213
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/polymorphic/polymorphic-button.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:15.040Z"
+ },
+ "hoc-analytics-tracked-form:pinnables-new": {
+  "filePath": "components/stacked/analytics-tracked-form.tsx",
+  "componentName": "BaseForm",
+  "ms": 4028.0223330000044,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.050788,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5213,
+   "cache_read_input_tokens": 27280,
+   "output_tokens": 181,
+   "output_tokens_details": {
+    "thinking_tokens": 59
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5213,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 181,
+     "cache_read_input_tokens": 27280,
+     "cache_creation_input_tokens": 5213,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5213
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/stacked/analytics-tracked-form.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:15.094Z"
+ },
+ "factory-warning-alert:pinnables-new": {
+  "filePath": "lib/create-alert.tsx",
+  "componentName": "Alert",
+  "ms": 7309.134415999997,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0548912,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5207,
+   "cache_read_input_tokens": 27236,
+   "output_tokens": 389,
+   "output_tokens_details": {
+    "thinking_tokens": 63
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5207,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 389,
+     "cache_read_input_tokens": 27236,
+     "cache_creation_input_tokens": 5207,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5207
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-alert.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:16.809Z"
+ },
+ "polymorphic-list:pinnables-new": {
+  "filePath": "components/polymorphic/polymorphic-list.tsx",
+  "componentName": "PolymorphicListInner",
+  "ms": 4854.570082999999,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0499424,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5209,
+   "cache_read_input_tokens": 27312,
+   "output_tokens": 140,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5209,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 140,
+     "cache_read_input_tokens": 27312,
+     "cache_creation_input_tokens": 5209,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5209
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/polymorphic/polymorphic-list.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:19.949Z"
+ },
+ "factory-users-widget:pinnables-new": {
+  "filePath": "lib/create-widget.tsx",
+  "componentName": "Widget",
+  "ms": 10824.025166,
+  "tools": [
+   "Grep"
+  ],
+  "turns": 3,
+  "cost": 0.0711544,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 5543,
+   "cache_read_input_tokens": 59872,
+   "output_tokens": 741,
+   "output_tokens_details": {
+    "thinking_tokens": 277
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5543,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 501,
+     "cache_read_input_tokens": 32542,
+     "cache_creation_input_tokens": 331,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 331
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "lib/create-widget.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:20.003Z"
+ },
+ "polymorphic-input:pinnables-new": {
+  "filePath": "components/polymorphic/polymorphic-input.tsx",
+  "componentName": "PolymorphicInputBase",
+  "ms": 5942.547500000001,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.05206,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5209,
+   "cache_read_input_tokens": 27200,
+   "output_tokens": 247,
+   "output_tokens_details": {
+    "thinking_tokens": 25
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5209,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 247,
+     "cache_read_input_tokens": 27200,
+     "cache_creation_input_tokens": 5209,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5209
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/polymorphic/polymorphic-input.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:20.983Z"
+ },
+ "russian-doll-button:pinnables-new": {
+  "filePath": "components/challenge/russian-doll.tsx",
+  "componentName": "InnerButton",
+  "ms": 5100.8375000000015,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0497396,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5209,
+   "cache_read_input_tokens": 27098,
+   "output_tokens": 132,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5209,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 132,
+     "cache_read_input_tokens": 27098,
+     "cache_creation_input_tokens": 5209,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5209
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/challenge/russian-doll.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:21.910Z"
+ },
+ "suspense-lazy-content:pinnables-new": {
+  "filePath": "components/wrappers/suspense-lazy-loader.tsx",
+  "componentName": "LazyLoadedContent",
+  "ms": 6202.188792000001,
+  "tools": [],
+  "turns": 2,
+  "cost": 0.0532786,
+  "failedCalls": 0,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5210,
+   "cache_read_input_tokens": 27153,
+   "output_tokens": 308,
+   "output_tokens_details": {
+    "thinking_tokens": 60
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5210,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 308,
+     "cache_read_input_tokens": 27153,
+     "cache_creation_input_tokens": 5210,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5210
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model": "claude-opus-5-5",
+  "err": null,
+  "infra": false,
+  "correct": true,
+  "expected": "components/wrappers/suspense-lazy-loader.tsx",
+  "hadHint": true,
+  "finishedAt": "2026-12-28T22:11:26.152Z"
+ }
+}

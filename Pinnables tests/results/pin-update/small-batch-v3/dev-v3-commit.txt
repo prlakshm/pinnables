@@ -1,0 +1,5 @@
+Fingerprints taken before the small batch ran (2026-12-28 13:11:40 EST). sha256.
+f23b407ec8fb7f92f2e38f2159ba76d05084810e6e11a8eac54d38f0fb3aa23f  PIN-UPDATE-PROTOCOL.md
+ea85e2b0f9d61544ba77efdde241a5d1c87dc802aae90c482e90dee1b51efc6a  dev-claude.ts
+4a22cbf3a87718441bd139e9708345a4f68ac989009d8bd02c1addb4074d159c  render.ts (new pin)
+37eb84e9d906bab726f3414c176c201f1fc2de8644a3b7396c8e9e39e6d1c1da  render.ts (current pin)

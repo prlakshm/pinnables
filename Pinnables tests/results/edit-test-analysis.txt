@@ -1,0 +1,40 @@
+runs: 462 | not right/wrong: 0 []
+
+right runs by group (3 tries each)
+  variants/counted buttons   P-v7 34/48 | P-v8 48/48 | P-v8-clean 35/36 | P-v8-clean-batch 33/36 | react-grab 27/36 | cursor-browser 28/36
+  counted cards              P-v7 21/21 | P-v8 21/21 | P-v8-clean 12/12 | P-v8-clean-batch 12/12 | react-grab 12/12 | cursor-browser 12/12
+  every                      P-v7 18/18 | P-v8 18/18 | P-v8-clean 18/18 | P-v8-clean-batch 18/18 | react-grab 18/18 | cursor-browser 18/18
+  one                        P-v7 12/12 | P-v8 12/12 | P-v8-clean 12/12 | P-v8-clean-batch 12/12 | react-grab 6/12 | cursor-browser 9/12
+
+runs with changes nobody asked for (all 33 requests for V7/V8, W1-W26 for others)
+  pinnables-v7               0 of 99
+  pinnables-v8               0 of 99
+  pinnables-v8-clean         0 of 78
+  pinnables-v8-clean-batch   5 of 78
+  react-grab                 1 of 78
+  cursor-browser             6 of 78
+
+Step 5 pass?  (a) counted/variant right: V8 69 vs V7 55 -> yes;  (b) unasked changes: V8 0 vs V7 0 (+2 allowed) -> yes;  (c) counted cards: V8 21 vs V7 21 (-1 allowed) -> yes
+
+speed on W1-W26 (seconds; mean per request, then 95% bootstrap range over requests)
+  pinnables-v8               whole  21.5  to last edit  18.7  session ready  4.3  first answer  6.4  turns  6.9  right 78/78
+  pinnables-v8-clean         whole  14.5  to last edit  11.5  session ready  0.7  first answer  2.6  turns  5.4  right 77/78
+  pinnables-v8-clean-batch   whole  12.3  to last edit  10.1  session ready  0.8  first answer  2.7  turns  5.4  right 75/78
+  react-grab                 whole  21.6  to last edit  18.9  session ready  4.2  first answer  6.3  turns  7.7  right 63/78
+  cursor-browser             whole  23.0  to last edit  20.3  session ready  4.2  first answer  7.2  turns  8.2  right 67/78
+  S1 saves vs S0           ms        +7.0s  (+5.7 to +8.4, 26 requests) -> faster
+  S1 saves vs S0           lastEdit  +7.1s  (+5.9 to +8.5, 26 requests) -> faster
+  S2 saves vs S1           ms        +2.2s  (+1.1 to +3.2, 26 requests) -> faster
+  S2 saves vs S1           lastEdit  +1.4s  (+0.4 to +2.4, 26 requests) -> faster
+  S2 saves vs S0           ms        +9.2s  (+7.7 to +10.9, 26 requests) -> faster
+  S2 saves vs S0           lastEdit  +8.6s  (+7.2 to +10.1, 26 requests) -> faster
+  S0 saves vs React Grab   ms        +0.1s  (-2.1 to +2.3, 26 requests) -> no clear difference
+  S0 saves vs React Grab   lastEdit  -0.5s  (-3.1 to +2.0, 26 requests) -> no clear difference
+  S0 saves vs Cursor       ms        +1.5s  (-0.4 to +3.4, 26 requests) -> no clear difference
+  S0 saves vs Cursor       lastEdit  +0.8s  (-1.6 to +3.0, 26 requests) -> no clear difference
+  S2 saves vs React Grab   ms        +9.3s  (+7.6 to +11.1, 26 requests) -> faster
+  S2 saves vs React Grab   lastEdit  +8.0s  (+5.6 to +10.2, 26 requests) -> faster
+  S2 saves vs Cursor       ms       +10.7s  (+9.0 to +12.6, 26 requests) -> faster
+  S2 saves vs Cursor       lastEdit  +9.4s  (+6.9 to +11.5, 26 requests) -> faster
+
+wrong runs on W1-W26: S0 0, S1 1, S2 3  (S1 may add at most 1 over S0; S2 at most 1 over S1)

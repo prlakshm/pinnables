@@ -1,0 +1,71 @@
+file v4-codex-gpt-6.2-sol-high.json | fresh records 67 of 67 | changed missing [] | control missing [] | not asked for []
+validity of the fresh records: error text 0 | rate-limited 0 | timed out 0 | retried 0 | no usage 0 | no file named 0
+fresh runs 2026-12-28T22:50:19 to 2026-12-28T22:51:16 UTC | results on file ran 2026-12-28T16:56 to 2026-12-28T17:22 | alone 2026-12-28T16:28 to 2026-12-28T17:22
+
+== CONTROL: 30 unchanged prompts, this session against the results on file (drift between sessions, and noise)
+  on file      right 30/30 (100.0%) | typical 1.70s | median raw 1.55s | commands/run 0.17 | no command 28 | counter usd 0.93
+  this session right 30/30 (100.0%) | typical 1.75s | median raw 1.63s | commands/run 0.03 | no command 29 | counter usd 0.92
+  this session vs on file, same text: ratio 1.029 (0.915-1.127) = -3% less time (-13 to 9) | less time on 11/30 | gained 0 lost 0, exact p=1.000
+    gained [] 
+    lost []
+    same verdict (right or wrong) on 30 of 30 | same file named on 30
+    DRIFT, raw seconds on the 30 right in both: this session / on file = 1.029 (0.914-1.128) -> interval includes 1: the headline is the figure as measured
+    answered with no command in both: n 28, time ratio 1.078 | input tokens identical on 28 of 28 (same prompt should cost the same), differences seen [0]
+
+== ASSEMBLED 230: 193 unchanged prompts on file + 37 changed pins run fresh
+  alone        right 227/230 (98.7%) | typical 5.22s | median raw 5.01s | commands/run 3.60 | no command 0 | counter usd 9.34
+  second pin   right 224/230 (97.4%) | typical 2.01s | median raw 1.64s | commands/run 0.21 | no command 216 | counter usd 7.21
+  fourth pin   right 227/230 (98.7%) | typical 1.87s | median raw 1.63s | commands/run 0.19 | no command 219 | counter usd 7.17
+  AS MEASURED fourth pin vs Codex alone: ratio 0.358 (0.327-0.392) = 64% less time (61 to 67) | less time on 220/230 | gained 3 lost 3, exact p=1.000
+    gained ['factory-url-field', 'generic-data-card', 'generic-path-crumb'] 
+    lost ['radix-accordion-content', 'radix-tabs-panel-content', 'shadcn-tooltip-button']
+  second pin vs Codex alone (on file): ratio 0.386 (0.348-0.431) = 61% less time (57 to 65) | less time on 216/230 | gained 3 lost 6, exact p=0.508
+  fourth vs second pin: ratio 0.927 (0.865-0.980) = 7% less time (2 to 14) | less time on 21/230 | gained 3 lost 0, exact p=0.250
+    gained ['projected-action-bar', 'tunnel-sidebar-actions', 'tunnel-sidebar-status'] 
+    lost []
+  DRIFT-ADJUSTED fourth pin vs Codex alone: ratio 0.356 (0.325-0.389) = 64% less time (61 to 68) | typical 1.86s
+
+== the 60 cases that also have the first pin
+  first pin    right 59/60 (98.3%) | typical 3.51s | median raw 3.28s | commands/run 1.62 | no command 1 | counter usd 2.16
+  fourth pin   right 59/60 (98.3%) | typical 1.88s | median raw 1.63s | commands/run 0.10 | no command 58 | counter usd 1.86
+  fourth vs first pin: ratio 0.535 (0.494-0.584) = 46% less time (42 to 51) | less time on 55/60 | gained 0 lost 0, exact p=1.000
+    gained [] 
+    lost []
+
+== pins changed by the third version | 10 | all fresh
+  alone        right 10/10 (100.0%) | typical 5.16s | median raw 5.13s | commands/run 4.50 | no command 0 | counter usd 0.42
+  second pin   right 7/10 (70.0%) | typical 6.94s | median raw 2.00s | commands/run 0.00 | no command 10 | counter usd 0.31
+  fourth pin   right 10/10 (100.0%) | typical 1.74s | median raw 1.63s | commands/run 0.00 | no command 10 | counter usd 0.31
+  fourth vs second pin: ratio 0.251 (0.075-0.759) = 75% less time (24 to 92) | less time on 8/10 | gained 3 lost 0, exact p=0.250
+    gained ['projected-action-bar', 'tunnel-sidebar-actions', 'tunnel-sidebar-status'] 
+    lost []
+    raw seconds on the 7 right in both: fourth / second = 0.832 | divided by the drift 1.029 = 0.808
+    runs that used a command: second 0, fourth 0 of 10
+
+== pins changed by the fourth version | 27 | all fresh
+  alone        right 26/27 (96.3%) | typical 7.73s | median raw 6.85s | commands/run 4.33 | no command 0 | counter usd 1.17
+  second pin   right 27/27 (100.0%) | typical 1.91s | median raw 1.55s | commands/run 0.15 | no command 24 | counter usd 0.85
+  fourth pin   right 27/27 (100.0%) | typical 1.67s | median raw 1.59s | commands/run 0.00 | no command 27 | counter usd 0.82
+  fourth vs second pin: ratio 0.873 (0.740-1.013) = 13% less time (-1 to 26) | less time on 13/27 | gained 0 lost 0, exact p=1.000
+    gained [] 
+    lost []
+    raw seconds on the 27 right in both: fourth / second = 0.873 | divided by the drift 1.029 = 0.849
+    runs that used a command: second 3, fourth 0 of 27
+
+== pins changed by the either | 37 | all fresh
+  alone        right 36/37 (97.3%) | typical 6.93s | median raw 6.49s | commands/run 4.38 | no command 0 | counter usd 1.59
+  second pin   right 34/37 (91.9%) | typical 2.71s | median raw 1.71s | commands/run 0.11 | no command 34 | counter usd 1.17
+  fourth pin   right 37/37 (100.0%) | typical 1.69s | median raw 1.59s | commands/run 0.00 | no command 37 | counter usd 1.13
+  fourth vs second pin: ratio 0.623 (0.410-0.868) = 38% less time (13 to 59) | less time on 21/37 | gained 3 lost 0, exact p=0.250
+    gained ['projected-action-bar', 'tunnel-sidebar-actions', 'tunnel-sidebar-status'] 
+    lost []
+    raw seconds on the 34 right in both: fourth / second = 0.864 | divided by the drift 1.029 = 0.840
+    runs that used a command: second 3, fourth 0 of 37
+
+== wrong with the fourth pin (assembled)
+   radix-accordion-content | want components/radix/radix-accordion.tsx | got app/client-benchmarks.tsx | commands 0 | alone right | second pin wrong | carried over from the result on file
+   radix-tabs-panel-content | want components/radix/radix-tabs.tsx | got app/client-benchmarks.tsx | commands 0 | alone right | second pin wrong | carried over from the result on file
+   shadcn-tooltip-button | want components/shadcn/shadcn-data-display.tsx | got components/ui/button.tsx | commands 0 | alone right | second pin wrong | carried over from the result on file
+== wrong alone: ['factory-url-field', 'generic-data-card', 'generic-path-crumb']
+== wrong with the second pin: ['projected-action-bar', 'radix-accordion-content', 'radix-tabs-panel-content', 'shadcn-tooltip-button', 'tunnel-sidebar-actions', 'tunnel-sidebar-status']
+fresh runs, tokens: input 1025464 cached 14977 output 3266 | counter usd 2.06

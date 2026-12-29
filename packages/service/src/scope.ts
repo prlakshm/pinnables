@@ -10,7 +10,11 @@
  * `count` and `variants` are set when the words count the copies ("all 3 buttons") or name variants
  * ("all variants"): then copies that a variant styles differently change too.
  */
-export type StatedScope = { scope: "one" | "every"; words: string; count?: number; variants?: true };
+export type StatedScope = { scope: "one" | "every" | "page"; words: string; count?: number; variants?: true };
+
+/** "this page", "this screen": copies on the page you're looking at, not the component everywhere. */
+const PAGE = String.raw`(?:page|screen|view|route)`;
+const PAGES = String.raw`(?:pages|screens|views|routes)`;
 
 const COPY_NOUNS = ["one", "copy", "instance", "version", "component", "element", "card", "button", "row", "tile", "chip", "tag", "badge", "pill", "cell", "tab"];
 
@@ -82,6 +86,29 @@ export function statedScope(
     .replace(/"[^"]*"|“[^”]*”/g, (quoted) => " ".repeat(quoted.length))
     .replace(/’/g, "'");
   const { one, many } = nounsFor(components);
+  /*
+   * "Just on this page" names a page, not a copy, so it comes first: "these four tiles, just on
+   * this page" is every copy here and none elsewhere. A part of the page ("this page header") is not one.
+   */
+  const page = matches(text, [
+    String.raw`\b(?:only|just)\s+(?:(?:on|in|for)\s+)?(?:${THIS}|the\s+current)\s+${PAGE}\b(?!'s\b|\s+(?:${one}|${many}|${PARTS}|header|heading|title|nav|footer)\b)`,
+    String.raw`\b(?:(?:on|in|for)\s+)?(?:${THIS}|the\s+current)\s+${PAGE}\s+${ONLY}`,
+    // A page by name: "only on the orders page", "on the home page only".
+    String.raw`\b(?:only|just)\s+(?:on|in|for)\s+the\s+[a-z-]+\s+${PAGE}\b`,
+    String.raw`\b(?:on|in|for)\s+the\s+[a-z-]+\s+${PAGE}\s+${ONLY}`,
+    String.raw`\b(?:here\s+${ONLY}|(?:only|just)\s+here\b)`,
+    String.raw`\bkeep\s+(?:it|this|them|the\s+change)\s+(?:to|on)\s+(?:${THIS}|the\s+current)\s+${PAGE}\b`,
+    String.raw`${NEGATION}\s+(?:[a-z']+\s+){0,2}?(?:the\s+)?other\s+${PAGES}\b`,
+    String.raw`\b(?:leave|keep)\s+(?:all\s+)?(?:the\s+)?other\s+${PAGES}\b`,
+    String.raw`\b(?:the\s+)?other\s+${PAGES}\s*[:,]?\s*(?:(?:should|can|will|must)\s+)?(?:(?:stay|stays|remain|remains)(?:\s+the\s+same|\s+as\s+(?:is|it\s+is|they\s+are))?|unchanged|untouched|as\s+(?:is|it\s+is|they\s+are))\b`,
+    // "Everywhere else" only when it is kept as it is; "here and everywhere else" is every copy.
+    String.raw`(?:${NEGATION}\s+(?:[a-z']+\s+){0,2}?|\b(?:leave|keep)\s+)(?:everywhere|anywhere)\s+else\b`,
+    String.raw`\b(?:everywhere|anywhere)\s+else\s*[:,]?\s*(?:(?:should|can|will|must)\s+)?(?:(?:stay|stays|remain|remains)(?:\s+the\s+same|\s+as\s+(?:is|it\s+is|they\s+are))?|unchanged|untouched|as\s+(?:is|it\s+is|they\s+are))\b`,
+  ]);
+  if (page.length > 0) {
+    const longest = page.reduce((a, b) => (b.words.length > a.words.length ? b : a));
+    return { scope: "page", words: longest.words.trim().replace(/\s+/g, " ") };
+  }
   const others = String.raw`(?:the\s+)?(?:others\b|rest\b(?!\s+of)|other\s+(?:${COUNT}\b(?:\s+${MODS}(?:${one}|${many})\b)?|${MODS}(?:${one}|${many})\b))`;
   const ones = matches(text, [
     String.raw`\b(?:only|just)\s+(?:(?:on|for|in|to)\s+)?${THIS}\b(?:\s+${MODS}(?:${one})\b)?`,
@@ -143,6 +170,15 @@ export function statedScopeHint({ scope, words, count, variants }: StatedScope):
       `sets the changed property differently, change it there too, so each copy shows the change. For text, change every ` +
       `place a copy's text is written. Never replace a prop or children with a fixed value in the shared component. ` +
       OWN_COPIES_ONLY
+    );
+  }
+  if (scope === "page") {
+    return (
+      `The pinned element may be one copy of a shared component that other pages use too. The instruction says "${words}", ` +
+      `so change the copies on this page and no others, whatever the kind of change: leave the shared component's own styles ` +
+      `as they are, because other pages use them. Make the change in this page's code instead: a rule in this page's own ` +
+      `stylesheet under "styled by", scoped to this page's container, or a prop, class or inline style passed where the copies ` +
+      `are written in the nearest "used in" file, adding a pass-through prop to the component if it has none. `
     );
   }
   return scope === "one"

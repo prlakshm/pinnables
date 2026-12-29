@@ -1,0 +1,43 @@
+
+######## CLAUDE CODE, Claude Opus 5.5 | cases with every arm: 230 of 230 | models ['claude-opus-5-5']
+== all | cases 230
+  alone     right 212/230 (92%) | typical 11.00s | median raw 9.30s | steps 2.55 | zero-step 0 | usd/run 0.0931 | total $21.42 | errors 0
+  v2        right 227/230 (99%) | typical 4.94s | median raw 4.22s | steps 0.24 | zero-step 194 | usd/run 0.0729 | total $16.77 | errors 0
+  v3        right 226/230 (98%) | typical 5.03s | median raw 4.22s | steps 0.23 | zero-step 193 | usd/run 0.0674 | total $15.51 | errors 0
+  v3 vs alone: ratio 0.457 (0.411-0.507) = 54% less (49 to 59) | faster on 210/230 | gained 16 lost 2 p=0.0013
+    gained ['factory-conversion-rate', 'factory-cpu-card', 'factory-details-tab', 'factory-memory-card', 'factory-priority-badge', 'factory-revenue-widget', 'factory-settings-tab', 'factory-success-alert', 'factory-total-sales', 'factory-url-field', 'factory-users-widget', 'generic-data-card', 'generic-text-area', 'generic-text-input', 'generic-token-chip', 'plain-inline-card'] 
+    lost ['radix-accordion-content', 'radix-tabs-panel-content']
+  v2 vs alone: ratio 0.449 (0.403-0.501) = 55% less (50 to 60) | faster on 204/230 | gained 18 lost 3 p=0.0015
+  v3 vs v2: ratio 1.018 (0.960-1.082) = -2% less (-8 to 4) | faster on 110/230 | gained 1 lost 2 p=1.0000
+    gained ['factory-throughput-card'] 
+    lost ['factory-avg-session', 'factory-disk-card']
+== cases that also have the old pin | cases 230
+  old pin   right 226/230 (98%) | typical 7.17s | median raw 6.18s | steps 1.43 | zero-step 0 | usd/run 0.0846 | total $19.45 | errors 0
+  v2        right 227/230 (99%) | typical 4.94s | median raw 4.22s | steps 0.24 | zero-step 194 | usd/run 0.0729 | total $16.77 | errors 0
+  v3        right 226/230 (98%) | typical 5.03s | median raw 4.22s | steps 0.23 | zero-step 193 | usd/run 0.0674 | total $15.51 | errors 0
+  v3 vs old pin: ratio 0.701 (0.658-0.746) = 30% less (25 to 34) | faster on 184/230 | gained 1 lost 1 p=1.0000
+    gained ['factory-total-sales'] 
+    lost ['factory-disk-card']
+== CONTROL: prompts identical in v2 and v3 | cases 220
+  alone     right 202/220 (92%) | typical 11.13s | median raw 9.42s | steps 2.56 | zero-step 0 | usd/run 0.0935 | total $20.58 | errors 0
+  v2        right 217/220 (99%) | typical 4.88s | median raw 4.16s | steps 0.24 | zero-step 187 | usd/run 0.0719 | total $15.81 | errors 0
+  v3        right 216/220 (98%) | typical 5.02s | median raw 4.11s | steps 0.25 | zero-step 183 | usd/run 0.0675 | total $14.85 | errors 0
+  v3 run vs v2 run, same text (drift and noise): ratio 1.030 (0.971-1.094) = -3% less (-9 to 3) | faster on 104/220 | gained 1 lost 2 p=1.0000
+    gained ['factory-throughput-card'] 
+    lost ['factory-avg-session', 'factory-disk-card']
+    same answer (right or wrong) in both runs on 217 of 220
+== CHANGED pins | cases 10
+  alone     right 10/10 (100%) | typical 8.54s | median raw 8.14s | steps 2.40 | zero-step 0 | usd/run 0.0840 | total $0.84 | errors 0
+  v2        right 10/10 (100%) | typical 6.43s | median raw 7.64s | steps 0.40 | zero-step 7 | usd/run 0.0961 | total $0.96 | errors 0
+  v3        right 10/10 (100%) | typical 5.09s | median raw 5.27s | steps 0.00 | zero-step 10 | usd/run 0.0664 | total $0.66 | errors 0
+  v3 vs v2, changed pins: ratio 0.792 (0.544-1.155) = 21% less (-15 to 46) | faster on 6/10 | gained 0 lost 0 p=1.0000
+    gained [] 
+    lost []
+  changed pins after dividing out the control: 0.769 (0.531-1.132) = 23% less (-13 to 47)
+  v3 vs alone after dividing out the control: 0.444 (0.394-0.498) = 56% less (50 to 61)
+  raw seconds only, cases right in both: changed n 10 ratio 0.792 | control n 215 ratio 1.019
+  changed pins, steps: v2 0.40 v3 0.00 | zero-step v2 7 v3 10 of 10
+  v3 wrong: factory-avg-session | want lib/create-display.tsx | got app/client-benchmarks.tsx | steps 3 | alone False v2 True | same prompt as v2 | None
+  v3 wrong: factory-disk-card | want lib/create-card.tsx | got app/client-benchmarks.tsx | steps 1 | alone False v2 True | same prompt as v2 | None
+  v3 wrong: radix-accordion-content | want components/radix/radix-accordion.tsx | got app/client-benchmarks.tsx | steps 1 | alone True v2 False | same prompt as v2 | None
+  v3 wrong: radix-tabs-panel-content | want components/radix/radix-tabs.tsx | got app/client-benchmarks.tsx | steps 1 | alone True v2 False | same prompt as v2 | None

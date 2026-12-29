@@ -1,0 +1,595 @@
+{
+ "slot-sidebar-content|2": {
+  "filePath": "lib/create-slot-content.tsx",
+  "componentName": "SlotContent",
+  "ms": 3903.3949589999997,
+  "tools": [],
+  "said": [],
+  "cost": 0.261784,
+  "err": null,
+  "infra": false,
+  "testId": "slot-sidebar-content",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-slot-content.tsx"
+ },
+ "slot-sidebar-content|1": {
+  "filePath": "lib/create-slot-content.tsx",
+  "componentName": "SlotContent",
+  "ms": 3953.589583,
+  "tools": [],
+  "said": [],
+  "cost": 0.261776,
+  "err": null,
+  "infra": false,
+  "testId": "slot-sidebar-content",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-slot-content.tsx"
+ },
+ "slot-sidebar-content|3": {
+  "filePath": "lib/create-slot-content.tsx",
+  "componentName": "SlotContent",
+  "ms": 4008.623083,
+  "tools": [],
+  "said": [],
+  "cost": 0.26142000000000004,
+  "err": null,
+  "infra": false,
+  "testId": "slot-sidebar-content",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-slot-content.tsx"
+ },
+ "inline-stat-bandwidth|3": {
+  "filePath": "lib/create-inline-stat.tsx",
+  "componentName": "InlineStat",
+  "ms": 3777.535459,
+  "tools": [],
+  "said": [],
+  "cost": 0.06575879999999999,
+  "err": null,
+  "infra": false,
+  "testId": "inline-stat-bandwidth",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-inline-stat.tsx"
+ },
+ "inline-stat-bandwidth|1": {
+  "filePath": "lib/create-inline-stat.tsx",
+  "componentName": "InlineStat",
+  "ms": 5121.121417,
+  "tools": [],
+  "said": [
+   "The paths are recorded by the build, so the answer is the source given."
+  ],
+  "cost": 0.06473480000000001,
+  "err": null,
+  "infra": false,
+  "testId": "inline-stat-bandwidth",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-inline-stat.tsx"
+ },
+ "factory-delete-action|1": {
+  "filePath": "lib/create-action.tsx",
+  "componentName": "Action",
+  "ms": 9954.744208,
+  "tools": [
+   {
+    "name": "Grep",
+    "input": "{\"pattern\":\"createAction\\\\(\",\"output_mode\":\"content\"}"
+   }
+  ],
+  "said": [],
+  "cost": 0.2812552,
+  "err": null,
+  "infra": false,
+  "testId": "factory-delete-action",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-action.tsx"
+ },
+ "contextual-error-rate-widget|3": {
+  "filePath": "lib/create-contextual-widget.tsx",
+  "componentName": "ContextualWidget",
+  "ms": 3764.0667920000005,
+  "tools": [],
+  "said": [],
+  "cost": 0.06460679999999999,
+  "err": null,
+  "infra": false,
+  "testId": "contextual-error-rate-widget",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-contextual-widget.tsx"
+ },
+ "inline-stat-bandwidth|2": {
+  "filePath": "lib/create-inline-stat.tsx",
+  "componentName": "InlineStat",
+  "ms": 8390.952540999999,
+  "tools": [],
+  "said": [
+   "The `InlineStat` component is defined in **`lib/create-inline-stat.tsx`**, and the element you pinned comes from line 37.\n\nThe build recorded that path, so I didn't open the file to check it. The rest of the pin's data fits it:\n- **Line 5** defines the `StatWrapper` styled `div`, which is the outer element with the `create-inline-stat__StatWrapper-…` class.\n- **Line 37** is where the factory-created component renders that `StatWrapper`. Lines 38–39 render the value span (`StatValue`, showing \"2."
+  ],
+  "cost": 0.07118279999999999,
+  "err": null,
+  "infra": false,
+  "testId": "inline-stat-bandwidth",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-inline-stat.tsx"
+ },
+ "contextual-error-rate-widget|2": {
+  "filePath": "lib/create-contextual-widget.tsx",
+  "componentName": "ContextualWidget",
+  "ms": 5565.289583,
+  "tools": [],
+  "said": [
+   "The paths are exact; source is lib/create-contextual-widget.tsx:44."
+  ],
+  "cost": 0.0638788,
+  "err": null,
+  "infra": false,
+  "testId": "contextual-error-rate-widget",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-contextual-widget.tsx"
+ },
+ "config-pricing-feature|3": {
+  "filePath": "lib/pricing-feature-config.tsx",
+  "componentName": "PricingFeatureDisplay",
+  "ms": 6186.091790999999,
+  "tools": [
+   {
+    "name": "Read",
+    "input": "{\"file_path\":\"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app-src/lib/pricing-feature-config.tsx\",\"limit\":50}"
+   }
+  ],
+  "said": [],
+  "cost": 0.07858,
+  "err": null,
+  "infra": false,
+  "testId": "config-pricing-feature",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/pricing-feature-config.tsx"
+ },
+ "contextual-error-rate-widget|1": {
+  "filePath": "lib/create-contextual-widget.tsx",
+  "componentName": "ContextualWidget",
+  "ms": 7761.048917,
+  "tools": [],
+  "said": [
+   "The component is defined in **`lib/create-contextual-widget.tsx`**, starting at line 44. That's the `ContextualWidget` component the factory returns, and its root `<div>` matches the `data-pin-source` in your markup. The build recorded these paths, so I didn't search the codebase to confirm them.\n\n- **Label and value:** the `🔴 Error Rate` label `<span>` is at line 48, and the `0.03%` value `<span>` is at line 51.\n- **Provider wrapper:** `WidgetChrome` at line 16 of the same file wraps the widge"
+  ],
+  "cost": 0.0566132,
+  "err": null,
+  "infra": false,
+  "testId": "contextual-error-rate-widget",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-contextual-widget.tsx"
+ },
+ "config-pricing-feature|2": {
+  "filePath": "lib/pricing-feature-config.tsx",
+  "componentName": "PricingFeatureDisplay",
+  "ms": 6610.369291000001,
+  "tools": [
+   {
+    "name": "Read",
+    "input": "{\"file_path\":\"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app-src/lib/pricing-feature-config.tsx\",\"limit\":50}"
+   }
+  ],
+  "said": [],
+  "cost": 0.07856360000000001,
+  "err": null,
+  "infra": false,
+  "testId": "config-pricing-feature",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/pricing-feature-config.tsx"
+ },
+ "config-pricing-feature|1": {
+  "filePath": "lib/pricing-feature-config.tsx",
+  "componentName": "PricingFeatureDisplay",
+  "ms": 6338.224124999999,
+  "tools": [
+   {
+    "name": "Read",
+    "input": "{\"file_path\":\"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app-src/lib/pricing-feature-config.tsx\",\"limit\":45}"
+   }
+  ],
+  "said": [],
+  "cost": 0.0653514,
+  "err": null,
+  "infra": false,
+  "testId": "config-pricing-feature",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/pricing-feature-config.tsx"
+ },
+ "factory-version-badge|2": {
+  "filePath": "lib/create-badge.tsx",
+  "componentName": "Badge",
+  "ms": 3757.905458999998,
+  "tools": [],
+  "said": [],
+  "cost": 0.0640268,
+  "err": null,
+  "infra": false,
+  "testId": "factory-version-badge",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-badge.tsx"
+ },
+ "factory-version-badge|1": {
+  "filePath": "lib/create-badge.tsx",
+  "componentName": "Badge",
+  "ms": 4744.06525,
+  "tools": [],
+  "said": [],
+  "cost": 0.0660268,
+  "err": null,
+  "infra": false,
+  "testId": "factory-version-badge",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-badge.tsx"
+ },
+ "factory-version-badge|3": {
+  "filePath": "lib/create-badge.tsx",
+  "componentName": "Badge",
+  "ms": 7097.315208,
+  "tools": [],
+  "said": [
+   "The version badge is defined in **`lib/create-badge.tsx`**, at line 10. That line is the `<span>` that the `createBadge()` factory returns, and the `Badge` component it produces starts at line 9. The path comes from the build's source map, which records it exactly.\n\n- **Page impact:** 5 elements on this page come from that same line, so editing it changes all of them.\n- **Where it's used:** the nearest use is `app/client-benchmarks.tsx:1445`, inside the `LayoutGrid` in `components/styled/styled-"
+  ],
+  "cost": 0.0684668,
+  "err": null,
+  "infra": false,
+  "testId": "factory-version-badge",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-badge.tsx"
+ },
+ "factory-status-badge|3": {
+  "filePath": "lib/create-badge.tsx",
+  "componentName": "Badge",
+  "ms": 3740.429,
+  "tools": [],
+  "said": [],
+  "cost": 0.0632788,
+  "err": null,
+  "infra": false,
+  "testId": "factory-status-badge",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-badge.tsx"
+ },
+ "factory-status-badge|2": {
+  "filePath": "lib/create-badge.tsx",
+  "componentName": "Badge",
+  "ms": 3327.708917,
+  "tools": [],
+  "said": [],
+  "cost": 0.06302279999999999,
+  "err": null,
+  "infra": false,
+  "testId": "factory-status-badge",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-badge.tsx"
+ },
+ "factory-status-badge|1": {
+  "filePath": "lib/create-badge.tsx",
+  "componentName": "Badge",
+  "ms": 3470.8123749999977,
+  "tools": [],
+  "said": [],
+  "cost": 0.0506194,
+  "err": null,
+  "infra": false,
+  "testId": "factory-status-badge",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-badge.tsx"
+ },
+ "factory-overview-tab|3": {
+  "filePath": "lib/create-tab.tsx",
+  "componentName": "Tab",
+  "ms": 3681.625,
+  "tools": [],
+  "said": [],
+  "cost": 0.0640068,
+  "err": null,
+  "infra": false,
+  "testId": "factory-overview-tab",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-tab.tsx"
+ },
+ "factory-error-count|3": {
+  "filePath": "lib/create-display.tsx",
+  "componentName": "Display",
+  "ms": 3193.4176670000015,
+  "tools": [],
+  "said": [],
+  "cost": 0.0628628,
+  "err": null,
+  "infra": false,
+  "testId": "factory-error-count",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-display.tsx"
+ },
+ "factory-overview-tab|2": {
+  "filePath": "lib/create-tab.tsx",
+  "componentName": "Tab",
+  "ms": 6561.875542000002,
+  "tools": [
+   {
+    "name": "Read",
+    "input": "{\"file_path\":\"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app-src/lib/create-tab.tsx\"}"
+   }
+  ],
+  "said": [],
+  "cost": 0.07809840000000001,
+  "err": null,
+  "infra": false,
+  "testId": "factory-overview-tab",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-tab.tsx"
+ },
+ "factory-overview-tab|1": {
+  "filePath": "lib/create-tab.tsx",
+  "componentName": "Tab",
+  "ms": 7591.838874999998,
+  "tools": [],
+  "said": [
+   "The `Tab` button is defined in **`lib/create-tab.tsx`**, inside the `createTab()` factory. The pin's source points to line 10, where the `<button>` is rendered, and the `Tab` component starts on line 9.\n\nThe \"Overview\" text and per-tab styling come from the `createTab()` call sites, not from this file. Four other buttons on the page share this source line, and their background and border colors differ. So to change only the Overview tab, edit the arguments where it is created. The nearest caller"
+  ],
+  "cost": 0.0686148,
+  "err": null,
+  "infra": false,
+  "testId": "factory-overview-tab",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-tab.tsx"
+ },
+ "factory-error-count|2": {
+  "filePath": "lib/create-display.tsx",
+  "componentName": "Display",
+  "ms": 4787.289500000003,
+  "tools": [],
+  "said": [
+   "Paths are build-recorded and exact."
+  ],
+  "cost": 0.0631508,
+  "err": null,
+  "infra": false,
+  "testId": "factory-error-count",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-display.tsx"
+ },
+ "factory-error-count|1": {
+  "filePath": "lib/create-display.tsx",
+  "componentName": "Display",
+  "ms": 4605.205875,
+  "tools": [],
+  "said": [],
+  "cost": 0.0518902,
+  "err": null,
+  "infra": false,
+  "testId": "factory-error-count",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-display.tsx"
+ },
+ "factory-uptime-card|1": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 3398.602915999996,
+  "tools": [],
+  "said": [],
+  "cost": 0.0502646,
+  "err": null,
+  "infra": false,
+  "testId": "factory-uptime-card",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-card.tsx"
+ },
+ "factory-uptime-card|3": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 6526.698625000001,
+  "tools": [
+   {
+    "name": "Grep",
+    "input": "{\"pattern\":\"createCard|Uptime\",\"output_mode\":\"content\"}"
+   }
+  ],
+  "said": [],
+  "cost": 0.0795062,
+  "err": null,
+  "infra": false,
+  "testId": "factory-uptime-card",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-card.tsx"
+ },
+ "factory-uptime-card|2": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 5966.9045840000035,
+  "tools": [
+   {
+    "name": "Grep",
+    "input": "{\"pattern\":\"createCard\\\\(|Uptime\",\"output_mode\":\"content\"}"
+   }
+  ],
+  "said": [],
+  "cost": 0.077901,
+  "err": null,
+  "infra": false,
+  "testId": "factory-uptime-card",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-card.tsx"
+ },
+ "factory-role-badge|3": {
+  "filePath": "lib/create-badge.tsx",
+  "componentName": "Badge",
+  "ms": 6864.3970830000035,
+  "tools": [
+   {
+    "name": "Read",
+    "input": "{\"file_path\":\"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app-src/lib/create-badge.tsx\"}"
+   }
+  ],
+  "said": [],
+  "cost": 0.0772312,
+  "err": null,
+  "infra": false,
+  "testId": "factory-role-badge",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-badge.tsx"
+ },
+ "factory-role-badge|2": {
+  "filePath": "lib/create-badge.tsx",
+  "componentName": "Badge",
+  "ms": 6925.140959000004,
+  "tools": [],
+  "said": [
+   "The Badge is defined in `lib/create-badge.tsx`. The `createBadge()` factory returns a component named `Badge`, which starts at line 9. The `<span>` it renders, the \"Admin\" pill in your pin, is at line 10. The pin's build-recorded source path gives this directly, so I didn't open the file to check.\n\nAll five copies on the page come from that same line. If you want to change how the badge looks, edit `create-badge.tsx` itself, not the places that use it, such as `components/styled/styled-layout.ts"
+  ],
+  "cost": 0.0545234,
+  "err": null,
+  "infra": false,
+  "testId": "factory-role-badge",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-badge.tsx"
+ },
+ "factory-latency-card|3": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 5863.9625000000015,
+  "tools": [
+   {
+    "name": "Read",
+    "input": "{\"file_path\":\"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app-src/lib/create-card.tsx\"}"
+   }
+  ],
+  "said": [],
+  "cost": 0.0786338,
+  "err": null,
+  "infra": false,
+  "testId": "factory-latency-card",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-card.tsx"
+ },
+ "factory-role-badge|1": {
+  "filePath": "lib/create-badge.tsx",
+  "componentName": "Badge",
+  "ms": 7534.338165999994,
+  "tools": [],
+  "said": [
+   "The Badge component is defined in **`lib/create-badge.tsx`**. The element comes from line 10, inside the `Badge` component that the `createBadge()` factory returns (line 9).\n\nThe pin metadata gives these paths and says the build recorded them exactly, so I didn't open the file. Five elements on the page come from this same line, so editing it changes all five badges. If you need the place where this \"Admin\" role badge is used, the nearest one is `app/client-benchmarks.tsx:1444`."
+  ],
+  "cost": 0.056499400000000005,
+  "err": null,
+  "infra": false,
+  "testId": "factory-role-badge",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-badge.tsx"
+ },
+ "factory-latency-card|2": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 7607.923999999999,
+  "tools": [
+   {
+    "name": "Grep",
+    "input": "{\"pattern\":\"createCard|Latency\",\"output_mode\":\"content\"}"
+   }
+  ],
+  "said": [],
+  "cost": 0.0675066,
+  "err": null,
+  "infra": false,
+  "testId": "factory-latency-card",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-card.tsx"
+ },
+ "factory-delete-action|3": {
+  "filePath": "lib/create-action.tsx",
+  "componentName": "Action",
+  "ms": 6089.669999999998,
+  "tools": [
+   {
+    "name": "Read",
+    "input": "{\"file_path\":\"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app-src/lib/create-action.tsx\"}"
+   }
+  ],
+  "said": [],
+  "cost": 0.06373500000000001,
+  "err": null,
+  "infra": false,
+  "testId": "factory-delete-action",
+  "rep": 3,
+  "correct": true,
+  "expected": "lib/create-action.tsx"
+ },
+ "factory-latency-card|1": {
+  "filePath": "lib/create-card.tsx",
+  "componentName": "Card",
+  "ms": 6785.969042000004,
+  "tools": [
+   {
+    "name": "Read",
+    "input": "{\"file_path\":\"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app-src/lib/create-card.tsx\"}"
+   },
+   {
+    "name": "Grep",
+    "input": "{\"pattern\":\"createCard\\\\(|Latency\",\"output_mode\":\"content\"}"
+   }
+  ],
+  "said": [],
+  "cost": 0.0697548,
+  "err": null,
+  "infra": false,
+  "testId": "factory-latency-card",
+  "rep": 1,
+  "correct": true,
+  "expected": "lib/create-card.tsx"
+ },
+ "factory-delete-action|2": {
+  "filePath": "lib/create-action.tsx",
+  "componentName": "Action",
+  "ms": 6435.168958000002,
+  "tools": [
+   {
+    "name": "Read",
+    "input": "{\"file_path\":\"/private/tmp/claude-501/s/322370021228/scratchpad/rb/app-src/lib/create-action.tsx\"}"
+   }
+  ],
+  "said": [
+   "The paths are exact; a quick look confirms the factory."
+  ],
+  "cost": 0.061327,
+  "err": null,
+  "infra": false,
+  "testId": "factory-delete-action",
+  "rep": 2,
+  "correct": true,
+  "expected": "lib/create-action.tsx"
+ }
+}

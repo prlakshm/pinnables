@@ -1,0 +1,120 @@
+1/120 polymorphic-card|v4|orig|claude-haiku-5-5|2 7.6s 1 calls ok 
+2/120 factory-delete-action|v3|orig|claude-opus-5-5|1 8.3s 2 calls ok 
+3/120 hoc-licensed-premium-badge|v3|orig|claude-haiku-5-5|2 8.8s 0 calls ok 
+4/120 polymorphic-card|v3|orig|claude-haiku-5-5|2 9.7s 1 calls ok 
+5/120 factory-version-badge|v4|orig|claude-haiku-5-5|2 5.9s 1 calls ok 
+6/120 factory-version-badge|v3|orig|claude-haiku-5-5|2 6.7s 1 calls ok 
+7/120 hoc-licensed-premium-badge|v4|orig|claude-haiku-5-5|2 7.7s 1 calls ok 
+8/120 factory-uptime-card|v3|orig|claude-haiku-5-5|2 6.5s 1 calls ok 
+9/120 factory-status-badge|v3|orig|claude-haiku-5-5|2 6.8s 1 calls ok 
+10/120 factory-uptime-card|v4|orig|claude-haiku-5-5|2 7.2s 1 calls ok 
+11/120 factory-role-badge|v3|orig|claude-haiku-5-5|2 5.8s 1 calls ok 
+12/120 factory-status-badge|v4|orig|claude-haiku-5-5|2 6.8s 1 calls ok 
+13/120 factory-overview-tab|v3|orig|claude-haiku-5-5|2 6.4s 1 calls ok 
+14/120 factory-role-badge|v4|orig|claude-haiku-5-5|2 7.0s 1 calls ok 
+15/120 factory-overview-tab|v4|orig|claude-haiku-5-5|2 7.1s 1 calls ok 
+16/120 factory-latency-card|v3|orig|claude-haiku-5-5|2 8.0s 1 calls ok 
+17/120 factory-latency-card|v4|orig|claude-haiku-5-5|2 6.2s 1 calls ok 
+18/120 factory-error-count|v4|orig|claude-haiku-5-5|2 7.1s 1 calls ok 
+19/120 factory-error-count|v3|orig|claude-haiku-5-5|2 8.3s 1 calls ok 
+20/120 factory-delete-action|v3|orig|claude-haiku-5-5|2 8.6s 0 calls ok 
+21/120 factory-delete-action|v4|orig|claude-haiku-5-5|2 8.0s 1 calls ok 
+22/120 hoc-licensed-premium-badge|v4|orig|claude-haiku-5-5|1 8.3s 1 calls ok 
+23/120 polymorphic-card|v4|orig|claude-haiku-5-5|1 11.0s 0 calls ok 
+24/120 polymorphic-card|v3|orig|claude-haiku-5-5|1 12.2s 2 calls ok 
+25/120 hoc-licensed-premium-badge|v3|orig|claude-haiku-5-5|1 8.0s 1 calls ok 
+26/120 factory-version-badge|v4|orig|claude-haiku-5-5|1 6.2s 1 calls ok 
+27/120 factory-version-badge|v3|orig|claude-haiku-5-5|1 7.4s 1 calls ok 
+28/120 factory-uptime-card|v4|orig|claude-haiku-5-5|1 5.4s 1 calls ok 
+29/120 factory-uptime-card|v3|orig|claude-haiku-5-5|1 8.3s 1 calls ok 
+30/120 factory-status-badge|v4|orig|claude-haiku-5-5|1 6.7s 1 calls ok 
+31/120 factory-role-badge|v4|orig|claude-haiku-5-5|1 6.2s 1 calls ok 
+32/120 factory-status-badge|v3|orig|claude-haiku-5-5|1 7.4s 1 calls ok 
+33/120 factory-role-badge|v3|orig|claude-haiku-5-5|1 7.3s 1 calls ok 
+34/120 factory-latency-card|v4|orig|claude-haiku-5-5|1 5.6s 0 calls ok 
+35/120 factory-overview-tab|v4|orig|claude-haiku-5-5|1 7.9s 1 calls ok 
+36/120 factory-overview-tab|v3|orig|claude-haiku-5-5|1 9.6s 1 calls ok 
+37/120 factory-latency-card|v3|orig|claude-haiku-5-5|1 7.3s 0 calls ok 
+38/120 factory-error-count|v3|orig|claude-haiku-5-5|1 5.7s 1 calls ok 
+39/120 factory-error-count|v4|orig|claude-haiku-5-5|1 6.3s 1 calls ok 
+40/120 factory-delete-action|v4|orig|claude-haiku-5-5|1 5.9s 0 calls ok 
+41/120 polymorphic-card|v4|para|claude-opus-5-5|2 3.1s 0 calls ok 
+42/120 polymorphic-card|v3|para|claude-opus-5-5|2 5.9s 1 calls ok 
+43/120 hoc-licensed-premium-badge|v4|para|claude-opus-5-5|2 3.0s 0 calls ok 
+44/120 factory-delete-action|v3|orig|claude-haiku-5-5|1 8.0s 1 calls ok 
+45/120 hoc-licensed-premium-badge|v3|para|claude-opus-5-5|2 5.8s 0 calls ok 
+46/120 polymorphic-card|v3|orig|claude-opus-5-5|2 6.4s 1 calls ok 
+47/120 polymorphic-card|v4|orig|claude-opus-5-5|2 6.7s 0 calls ok 
+48/120 hoc-licensed-premium-badge|v4|orig|claude-opus-5-5|2 4.7s 0 calls ok 
+49/120 polymorphic-card|v4|para|claude-opus-5-5|1 3.6s 0 calls ok 
+50/120 hoc-licensed-premium-badge|v4|para|claude-opus-5-5|1 3.4s 0 calls ok 
+51/120 hoc-licensed-premium-badge|v3|orig|claude-opus-5-5|2 9.5s 1 calls ok 
+52/120 hoc-licensed-premium-badge|v3|para|claude-opus-5-5|1 3.3s 0 calls ok 
+53/120 polymorphic-card|v4|orig|claude-opus-5-5|1 3.1s 0 calls ok 
+54/120 polymorphic-card|v3|para|claude-opus-5-5|1 7.7s 1 calls ok 
+55/120 hoc-licensed-premium-badge|v4|orig|claude-opus-5-5|1 3.3s 0 calls ok 
+56/120 polymorphic-card|v3|orig|claude-opus-5-5|1 7.3s 1 calls ok 
+57/120 hoc-licensed-premium-badge|v3|orig|claude-opus-5-5|1 6.8s 1 calls ok 
+58/120 factory-version-badge|v3|neutral|claude-opus-5-5|2 11.6s 2 calls ok 
+59/120 factory-uptime-card|v4|neutral|claude-opus-5-5|2 6.4s 2 calls WRONG app/client-benchmarks.tsx 
+60/120 factory-version-badge|v4|neutral|claude-opus-5-5|2 11.6s 3 calls ok 
+61/120 factory-uptime-card|v3|neutral|claude-opus-5-5|2 10.5s 3 calls WRONG app/client-benchmarks.tsx 
+62/120 factory-role-badge|v3|neutral|claude-opus-5-5|2 14.4s 3 calls WRONG app/client-benchmarks.tsx 
+63/120 factory-role-badge|v4|neutral|claude-opus-5-5|2 14.2s 3 calls ok 
+64/120 factory-status-badge|v4|neutral|claude-opus-5-5|2 16.7s 4 calls WRONG app/client-benchmarks.tsx 
+65/120 factory-status-badge|v3|neutral|claude-opus-5-5|2 18.4s 4 calls WRONG app/client-benchmarks.tsx 
+66/120 factory-latency-card|v3|neutral|claude-opus-5-5|2 5.9s 1 calls WRONG app/client-benchmarks.tsx 
+67/120 factory-latency-card|v4|neutral|claude-opus-5-5|2 7.4s 2 calls WRONG app/client-benchmarks.tsx 
+68/120 factory-overview-tab|v4|neutral|claude-opus-5-5|2 10.2s 0 calls ok 
+69/120 factory-overview-tab|v3|neutral|claude-opus-5-5|2 13.2s 3 calls WRONG app/client-benchmarks.tsx 
+70/120 factory-error-count|v3|neutral|claude-opus-5-5|2 6.5s 2 calls ok 
+71/120 factory-version-badge|v3|orig|claude-opus-5-5|2 3.8s 0 calls ok 
+72/120 factory-delete-action|v4|neutral|claude-opus-5-5|2 6.4s 2 calls ok 
+73/120 factory-delete-action|v3|neutral|claude-opus-5-5|2 11.3s 3 calls ok 
+74/120 factory-error-count|v4|neutral|claude-opus-5-5|2 13.4s 3 calls WRONG app/client-benchmarks.tsx 
+75/120 factory-version-badge|v4|orig|claude-opus-5-5|2 8.3s 0 calls ok 
+76/120 factory-uptime-card|v3|orig|claude-opus-5-5|2 6.8s 1 calls ok 
+77/120 factory-status-badge|v4|orig|claude-opus-5-5|2 3.2s 0 calls ok 
+78/120 factory-status-badge|v3|orig|claude-opus-5-5|2 6.6s 0 calls ok 
+79/120 factory-uptime-card|v4|orig|claude-opus-5-5|2 7.7s 0 calls ok 
+80/120 factory-role-badge|v3|orig|claude-opus-5-5|2 7.0s 1 calls ok 
+81/120 factory-role-badge|v4|orig|claude-opus-5-5|2 5.2s 0 calls ok 
+82/120 factory-overview-tab|v3|orig|claude-opus-5-5|2 4.8s 0 calls ok 
+83/120 factory-overview-tab|v4|orig|claude-opus-5-5|2 7.7s 0 calls ok 
+84/120 factory-error-count|v3|orig|claude-opus-5-5|2 4.0s 0 calls ok 
+85/120 factory-latency-card|v3|orig|claude-opus-5-5|2 5.9s 1 calls ok 
+86/120 factory-latency-card|v4|orig|claude-opus-5-5|2 6.2s 0 calls ok 
+87/120 factory-error-count|v4|orig|claude-opus-5-5|2 4.3s 0 calls ok 
+88/120 factory-delete-action|v4|orig|claude-opus-5-5|2 5.2s 0 calls ok 
+89/120 factory-delete-action|v3|orig|claude-opus-5-5|2 6.9s 0 calls ok 
+90/120 factory-version-badge|v4|neutral|claude-opus-5-5|1 6.9s 2 calls ok 
+91/120 factory-uptime-card|v3|neutral|claude-opus-5-5|1 6.4s 2 calls WRONG app/client-benchmarks.tsx 
+92/120 factory-uptime-card|v4|neutral|claude-opus-5-5|1 7.3s 2 calls WRONG app/client-benchmarks.tsx 
+93/120 factory-status-badge|v4|neutral|claude-opus-5-5|1 7.8s 0 calls ok 
+94/120 factory-version-badge|v3|neutral|claude-opus-5-5|1 13.9s 3 calls WRONG app/client-benchmarks.tsx 
+95/120 factory-role-badge|v3|neutral|claude-opus-5-5|1 9.7s 3 calls WRONG app/client-benchmarks.tsx 
+96/120 factory-overview-tab|v4|neutral|claude-opus-5-5|1 9.7s 2 calls ok 
+97/120 factory-role-badge|v4|neutral|claude-opus-5-5|1 14.2s 3 calls WRONG app/client-benchmarks.tsx 
+98/120 factory-status-badge|v3|neutral|claude-opus-5-5|1 16.0s 4 calls WRONG app/client-benchmarks.tsx 
+99/120 factory-overview-tab|v3|neutral|claude-opus-5-5|1 6.5s 2 calls ok 
+100/120 factory-latency-card|v3|neutral|claude-opus-5-5|1 7.3s 2 calls WRONG app/client-benchmarks.tsx 
+101/120 factory-latency-card|v4|neutral|claude-opus-5-5|1 10.1s 2 calls WRONG app/client-benchmarks.tsx 
+102/120 factory-error-count|v3|neutral|claude-opus-5-5|1 7.0s 2 calls WRONG app/client-benchmarks.tsx 
+103/120 factory-error-count|v4|neutral|claude-opus-5-5|1 10.6s 2 calls WRONG app/client-benchmarks.tsx 
+104/120 factory-delete-action|v4|neutral|claude-opus-5-5|1 7.1s 2 calls ok 
+105/120 factory-version-badge|v3|orig|claude-opus-5-5|1 3.6s 0 calls ok 
+106/120 factory-version-badge|v4|orig|claude-opus-5-5|1 6.0s 0 calls ok 
+107/120 factory-uptime-card|v4|orig|claude-opus-5-5|1 6.6s 0 calls ok 
+108/120 factory-status-badge|v4|orig|claude-opus-5-5|1 3.7s 0 calls ok 
+109/120 factory-delete-action|v3|neutral|claude-opus-5-5|1 12.7s 2 calls WRONG app/client-benchmarks.tsx 
+110/120 factory-uptime-card|v3|orig|claude-opus-5-5|1 7.0s 1 calls ok 
+111/120 factory-status-badge|v3|orig|claude-opus-5-5|1 3.5s 0 calls ok 
+112/120 factory-role-badge|v4|orig|claude-opus-5-5|1 3.5s 0 calls ok 
+113/120 factory-role-badge|v3|orig|claude-opus-5-5|1 3.4s 0 calls ok 
+114/120 factory-overview-tab|v3|orig|claude-opus-5-5|1 3.3s 0 calls ok 
+115/120 factory-overview-tab|v4|orig|claude-opus-5-5|1 4.9s 0 calls ok 
+116/120 factory-error-count|v3|orig|claude-opus-5-5|1 3.4s 0 calls ok 
+117/120 factory-latency-card|v4|orig|claude-opus-5-5|1 6.9s 1 calls ok 
+118/120 factory-error-count|v4|orig|claude-opus-5-5|1 4.9s 0 calls ok 
+119/120 factory-latency-card|v3|orig|claude-opus-5-5|1 10.0s 1 calls WRONG app/client-benchmarks.tsx 
+120/120 factory-delete-action|v4|orig|claude-opus-5-5|1 5.1s 0 calls ok 

@@ -2,6 +2,10 @@
 
 **Annotate local web apps and tell your coding agent what to change. All in your browser. No switching tabs.**
 
+[![A title on a page is clicked, and the request "Make this bigger" goes to the code. A line hunts through a wall of files, then pulls straight to the one right file, marked with a pin](demos/public/00-from-page-to-code.gif)](https://github.com/prlakshm/pinnables/raw/main/demos/public/00-from-page-to-code.mp4)
+
+Without a pin, the agent hunts through files. With one, it goes straight to the right line.
+
 Click a component on your own site, describe the change, and Cursor, Claude Code, or Codex changes it. Edits land in your local source files, and your dev server hot-reloads so you watch it happen.
 
 What makes it different: you can pin components **across different pages** and describe how they relate. "These three cards should match" is one instruction. "Make this match that" is another.
@@ -60,6 +64,8 @@ Load the extension into Chrome:
 2. Turn on **Developer mode** (toggle, top right)
 3. Click **Load unpacked**
 4. Select the `packages/extension/dist` folder inside the repo
+
+Add the [Vite plugin](#help-agents-know-which-file-a-component-lives-in) to the app you want to edit, so the agent gets the exact file.
 
 Start the local service, pointed at the app you want to edit. Use the absolute path to that app, not to Pinnables:
 
@@ -162,12 +168,21 @@ PINNABLES_MODEL=claude-opus-5 PINNABLES_PROJECT_DIR=/absolute/path/to/your-app n
 
 If a send fails saying the agent isn't installed, that last pair is usually why. Find the path with `which claude` or `which codex` and pass it in.
 
-## Help agents know what componets go with what file
+## Help agents know which file a component lives in
 
 Add the Vite plugin to the app you're editing. Without it an agent knows which component you clicked but not which file it lives in. The agent has to guess, which might be unreliable.
 
+The plugin is not on npm. Install it from your copy of Pinnables, after `npm run build`. Run this inside the app you're editing:
+
+```bash
+npm install -D /absolute/path/to/pinnables/packages/vite-plugin
+```
+
+Then add it to your Vite config, before `react()`:
+
 ```js
 // vite.config.js
+import react from "@vitejs/plugin-react";
 import { pinnables } from "@pinnables/vite-plugin";
 
 export default { plugins: [pinnables(), react()] };
@@ -175,7 +190,31 @@ export default { plugins: [pinnables(), react()] };
 
 Dev only by default, since it publishes your file layout to anyone with an inspector.
 
-## Allow the agent to retreive boards
+### Using Next.js
+
+Next.js does not run Vite plugins, so the same tagging also comes as a loader. Install the package the same way, then add it for Turbopack, webpack, or both.
+
+```js
+// next.config.js
+const loader = "@pinnables/vite-plugin/loader";
+
+module.exports = {
+  turbopack: {
+    rules: {
+      "*.tsx": { loaders: [loader] },
+      "*.jsx": { loaders: [loader] },
+    },
+  },
+  webpack(config) {
+    config.module.rules.push({ test: /\.[jt]sx$/, exclude: /node_modules/, enforce: "pre", use: [loader] });
+    return config;
+  },
+};
+```
+
+It is dev only too, and it never touches `node_modules`.
+
+## Allow the agent to retrieve boards
 
 Adds an MCP server with four tools, so your agent can pull a board and mark pins done instead of only receiving them. `npx pinnables setup` already adds it. Running from source, add it yourself in `.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor, or `~/.codex/config.toml` for Codex:
 

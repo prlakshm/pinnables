@@ -19,6 +19,10 @@
     "./storage": {
       "types": "./dist/storage.d.ts",
       "default": "./dist/storage.js"
+    },
+    "./page-files": {
+      "types": "./dist/page-files.d.ts",
+      "default": "./dist/page-files.js"
     }
   },
   "files": [

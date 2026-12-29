@@ -1,0 +1,46 @@
+CROSS-CHECK right 227/230 | alone 227/230 | typical 1.867s | alone typical 5.222s | ratio 0.3575 = 64.2% less time (60.8 to 67.2) | no command 219
+where the 230 come from: on file 193 (finished 16:56..17:22 UTC) | fresh 37 (finished 22:50:19..22:51:15 UTC)
+changed pins: input tokens differ from the run on file on 34 of 34 that used no command there | control: identical on 28
+fresh runs: slowest 4.2s, fastest 1.3s | any with commands: [('display-name-separator', 1)]
+control runs that used a command in either session: [('display-name-separator', 1, 1), ('provider-auth-badge', 4, 0)]
+AFTER THE FACT (not the pre-set drift measure): control prompts with no command in both, n 28, this session / on file = 1.078 (1.013-1.152)
+for the record only: headline with the fresh times divided by 1.078 = ratio 0.3532 (64.7% less time)
+
+the 37 fresh answers (third-version pins first):
+  adapter-deployment-status    RIGHT  got components/adapter-wrapped/deployment-status.tsx 1.5s  name=DeploymentStatus         | on file: right 1.5s cmds 0
+  adapter-incident-banner      RIGHT  got components/adapter-wrapped/incident-banner.tsx   1.5s  name=IncidentBanner           | on file: right 1.4s cmds 0
+  adapter-team-member-row      RIGHT  got components/adapter-wrapped/team-member-row.tsx   1.6s  name=TeamMemberRow            | on file: right 1.6s cmds 0
+  projected-action-bar         RIGHT  got components/projected/projected-action-bar.tsx    1.8s  name=ProjectedActionBar       | on file: WRONG 2.0s cmds 0
+  projected-breadcrumb         RIGHT  got components/projected/projected-breadcrumb.tsx    2.1s  name=ProjectedBreadcrumb      | on file: right 2.8s cmds 0
+  projected-stats-row          RIGHT  got components/projected/projected-stats-row.tsx     1.6s  name=ProjectedStatsRow        | on file: right 2.6s cmds 0
+  shadcn-profile-card          RIGHT  got components/shadcn/shadcn-profile-card.tsx        1.6s  name=ShadcnProfileCard        | on file: right 1.7s cmds 0
+  tunnel-sidebar-actions       RIGHT  got components/tunnel/tunnel-sidebar.tsx             2.0s  name=TunnelSidebarActions     | on file: WRONG 2.5s cmds 0
+  tunnel-sidebar-header        RIGHT  got components/tunnel/tunnel-sidebar.tsx             2.2s  name=TunnelSidebarHeader      | on file: right 3.6s cmds 0
+  tunnel-sidebar-status        RIGHT  got components/tunnel/tunnel-sidebar.tsx             1.7s  name=TunnelSidebarStatus      | on file: WRONG 2.0s cmds 0
+  composed-metric-row          RIGHT  got components/composed/composed-metric-row.tsx      1.6s  name=MetricRowInner           | on file: right 3.3s cmds 1
+  factory-avg-session          RIGHT  got lib/create-display.tsx                           1.5s  name=Display                  | on file: right 2.0s cmds 0
+  factory-conversion-rate      RIGHT  got lib/create-display.tsx                           1.6s  name=Display                  | on file: right 1.5s cmds 0
+  factory-cpu-card             RIGHT  got lib/create-card.tsx                              1.5s  name=Card                     | on file: right 1.4s cmds 0
+  factory-details-tab          RIGHT  got lib/create-tab.tsx                               1.9s  name=Tab                      | on file: right 1.4s cmds 0
+  factory-disk-card            RIGHT  got lib/create-card.tsx                              1.8s  name=Card                     | on file: right 1.5s cmds 0
+  factory-history-tab          RIGHT  got lib/create-tab.tsx                               1.6s  name=Tab                      | on file: right 1.4s cmds 0
+  factory-info-alert           RIGHT  got lib/create-alert.tsx                             1.9s  name=Alert                    | on file: right 1.7s cmds 0
+  factory-logs-tab             RIGHT  got lib/create-tab.tsx                               1.6s  name=Tab                      | on file: right 1.6s cmds 0
+  factory-memory-card          RIGHT  got lib/create-card.tsx                              1.4s  name=Card                     | on file: right 1.5s cmds 0
+  factory-notes-field          RIGHT  got lib/create-field.tsx                             1.5s  name=Field                    | on file: right 1.5s cmds 0
+  factory-priority-badge       RIGHT  got lib/create-badge.tsx                             1.5s  name=Badge                    | on file: right 2.0s cmds 0
+  factory-revenue-widget       RIGHT  got lib/create-widget.tsx                            1.8s  name=Widget                   | on file: right 1.8s cmds 0
+  factory-search-field         RIGHT  got lib/create-field.tsx                             2.5s  name=Field                    | on file: right 1.5s cmds 0
+  factory-settings-tab         RIGHT  got lib/create-tab.tsx                               2.0s  name=Tab                      | on file: right 1.5s cmds 0
+  factory-success-alert        RIGHT  got lib/create-alert.tsx                             1.8s  name=Alert                    | on file: right 5.5s cmds 2
+  factory-throughput-card      RIGHT  got lib/create-card.tsx                              1.3s  name=Card                     | on file: right 1.4s cmds 0
+  factory-total-sales          RIGHT  got lib/create-display.tsx                           1.6s  name=Display                  | on file: right 1.4s cmds 0
+  factory-url-field            RIGHT  got lib/create-field.tsx                             1.5s  name=Field                    | on file: right 1.4s cmds 0
+  factory-users-widget         RIGHT  got lib/create-widget.tsx                            1.5s  name=Widget                   | on file: right 1.7s cmds 0
+  factory-warning-alert        RIGHT  got lib/create-alert.tsx                             2.0s  name=Alert                    | on file: right 1.6s cmds 0
+  hoc-analytics-tracked-form   RIGHT  got components/stacked/analytics-tracked-form.tsx    2.1s  name=BaseForm                 | on file: right 2.3s cmds 0
+  polymorphic-button           RIGHT  got components/polymorphic/polymorphic-button.tsx    1.8s  name=PolymorphicButtonInner   | on file: right 1.7s cmds 0
+  polymorphic-input            RIGHT  got components/polymorphic/polymorphic-input.tsx     1.5s  name=PolymorphicInputBase     | on file: right 4.4s cmds 1
+  polymorphic-list             RIGHT  got components/polymorphic/polymorphic-list.tsx      1.8s  name=PolymorphicListInner     | on file: right 2.5s cmds 0
+  russian-doll-button          RIGHT  got components/challenge/russian-doll.tsx            1.4s  name=InnerButton              | on file: right 4.1s cmds 0
+  suspense-lazy-content        RIGHT  got components/wrappers/suspense-lazy-loader.tsx     1.7s  name=LazyLoadedContent        | on file: right 2.9s cmds 0

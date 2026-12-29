@@ -31,12 +31,13 @@ export interface CapturedElement {
   componentName: string | null;
   sourceFile: string | null;
   /** See `PinSchema`. Innermost first; empty without the page helper. */
-  components: Array<{ name: string; source: string }>;
+  components: Array<{ name: string; source: string; within?: string }>;
   /** The project's absolute path, when the build plugin recorded one. */
   projectRoot: string | null;
   /** See `PinSchema` for what these tell the agent. */
-  styledBy: Array<{ file: string; selector: string; depth: number; alsoStyles?: string[] }>;
+  styledBy: Array<{ file: string; selector: string; depth: number; alsoStyles?: string[]; utility?: boolean }>;
   usedIn: string[];
+  filledFrom: string | null;
   sourceCount: number;
   variedColors: string[];
   computedStyles: Record<string, string>;

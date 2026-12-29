@@ -1,0 +1,42 @@
+runs 180 | models seen ['claude-haiku-5-5', 'claude-opus-5-5', 'claude-sonnet-4-6'] | errors 0
+== wrapper cases (5 development pins whose text changed): current pin (v2) vs new (v3)
+  haiku-5-5 v2 q=both                n 20 | right  4 | zero-step 15 | steps 0.35 | typical 70.22s | median raw 8.11s
+  haiku-5-5 v3 q=both                n 20 | right 20 | zero-step 13 | steps 0.55 | typical 7.53s | median raw 7.62s
+  haiku-5-5 v2 q=orig                n 10 | right  2 | zero-step  5 | steps 0.70 | typical 72.78s | median raw 9.01s
+  haiku-5-5 v3 q=orig                n 10 | right 10 | zero-step  4 | steps 1.00 | typical 8.66s | median raw 8.50s
+  haiku-5-5 v2 q=para                n 10 | right  2 | zero-step 10 | steps 0.00 | typical 67.74s | median raw 6.89s
+  haiku-5-5 v3 q=para                n 10 | right 10 | zero-step  9 | steps 0.10 | typical 6.55s | median raw 6.20s
+  opus-5-5 v2 q=both                 n 20 | right 20 | zero-step 19 | steps 0.05 | typical 5.26s | median raw 4.33s
+  opus-5-5 v3 q=both                 n 20 | right 20 | zero-step 20 | steps 0.00 | typical 3.72s | median raw 3.44s
+  opus-5-5 v2 q=orig                 n 10 | right 10 | zero-step  9 | steps 0.10 | typical 6.07s | median raw 7.24s
+  opus-5-5 v3 q=orig                 n 10 | right 10 | zero-step 10 | steps 0.00 | typical 4.28s | median raw 4.36s
+  opus-5-5 v2 q=para                 n 10 | right 10 | zero-step 10 | steps 0.00 | typical 4.55s | median raw 3.79s
+  opus-5-5 v3 q=para                 n 10 | right 10 | zero-step 10 | steps 0.00 | typical 3.23s | median raw 3.16s
+  sonnet-4-6 v2 q=both               n 20 | right 20 | zero-step 20 | steps 0.00 | typical 8.21s | median raw 8.98s
+  sonnet-4-6 v3 q=both               n 20 | right 20 | zero-step 18 | steps 0.10 | typical 6.68s | median raw 7.18s
+  sonnet-4-6 v2 q=orig               n 10 | right 10 | zero-step 10 | steps 0.00 | typical 10.11s | median raw 10.00s
+  sonnet-4-6 v3 q=orig               n 10 | right 10 | zero-step  8 | steps 0.20 | typical 8.09s | median raw 8.21s
+  sonnet-4-6 v2 q=para               n 10 | right 10 | zero-step 10 | steps 0.00 | typical 6.67s | median raw 7.09s
+  sonnet-4-6 v3 q=para               n 10 | right 10 | zero-step 10 | steps 0.00 | typical 5.52s | median raw 6.40s
+== wording check (15 other development pins, same pin text): benchmark question vs one without "source"
+  haiku-5-5 q=orig                   n 15 | right 15 | zero-step  7 | steps 0.60 | typical 7.47s | median raw 7.33s
+  haiku-5-5 q=para                   n 15 | right 15 | zero-step 12 | steps 0.27 | typical 6.29s | median raw 6.32s
+  opus-5-5 q=orig                    n 15 | right 15 | zero-step 15 | steps 0.00 | typical 3.90s | median raw 3.57s
+  opus-5-5 q=para                    n 15 | right 15 | zero-step 14 | steps 0.07 | typical 3.34s | median raw 3.14s
+== wrong answers
+   adapter-changelog-entry|v2|orig|claude-haiku-5-5|1 -> lib/render-adapter.tsx | want components/adapter-wrapped/changelog-entry.tsx | steps 2
+   adapter-changelog-entry|v2|orig|claude-haiku-5-5|2 -> lib/render-adapter.tsx | want components/adapter-wrapped/changelog-entry.tsx | steps 1
+   adapter-changelog-entry|v2|para|claude-haiku-5-5|1 -> lib/render-adapter.tsx | want components/adapter-wrapped/changelog-entry.tsx | steps 0
+   adapter-changelog-entry|v2|para|claude-haiku-5-5|2 -> lib/render-adapter.tsx | want components/adapter-wrapped/changelog-entry.tsx | steps 0
+   adapter-quota-gauge|v2|orig|claude-haiku-5-5|1 -> lib/render-adapter.tsx | want components/adapter-wrapped/quota-gauge.tsx | steps 1
+   adapter-quota-gauge|v2|orig|claude-haiku-5-5|2 -> lib/render-adapter.tsx | want components/adapter-wrapped/quota-gauge.tsx | steps 2
+   adapter-quota-gauge|v2|para|claude-haiku-5-5|1 -> lib/render-adapter.tsx | want components/adapter-wrapped/quota-gauge.tsx | steps 0
+   projected-alert-strip|v2|orig|claude-haiku-5-5|1 -> lib/content-projection.tsx | want components/projected/projected-alert-strip.tsx | steps 0
+   projected-alert-strip|v2|para|claude-haiku-5-5|1 -> lib/content-projection.tsx | want components/projected/projected-alert-strip.tsx | steps 0
+   projected-alert-strip|v2|para|claude-haiku-5-5|2 -> lib/content-projection.tsx | want components/projected/projected-alert-strip.tsx | steps 0
+   projected-user-card|v2|orig|claude-haiku-5-5|1 -> lib/content-projection.tsx | want components/projected/projected-user-card.tsx | steps 1
+   projected-user-card|v2|orig|claude-haiku-5-5|2 -> lib/content-projection.tsx | want components/projected/projected-user-card.tsx | steps 0
+   projected-user-card|v2|para|claude-haiku-5-5|1 -> lib/content-projection.tsx | want components/projected/projected-user-card.tsx | steps 0
+   tunnel-sidebar-body|v2|orig|claude-haiku-5-5|2 -> components/tunnel/tunnel-provider.tsx | want components/tunnel/tunnel-sidebar.tsx | steps 0
+   tunnel-sidebar-body|v2|para|claude-haiku-5-5|1 -> components/tunnel/tunnel-provider.tsx | want components/tunnel/tunnel-sidebar.tsx | steps 0
+   tunnel-sidebar-body|v2|para|claude-haiku-5-5|2 -> components/tunnel/tunnel-provider.tsx | want components/tunnel/tunnel-sidebar.tsx | steps 0

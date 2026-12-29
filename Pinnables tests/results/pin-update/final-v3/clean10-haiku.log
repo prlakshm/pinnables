@@ -1,0 +1,40 @@
+1/40 tunnel-sidebar-status|v3|orig|claude-haiku-5-5|2 7.9s 1 calls ok 
+2/40 tunnel-sidebar-actions|v2|orig|claude-haiku-5-5|2 8.7s 0 calls ok 
+3/40 tunnel-sidebar-header|v3|orig|claude-haiku-5-5|2 8.9s 2 calls ok 
+4/40 tunnel-sidebar-status|v2|orig|claude-haiku-5-5|2 10.1s 2 calls ok 
+5/40 adapter-deployment-status|v2|orig|claude-haiku-5-5|1 10.6s 0 calls ok 
+6/40 tunnel-sidebar-header|v2|orig|claude-haiku-5-5|2 11.4s 2 calls ok 
+7/40 shadcn-profile-card|v3|orig|claude-haiku-5-5|2 5.9s 0 calls ok 
+8/40 tunnel-sidebar-actions|v3|orig|claude-haiku-5-5|2 8.1s 0 calls ok 
+9/40 shadcn-profile-card|v2|orig|claude-haiku-5-5|2 7.8s 0 calls ok 
+10/40 projected-stats-row|v2|orig|claude-haiku-5-5|2 6.8s 0 calls WRONG lib/content-projection.tsx 
+11/40 projected-breadcrumb|v2|orig|claude-haiku-5-5|2 7.3s 1 calls WRONG lib/content-projection.tsx 
+12/40 projected-stats-row|v3|orig|claude-haiku-5-5|2 8.7s 1 calls ok 
+13/40 projected-breadcrumb|v3|orig|claude-haiku-5-5|2 8.8s 1 calls ok 
+14/40 projected-action-bar|v2|orig|claude-haiku-5-5|2 8.3s 1 calls WRONG lib/content-projection.tsx 
+15/40 adapter-team-member-row|v2|orig|claude-haiku-5-5|2 7.7s 1 calls WRONG lib/render-adapter.tsx 
+16/40 projected-action-bar|v3|orig|claude-haiku-5-5|2 9.5s 2 calls ok 
+17/40 adapter-incident-banner|v2|orig|claude-haiku-5-5|2 8.9s 2 calls WRONG lib/render-adapter.tsx 
+18/40 adapter-team-member-row|v3|orig|claude-haiku-5-5|2 11.2s 2 calls ok 
+19/40 adapter-deployment-status|v2|orig|claude-haiku-5-5|2 7.2s 0 calls ok 
+20/40 adapter-incident-banner|v3|orig|claude-haiku-5-5|2 9.5s 0 calls ok 
+21/40 adapter-deployment-status|v3|orig|claude-haiku-5-5|2 9.9s 0 calls ok 
+22/40 tunnel-sidebar-status|v3|orig|claude-haiku-5-5|1 9.7s 1 calls ok 
+23/40 tunnel-sidebar-status|v2|orig|claude-haiku-5-5|1 8.1s 0 calls ok 
+24/40 tunnel-sidebar-header|v3|orig|claude-haiku-5-5|1 10.4s 0 calls ok 
+25/40 tunnel-sidebar-actions|v3|orig|claude-haiku-5-5|1 8.3s 1 calls ok 
+26/40 tunnel-sidebar-header|v2|orig|claude-haiku-5-5|1 10.2s 2 calls ok 
+27/40 tunnel-sidebar-actions|v2|orig|claude-haiku-5-5|1 8.7s 1 calls ok 
+28/40 shadcn-profile-card|v3|orig|claude-haiku-5-5|1 8.2s 1 calls ok 
+29/40 shadcn-profile-card|v2|orig|claude-haiku-5-5|1 11.6s 0 calls ok 
+30/40 projected-stats-row|v3|orig|claude-haiku-5-5|1 8.6s 0 calls ok 
+31/40 projected-stats-row|v2|orig|claude-haiku-5-5|1 8.0s 2 calls WRONG lib/content-projection.tsx 
+32/40 projected-breadcrumb|v2|orig|claude-haiku-5-5|1 8.2s 0 calls WRONG lib/content-projection.tsx 
+33/40 projected-breadcrumb|v3|orig|claude-haiku-5-5|1 10.0s 2 calls ok 
+34/40 projected-action-bar|v3|orig|claude-haiku-5-5|1 9.8s 0 calls ok 
+35/40 projected-action-bar|v2|orig|claude-haiku-5-5|1 7.9s 0 calls WRONG lib/content-projection.tsx 
+36/40 adapter-team-member-row|v2|orig|claude-haiku-5-5|1 8.2s 1 calls WRONG lib/render-adapter.tsx 
+37/40 adapter-incident-banner|v2|orig|claude-haiku-5-5|1 8.2s 2 calls WRONG lib/render-adapter.tsx 
+38/40 adapter-team-member-row|v3|orig|claude-haiku-5-5|1 11.2s 2 calls ok 
+39/40 adapter-deployment-status|v3|orig|claude-haiku-5-5|1 7.6s 0 calls ok 
+40/40 adapter-incident-banner|v3|orig|claude-haiku-5-5|1 10.3s 0 calls ok 

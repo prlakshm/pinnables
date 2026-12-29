@@ -1,0 +1,231 @@
+{
+ "W1": {
+  "route": "heavy",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "all 3 buttons",
+   "count": 3
+  },
+  "words": "make all 3 buttons in this row padding 12px 20px"
+ },
+ "W2": {
+  "route": "heavy",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "every button variant",
+   "variants": true
+  },
+  "words": "every button variant, ghost and legacy included, should get background #1E40AF"
+ },
+ "W3": {
+  "route": "light",
+  "pins": 1,
+  "scope": null,
+  "words": "all button styles need padding 8px 18px, not just this one"
+ },
+ "W4": {
+  "route": "heavy",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "the three buttons",
+   "count": 3
+  },
+  "words": "change bg of the three buttons to #0f766e. yes including manage roles and export list"
+ },
+ "W5": {
+  "route": "heavy",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "every variant",
+   "variants": true
+  },
+  "words": "padding 11px 22px on every variant of button pls (default, ghost, legacy)"
+ },
+ "W6": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "all buttons"
+  },
+  "words": "all buttons regardless of style -> background #7c3aed"
+ },
+ "W7": {
+  "route": "heavy",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "all 3 buttons",
+   "count": 3
+  },
+  "words": "Set the padding to 10px 16px for all 3 buttons so they match."
+ },
+ "W8": {
+  "route": "light",
+  "pins": 1,
+  "scope": null,
+  "words": "make the ghost one and the other two button types bg #e5e7eb"
+ },
+ "W9": {
+  "route": "light",
+  "pins": 1,
+  "scope": null,
+  "words": "evry button variant incl. legacy and ghost: padding 9px 12px"
+ },
+ "W10": {
+  "route": "heavy",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "the 3 buttons",
+   "count": 3
+  },
+  "words": "can the 3 buttons across the row all be #dc2626 background"
+ },
+ "W11": {
+  "route": "light",
+  "pins": 1,
+  "scope": null,
+  "words": "Update padding to 14px 24px on all button styles, not only ghost."
+ },
+ "W12": {
+  "route": "heavy",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "every variant",
+   "variants": true
+  },
+  "words": "every variant of the button component, bg #111827"
+ },
+ "W13": {
+  "route": "heavy",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "all 4 small cards",
+   "count": 4
+  },
+  "words": "all 4 small cards padding 16px 20px"
+ },
+ "W14": {
+  "route": "heavy",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "the three stat cards",
+   "count": 3
+  },
+  "words": "the three stat cards should have a #f8fafc background"
+ },
+ "W15": {
+  "route": "heavy",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "both activity cards",
+   "count": 2
+  },
+  "words": "both activity cards: padding 20px 28px thx"
+ },
+ "W16": {
+  "route": "light",
+  "pins": 1,
+  "scope": null,
+  "words": "four little cards -> background #f5f3ff"
+ },
+ "W17": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "all the buttons"
+  },
+  "words": "all the buttons bg #2563EB"
+ },
+ "W18": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "Every card"
+  },
+  "words": "Every card should use padding 20px 24px."
+ },
+ "W19": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "all cards"
+  },
+  "words": "all cards on the dashboard, background #fafaf9"
+ },
+ "W20": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "all buttons"
+  },
+  "words": "make all buttons padding 10px 20px"
+ },
+ "W21": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "every card"
+  },
+  "words": "every card gets 24px padding"
+ },
+ "W22": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "every",
+   "words": "every button"
+  },
+  "words": "every button: background #0b0d10"
+ },
+ "W23": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "one",
+   "words": "only this button"
+  },
+  "words": "only this button, padding 12px 24px"
+ },
+ "W24": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "one",
+   "words": "just this card"
+  },
+  "words": "just this card bg #fff7ed"
+ },
+ "W25": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "one",
+   "words": "only this one"
+  },
+  "words": "Change only this one: padding 32px 28px."
+ },
+ "W26": {
+  "route": "light",
+  "pins": 1,
+  "scope": {
+   "scope": "one",
+   "words": "this button only"
+  },
+  "words": "this button only -> bg #27272a"
+ }
+}

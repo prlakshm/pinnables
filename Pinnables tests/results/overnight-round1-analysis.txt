@@ -1,0 +1,39 @@
+files: ['devU-graded.json', 'devW-graded.json'] | runs: 700 | requests: 50 (in every arm: 50) | arms: ['opus5', 'haiku55', 'haiku55-high', 'opus5-new', 'opus55-med', 'sonnet55-low', 'sonnet55-med']
+
+arm                right   clean no finish | typical s | last edit s | first edit s | cost/run | turns | out tok | reads
+opus5            100/100  98/100         0 |     16.5 |        12.1 |         11.0 | $0.0665 |     5 |    1028 |  3.44
+haiku55           99/100  97/100         0 |      8.2 |         5.3 |          5.1 | $0.0013 |     4 |    1198 |  2.12
+haiku55-high      98/100  97/100         0 |      8.3 |         5.4 |          5.2 | $0.0013 |     5 |    1248 |  2.13
+opus5-new        100/100  99/100         0 |     17.7 |        12.7 |         11.6 | $0.0750 |     6 |    1174 |  3.52
+opus55-med       100/100  98/100         0 |     13.9 |         8.8 |          8.2 | $0.0432 |     5 |     844 |  2.67
+sonnet55-low      98/100  96/100         0 |      8.0 |         4.6 |          4.2 | $0.0170 |     4 |     785 |  2.09
+sonnet55-med      99/100  97/100         0 |      8.0 |         4.7 |          4.3 | $0.0174 |     5 |     782 |  2.24
+
+time ratio to opus5 (geometric mean over requests, paired bootstrap 95% range; below 1 = faster)
+  haiku55          whole x0.49 [0.45-0.54] faster | last edit x0.44 [0.39-0.49] faster | cost x0.02 | clean runs -1 vs opus5
+  haiku55-high     whole x0.50 [0.46-0.55] faster | last edit x0.45 [0.40-0.50] faster | cost x0.02 | clean runs -1 vs opus5
+  opus5-new        whole x1.07 [1.03-1.12] slower | last edit x1.05 [1.00-1.11] slower | cost x1.13 | clean runs +1 vs opus5
+  opus55-med       whole x0.84 [0.80-0.89] faster | last edit x0.73 [0.68-0.77] faster | cost x0.65 | clean runs +0 vs opus5
+  sonnet55-low     whole x0.48 [0.45-0.52] faster | last edit x0.38 [0.35-0.41] faster | cost x0.25 | clean runs -2 vs opus5
+  sonnet55-med     whole x0.49 [0.45-0.52] faster | last edit x0.39 [0.36-0.43] faster | cost x0.26 | clean runs -1 vs opus5
+
+clean runs by kind of edit
+  kind                      opus5        haiku55   haiku55-high      opus5-new     opus55-med   sonnet55-low   sonnet55-med
+  bigger (2)             4/4            4/4            4/4            4/4            4/4            4/4            4/4     
+  colour (2)             4/4            4/4            4/4            4/4            4/4            4/4            4/4     
+  interaction (5)       10/10          10/10          10/10          10/10          10/10          10/10          10/10    
+  layout (5)            10/10           9/10           8/10          10/10          10/10           8/10           9/10    
+  scope: counted (16)      32/32          32/32          32/32          32/32          32/32          32/32          31/32    
+  scope: every (6)      10/12          12/12          12/12          11/12          10/12          11/12          12/12    
+  scope: one (4)         8/8            8/8            8/8            8/8            8/8            8/8            8/8     
+  type (3)               6/6            4/6            5/6            6/6            6/6            5/6            5/6     
+  wording (7)           14/14          14/14          14/14          14/14          14/14          14/14          14/14    
+
+requests with a run that is not clean (w = wrong, + = unasked change, x = did not finish)
+  opus5            W19:++
+  haiku55          U9:+ U10:+ U14:w
+  haiku55-high     U10:+ U11:w U14:w
+  opus5-new        W19:+
+  opus55-med       W19:++
+  sonnet55-low     U9:+ U14:ww W22:+
+  sonnet55-med     U9:+ U14:w W10:+
