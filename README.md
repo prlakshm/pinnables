@@ -44,6 +44,8 @@ Load the extension into Chrome:
 3. Click **Load unpacked**
 4. Select the `packages/extension/dist` folder inside the repo
 
+Add the [Vite plugin](#help-agents-know-which-file-a-component-lives-in) to the app you want to edit, so the agent gets the exact file.
+
 Start the local service, pointed at the app you want to edit. Use the absolute path to that app, not to Pinnables:
 
 ```bash
@@ -144,12 +146,21 @@ PINNABLES_MODEL=claude-opus-5 PINNABLES_PROJECT_DIR=/absolute/path/to/your-app n
 
 If a send fails saying the agent isn't installed, that last pair is usually why. Find the path with `which claude` or `which codex` and pass it in.
 
-## Help agents know what componets go with what file
+## Help agents know which file a component lives in
 
 Add the Vite plugin to the app you're editing. Without it an agent knows which component you clicked but not which file it lives in. The agent has to guess, which might be unreliable.
 
+The plugin is not on npm. Install it from your copy of Pinnables, after `npm run build`. Run this inside the app you're editing:
+
+```bash
+npm install -D /absolute/path/to/pinnables/packages/vite-plugin
+```
+
+Then add it to your Vite config, before `react()`:
+
 ```js
 // vite.config.js
+import react from "@vitejs/plugin-react";
 import { pinnables } from "@pinnables/vite-plugin";
 
 export default { plugins: [pinnables(), react()] };
@@ -159,7 +170,7 @@ Dev only by default, since it publishes your file layout to anyone with an inspe
 
 ### Using Next.js
 
-Next.js does not run Vite plugins, so the same tagging also comes as a loader. Add it for Turbopack, webpack, or both.
+Next.js does not run Vite plugins, so the same tagging also comes as a loader. Install the package the same way, then add it for Turbopack, webpack, or both.
 
 ```js
 // next.config.js
@@ -181,7 +192,7 @@ module.exports = {
 
 It is dev only too, and it never touches `node_modules`.
 
-## Allow the agent to retreive boards
+## Allow the agent to retrieve boards
 
 Adds an MCP server with four tools, so your agent can pull a board and mark pins done instead of only receiving them. In `.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor, or `~/.codex/config.toml` for Codex:
 
