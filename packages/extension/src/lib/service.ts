@@ -268,7 +268,7 @@ export function describeSendFailure(
   const message = ((): string => {
     switch (kind) {
       case "offline":
-        return "The local service isn’t running yet. Start it with npm run dev:service.";
+        return "The local service isn’t running yet. Open your coding agent in your app’s folder to start it. First time? Run npx pinnables setup there.";
       case "signed-out":
         return `${label} isn’t signed in yet. ${hint ?? "Sign in on the local service, then try again."}`;
       case "missing-agent":
