@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pinnables",
   "version": "1.0.0",
-  "description": "Send annotations straight from browser to your coding agent.",
+  "description": "Click anything in your web app and tell your coding agent what to change. Works with Claude Code, Codex, and Cursor.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

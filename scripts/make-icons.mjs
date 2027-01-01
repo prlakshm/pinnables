@@ -58,8 +58,17 @@ source.crop(
 );
 console.log(`squared     ${source.bitmap.width}×${source.bitmap.height}`);
 
+/*
+ * The store wants 128 drawn at 96 with 16px of clear margin on every side. It
+ * is never the toolbar icon, so the edge-to-edge rule above doesn't apply.
+ */
+const STORE_SIZE = 128;
+const STORE_ART = 96;
+
 for (const size of SIZES) {
-  const icon = source.clone().resize(size, size, Jimp.RESIZE_BICUBIC);
+  const art = size === STORE_SIZE ? STORE_ART : size;
+  const tile = source.clone().resize(art, art, Jimp.RESIZE_BICUBIC);
+  const icon = new Jimp(size, size, 0x00000000).composite(tile, (size - art) / 2, (size - art) / 2);
   await icon.writeAsync(`${OUT}/icon-${size}.png`);
   console.log(`wrote       ${OUT}/icon-${size}.png`);
 }

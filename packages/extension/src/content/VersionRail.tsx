@@ -5,6 +5,7 @@ import {
   stepVersionNo,
   versionJumpDigit,
 } from "../lib/keyboard";
+import { coverSensitive } from "../lib/capture";
 import { send } from "../lib/messages";
 import { GripIcon } from "../ui/icons";
 import type { Box } from "./chrome-placement";
@@ -1119,7 +1120,7 @@ export function VersionLayer({
   /*
    * Photograph the state the element is wearing right now, once, when its
    * version lacks a picture. Delayed so the dev server's reload lands
-   * first; masked so our own chrome does not photobomb the capture.
+   * first; passwords and redacted parts are covered, as in every other shot.
    */
   useEffect(() => {
     if (!visible || !liveRect || document.visibilityState !== "visible") return;
@@ -1131,12 +1132,20 @@ export function VersionLayer({
     const timer = window.setTimeout(() => {
       const live = liveRect;
       const rect = { x: live.x, y: live.y, width: live.width, height: live.height };
-      void send("version/shot", {
-        pinId: pin.id,
-        no: current.no,
-        rect,
-        devicePixelRatio: window.devicePixelRatio,
-      }).catch(() => {});
+      const uncover = coverSensitive();
+      // Two frames, so the covers are painted before the shot.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          void send("version/shot", {
+            pinId: pin.id,
+            no: current.no,
+            rect,
+            devicePixelRatio: window.devicePixelRatio,
+          })
+            .catch(() => {})
+            .finally(uncover);
+        }),
+      );
     }, 700);
     return () => window.clearTimeout(timer);
   }, [visible, liveRect, versions, pin.currentVersionNo, pin.id]);

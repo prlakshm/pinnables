@@ -61,7 +61,7 @@ It adds Pinnables to Claude Code or Codex, whichever you have. Using Cursor? Run
 
 That's it. Open your agent in your app's folder and Pinnables starts with it. Close the agent and Pinnables stops.
 
-Everything stays on your machine. The only thing that leaves is the prompt going to whichever agent you picked.
+Everything stays on your machine. The only thing that leaves is the prompt going to whichever agent you picked. See the [privacy policy](PRIVACY.md).
 
 ### Run from source
 

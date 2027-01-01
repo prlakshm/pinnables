@@ -41,4 +41,17 @@ test("the panel's offline banner says how to start it too", () => {
   /* JSX renders a line break inside text as one space. */
   const banner = app.slice(start, app.indexOf("</div>", start)).replace(/\s+/g, " ");
   assert.match(banner, /Open your coding agent in your app&apos;s folder/);
+  assert.match(banner, /npx pinnables setup/);
+});
+
+test("the panel says why Chrome asks for all sites before Capture opens that prompt", () => {
+  const app = readFileSync("packages/extension/src/sidepanel/App.tsx", "utf8").replace(/\s+/g, " ");
+  const start = app.indexOf("No pins yet");
+  const empty = app.slice(start, app.indexOf("</div>", start));
+  assert.match(empty, /access to all sites\. Pinnables needs it to screenshot what you pin/);
+});
+
+test("the store summary fits Chrome's 132 characters", () => {
+  const manifest = JSON.parse(readFileSync("packages/extension/manifest.json", "utf8"));
+  assert.ok(manifest.description.length <= 132);
 });

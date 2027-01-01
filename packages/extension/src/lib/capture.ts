@@ -710,6 +710,23 @@ export function maskSensitive(): () => void {
     selection.removeAllRanges();
   }
 
+  const uncover = coverSensitive();
+
+  return () => {
+    uncover();
+    if (selection && ranges.length > 0) {
+      selection.removeAllRanges();
+      for (const range of ranges) selection.addRange(range);
+    }
+  };
+}
+
+/**
+ * The covers alone, for a shot nobody clicked for. Version shots fire on a
+ * timer while the user may be typing, and clearing the selection then would
+ * take their caret with it.
+ */
+export function coverSensitive(): () => void {
   const targets = document.querySelectorAll<HTMLElement>(
     'input[type="password"], [data-pin-redact]',
   );
@@ -735,13 +752,17 @@ export function maskSensitive(): () => void {
     covers.push(cover);
   }
 
-  return () => {
-    covers.forEach((c) => c.remove());
-    if (selection && ranges.length > 0) {
-      selection.removeAllRanges();
-      for (const range of ranges) selection.addRange(range);
-    }
-  };
+  return () => covers.forEach((c) => c.remove());
+}
+
+/** The markup, minus any password a server wrote into a value attribute. */
+function htmlWithoutPasswords(el: Element): string {
+  const password = 'input[type="password"][value]';
+  if (!el.matches(password) && !el.querySelector(password)) return el.outerHTML;
+  const copy = el.cloneNode(true) as Element;
+  if (copy.matches(password)) copy.removeAttribute("value");
+  for (const field of copy.querySelectorAll(password)) field.removeAttribute("value");
+  return copy.outerHTML;
 }
 
 function truncate(text: string, max: number): string {
@@ -778,7 +799,7 @@ export function measureElement(el: Element): CapturedElement {
     viewport: { width: window.innerWidth, height: window.innerHeight },
     selector: buildSelector(el),
     domPath: buildDomPath(el),
-    outerHtml: truncate(el.outerHTML, 600),
+    outerHtml: truncate(htmlWithoutPasswords(el), 600),
     classList: Array.from(el.classList),
     elementText: truncate(el.textContent ?? "", 120),
     elementLabel: describeElement(el),

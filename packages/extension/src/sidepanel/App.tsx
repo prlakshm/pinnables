@@ -496,6 +496,12 @@ export function App() {
                 Turn on capture, then click any element in your app to pin it. Pins survive
                 navigation, so keep reviewing across routes.
               </span>
+              {/* Chrome's own prompt says "all websites" and gives no reason, so
+                  the reason has to be here before Capture opens it. */}
+              <span>
+                Chrome will ask for access to all sites. Pinnables needs it to screenshot what you
+                pin. Pins stay on your computer until you send them to your agent.
+              </span>
             </div>
           ) : (
             <PinList
@@ -520,7 +526,7 @@ export function App() {
             <div className="pin-banner">
               Local service is offline. Pins are safe in the browser, but the board can&apos;t be
               sent to your agent until it&apos;s running. Open your coding agent in your app&apos;s
-              folder to start it.
+              folder to start it. First time? Run <code>npx pinnables setup</code> there.
             </div>
           )}
           {state?.serviceOnline && !state.cursorConfigured && (
